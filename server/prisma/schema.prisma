@@ -1,0 +1,392 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User - status
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+// User - sex
+enum Sex {
+  FEMALE
+  MALE
+}
+
+// Menu - type
+enum MenuType {
+  DIRECTORY
+  MENU
+  BUTTON
+}
+
+// Log - method
+enum Method {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+}
+
+// 系统管理 - 角色管理
+model Role {
+  id          String       @id @default(uuid()) // 主键
+  name        String       @unique // 角色名称
+  code        String       @unique // 角色编码
+  description String? // 角色描述
+  sort        Int // 排序
+  permissions Permission[] // 与Permission的一对多关系
+  createdAt   DateTime     @default(now()) // 创建时间
+  updatedAt   DateTime     @updatedAt // 更新时间
+  users       User[] // 关联用户
+}
+
+// 系统管理 - 菜单管理
+model Menu {
+  id          String       @id @default(uuid()) // 主键
+  title       String // 菜单名称
+  type        MenuType     @default(MENU) // 菜单类型
+  parentId    String?
+  parent      Menu?        @relation(name: "MenuHierarchy", fields: [parentId], references: [id])
+  name        String?      @unique // 路由名称
+  path        String?      @unique // 路由地址
+  component   String? // 组件路径
+  meta        Json? // 路由元信息（JSON 对象）
+  props       Json? // Iframe 页面参数（JSON 对象）
+  sort        Int // 排序
+  permission  String?      @unique // 权限标识
+  permissions Permission[] // 与Permission的一对多关系
+  createdAt   DateTime     @default(now()) // 创建时间
+  updatedAt   DateTime     @updatedAt // 更新时间
+  children    Menu[]       @relation(name: "MenuHierarchy")
+}
+
+// 系统管理 - 权限管理
+model Permission {
+  id        String   @id @default(uuid()) // 主键
+  roleId    String // 角色ID
+  menuId    String // 菜单ID
+  createdAt DateTime @default(now()) // 创建时间
+  role      Role     @relation(fields: [roleId], references: [id]) // 与Role的关联
+  menu      Menu     @relation(fields: [menuId], references: [id]) // 与Menu的关联
+}
+
+// 智能行政 - 组织管理
+model Organization {
+  id          String         @id @default(uuid()) // 主键
+  name        String         @unique // 组织名称
+  code        String         @unique // 组织编码
+  parentId    String?
+  parent      Organization?  @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
+  users       User[] // 关联用户
+  sort        Int // 排序
+  description String? // 组织描述
+  icon        String? // 组织图标
+  posts       Post[] // 岗位
+  createdAt   DateTime       @default(now()) // 创建时间
+  updatedAt   DateTime       @updatedAt // 更新时间
+  children    Organization[] @relation(name: "OrgHierarchy")
+}
+
+// 智能行政 - 岗位管理
+model Post {
+  id           String       @id @default(uuid()) // 主键
+  name         String       @unique // 岗位名称
+  orgId        String // 关联的组织 id
+  organization Organization @relation(fields: [orgId], references: [id])
+  parentId     String?
+  parent       Post?        @relation(name: "PostHierarchy", fields: [parentId], references: [id])
+  users        User[] // 关联用户
+  sort         Int // 排序
+  description  String? // 岗位描述
+  createdAt    DateTime     @default(now()) // 创建时间
+  updatedAt    DateTime     @updatedAt // 更新时间
+  children     Post[]       @relation(name: "PostHierarchy")
+}
+
+// 系统管理 - 用户管理
+model User {
+  id           String        @id @default(uuid()) // 主键
+  userName     String        @unique // 用户名
+  password     String // 密码
+  cnName       String // 中文名
+  email        String        @unique // 电子邮箱
+  phone        String        @unique // 手机号
+  avatar       String // 头像
+  sex          Sex           @default(FEMALE) // 性别
+  status       Status        @default(ACTIVE) // 状态
+  sort         Int // 排序
+  token        String? // token
+  tags         String[]      @default([]) // 标签
+  city         String[]      @default([]) // 城市
+  address      String? // 详细地址
+  roleId       String // 关联的角色 id
+  role         Role          @relation(fields: [roleId], references: [id])
+  orgId        String // 关联的组织 id
+  organization Organization  @relation(fields: [orgId], references: [id])
+  postId       String // 关联的岗位 id
+  post         Post          @relation(fields: [postId], references: [id])
+  logs         Log[] // 操作日志
+  loginCount   Int           @default(0) // 登录次数
+  lastIp       String? // 最后登录ip
+  lastLoginAt  DateTime? // 最后登录时间
+  messages     Message[] // 该用户发布的消息列表
+  messageReads MessageRead[] // 关联已读列表
+  createdAt    DateTime      @default(now()) // 创建时间
+  updatedAt    DateTime      @updatedAt // 更新时间
+}
+
+// 系统管理 - 操作日志
+model Log {
+  id        String   @id @default(uuid()) // 主键
+  userId    String // 关联的用户 id
+  user      User     @relation(fields: [userId], references: [id])
+  ip        String // ip
+  action    String // 请求地址
+  method    Method // 请求方法
+  params    Json // 请求参数（JSON 对象）
+  os        String // 系统
+  browser   String // 浏览器
+  province  String? // 所在省份
+  city      String? // 所在城市
+  adcode    String? // 城市编码
+  createdAt DateTime @default(now()) // 创建时间
+}
+
+// 智能行政 - 消息公告
+model Message {
+  id           String        @id @default(uuid()) // 主键
+  title        String // 标题
+  content      String // 内容
+  status       Status        @default(ACTIVE) // 状态
+  pinned       Boolean       @default(false)
+  userId       String // 作者 id
+  user         User          @relation(fields: [userId], references: [id])
+  messageReads MessageRead[] // 关联已读列表
+  createdAt    DateTime      @default(now()) // 创建时间
+  updatedAt    DateTime      @updatedAt // 更新时间
+}
+
+// 智能行政 - 消息公告 - 已读列表
+model MessageRead {
+  id        String   @id @default(uuid()) // 主键
+  messageId String // 消息 id
+  message   Message  @relation(fields: [messageId], references: [id])
+  userId    String // 用户 id
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now()) // 创建时间
+}
+
+// 系统管理 - 国际化
+model Internalization {
+  id        String            @id @default(uuid()) // 主键
+  name      String // 键
+  parentId  String?
+  parent    Internalization?  @relation(name: "InternalizationHierarchy", fields: [parentId], references: [id])
+  zhCN      String? // 中文
+  enUS      String? // 英文
+  jaJP      String? // 日文
+  zhTW      String? // 繁体中文
+  createdAt DateTime          @default(now()) // 创建时间
+  updatedAt DateTime          @updatedAt // 更新时间
+  children  Internalization[] @relation(name: "InternalizationHierarchy")
+}
+
+model Company {
+  id              Int      @id @default(autoincrement())
+  company_name    String   @unique(map: "company_company_name") @db.VarChar(100)
+  company_address String
+  contact_number  String   @db.VarChar(11)
+  file_path       String?
+  createdAt       DateTime @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamp(6)
+}
+
+model Project {
+  id                  Int      @id @default(autoincrement())
+  project_name        String   @unique(map: "project_project_name") @db.VarChar(100)
+  start_date          String   @db.VarChar(10)
+  end_date            String?  @db.VarChar(10)
+  company_id          String   @db.VarChar(30)
+  project_status      String   @db.VarChar(10)
+  is_del              String   @db.VarChar(5)
+  leader_id           String?  @db.VarChar(30)
+  project_description String?  @db.VarChar(200)
+  priority            String   @db.VarChar(10)
+  budget              Decimal? @db.Decimal(10, 2)
+  actual_cost         Decimal? @db.Decimal(10, 2)
+  progress            Decimal? @default(0.00) @db.Decimal(5, 2)
+  customer            String?  @db.VarChar(30)
+  contract_id         String?  @db.VarChar(30)
+  remarks             String?  @db.VarChar(200)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @default(now()) @updatedAt
+}
+
+model Employee {
+  id                      Int      @id @default(autoincrement())
+  employee_name           String   @unique(map: "employee_employee_name") @db.VarChar(20)
+  gender                  String   @db.VarChar(10)
+  id_number               String   @unique(map: "employee_id_number") @db.VarChar(20)
+  hire_date               String?  @db.VarChar(20)
+  project_id              String?  @db.VarChar(30)
+  company_id              String   @db.VarChar(30)
+  is_del                  String   @db.VarChar(10)
+  bank_card               String?  @unique(map: "employee_bank_ard") @db.VarChar(30)
+  opening_bank            String?  @db.VarChar(200)
+  address                 String?  @db.VarChar(200)
+  phone                   String   @unique(map: "employee_phone") @db.VarChar(11)
+  position                String   @db.VarChar(20)
+  education               String?  @db.VarChar(20)
+  price                   Decimal  @db.Decimal(10, 2)
+  major                   String?  @db.VarChar(20)
+  email                   String?  @db.VarChar(20)
+  emergency_contact_name  String?  @db.VarChar(20)
+  emergency_contact_phone String?  @db.VarChar(20)
+  marital_status          String?  @db.VarChar(20)
+  nationality             String?  @db.VarChar(20)
+  passport_number         String?  @db.VarChar(30)
+  social_security_number  String?  @db.VarChar(30)
+  probation_end_date      String?  @db.VarChar(20)
+  contract_start_date     String   @db.VarChar(20)
+  contract_end_date       String?  @db.VarChar(20)
+  certification           String?  @db.VarChar(30)
+  employee_status         String   @db.VarChar(20)
+  photo                   String?
+  ethnicity               String?  @db.VarChar(20)
+  political_status        String?  @db.VarChar(20)
+  work_location           String?  @db.VarChar(200)
+  employee_category       String   @db.VarChar(20)
+  health_status           String?  @db.VarChar(50)
+  language_ability        String?  @db.VarChar(20)
+  hobbies                 String?  @db.VarChar(200)
+  introduction            String?  @db.VarChar(200)
+  recommender_name        String?  @db.VarChar(20)
+  recommender_contact     String?  @db.VarChar(11)
+  employee_number         String   @unique @db.VarChar(20)
+  graduate_school         String?  @db.VarChar(50)
+  graduate_date           String?  @db.VarChar(20)
+  social_security_base    Decimal? @db.Decimal(10, 2)
+  provident_fund_base     Decimal? @db.Decimal(10, 2)
+  recruitment_channel     String   @db.VarChar(20)
+  resignation_reason      String?  @db.VarChar(200)
+  resignation_date        String?  @db.VarChar(20)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @default(now()) @updatedAt
+}
+
+model Attendance {
+  id               Int      @id @default(autoincrement())
+  employee_id      String   @db.VarChar(30)
+  attendance_date  String   @db.VarChar(20)
+  work_hours       Decimal? @db.Decimal(5, 2)
+  is_late          String   @db.VarChar(20)
+  is_absent        String   @db.VarChar(20)
+  clock_in_time    String?  @db.VarChar(20)
+  clock_out_time   String?  @db.VarChar(20)
+  overtime_hours   Decimal? @db.Decimal(5, 2)
+  leave_type       String?  @db.VarChar(20)
+  leave_start_time String?  @db.VarChar(20)
+  leave_end_time   String?  @db.VarChar(20)
+  remarks          String?  @db.VarChar(200)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
+}
+
+model Purchase {
+  id                     Int      @id @default(autoincrement())
+  purchase_date          String   @db.VarChar(20)
+  supplier_name          String?  @db.VarChar(20)
+  purchaser_id           String?  @db.VarChar(20)
+  project_id             String?  @db.VarChar(20)
+  company_id             String?  @db.VarChar(20)
+  purchase_status        String   @db.VarChar(20)
+  total_amount           Decimal? @db.Decimal(10, 2)
+  payment_method         String?  @db.VarChar(20)
+  invoice_number         String?  @db.VarChar(20)
+  delivery_address       String?  @db.VarChar(20)
+  expected_delivery_date String?  @db.VarChar(20)
+  actual_delivery_date   String?  @db.VarChar(20)
+  goods_description      String?  @db.VarChar(200)
+  remarks                String?  @db.VarChar(200)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @default(now()) @updatedAt
+}
+
+model Contract {
+  id            Int      @id @default(autoincrement())
+  contract_name String   @unique @db.VarChar(100)
+  project_id    String?  @db.VarChar(20)
+  company_id    String?  @db.VarChar(20)
+  file_path     String   @db.VarChar(200)
+  remarks       String?  @db.VarChar(200)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model FixedAsset {
+  id                       Int      @id @default(autoincrement())
+  project_id               String?  @db.VarChar(20)
+  company_id               String?  @db.VarChar(20)
+  asset_name               String   @db.VarChar(100)
+  asset_code               String   @unique @db.VarChar(20)
+  asset_category           String   @db.VarChar(20)
+  purchase_date            String?  @db.VarChar(20)
+  purchase_price           Decimal? @db.Decimal(10, 2)
+  useful_life              String?  @db.VarChar(20)
+  salvage_value            Decimal? @db.Decimal(10, 2)
+  in_service_status        String   @db.VarChar(20)
+  location                 String   @db.VarChar(20)
+  responsible_person       String   @db.VarChar(20)
+  warranty_expiration_date String?  @db.VarChar(20)
+  remarks                  String?  @db.VarChar(200)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @default(now()) @updatedAt
+}
+
+model ConstructionLog {
+  id                        Int      @id @default(autoincrement())
+  project_id                String   @db.VarChar(20)
+  date                      String   @db.VarChar(20)
+  weather                   String   @db.VarChar(20)
+  work_shift                String   @db.VarChar(10)
+  construction_team         String   @db.VarChar(50)
+  construction_content      String   @db.VarChar(200)
+  equipment_used            String   @db.VarChar(200)
+  material_consumption      String   @db.VarChar(200)
+  quality_inspection_result String   @db.VarChar(20)
+  safety_issues             String?  @db.VarChar(200)
+  remarks                   String?  @db.VarChar(200)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @default(now()) @updatedAt
+}
+
+model Dictionary {
+  id         Int      @id @default(autoincrement())
+  dict_type  String   @db.VarChar(30)
+  dict_key   String   @db.VarChar(30)
+  dict_value String   @db.VarChar(100)
+  is_del     String   @db.VarChar(20)
+  is_enabled Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  name       String   @db.VarChar(50)
+}
+
+model DictionaryType {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique @db.VarChar(30)
+  code       String   @unique @db.VarChar(30)
+  sort       String   @db.VarChar(100)
+  is_del     String   @db.VarChar(20)
+  is_enabled Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamp(6)
+  updatedAt  DateTime @default(now()) @db.Timestamp(6)
+}
