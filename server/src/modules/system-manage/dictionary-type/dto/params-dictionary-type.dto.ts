@@ -17,6 +17,12 @@ export class ParamsDictionaryTypeDto {
   code: string;
   @ApiProperty({
     type: String,
+    description: '状态',
+    required: false,
+  })
+  is_enabled: string;
+  @ApiProperty({
+    type: String,
     description: '第几页',
     required: false,
   })

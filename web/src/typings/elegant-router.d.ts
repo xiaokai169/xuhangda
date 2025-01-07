@@ -48,6 +48,7 @@ declare module "@elegant-router/types" {
     "iframe-page": "/iframe-page/:url";
     "login": "/login";
     "system-manage": "/system-manage";
+    "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
     "system-manage_internalization": "/system-manage/internalization";
     "system-manage_menu-manage": "/system-manage/menu-manage";
@@ -144,6 +145,7 @@ declare module "@elegant-router/types" {
     | "features_vue-office"
     | "features_waterfall"
     | "home"
+    | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"
     | "system-manage_menu-manage"

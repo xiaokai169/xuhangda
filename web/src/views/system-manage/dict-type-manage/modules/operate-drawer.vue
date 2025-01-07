@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { pick } from 'lodash-es';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
-import { InternalizationLanguage } from '@/constants';
-import { I18nEntry, I18nInternalization, I18nSelect } from '@/constants/i18n';
+import { I18nInternalization } from '@/constants/i18n';
 import { OPERATION_TYPE } from '@/enum';
-import { I18N_COMMON, I18N_FORM } from '@/enum/i18n';
+import { I18N_COMMON } from '@/enum/i18n';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
-import { createInternalization, updateInternalization } from '@/service/api';
+import { createDictType, updateDictType } from '@/service/api';
 
 defineOptions({
   name: 'OperateDrawer',
@@ -20,8 +18,7 @@ const loading = ref(false);
 // 父组件传递的值
 type Props = {
   operateType: AntDesign.TableOperateType; // 操作类型
-  rowData?: Api.SystemManage.SaveInternalization | null; // 编辑数据
-  dataSource: Api.SystemManage.SaveInternalization[]; // 父级
+  rowData?: Api.SystemManage.SaveDictType | null; // 编辑数据
 };
 const props = defineProps<Props>();
 
@@ -35,28 +32,28 @@ const emit = defineEmits<Emits>();
 const visible = defineModel<boolean>('visible', {
   default: false,
 });
-
 const { formRef, validate, resetFields } = useAntdForm();
 const { defaultRequiredRule } = useFormRules();
 
 // 抽屉标题
 const title = computed(() => I18nInternalization(`${props.operateType}Internalization`));
 
-const model: Api.SystemManage.SaveInternalization = reactive(createDefaultModel());
+const model: Api.SystemManage.SaveDictType = reactive(createDefaultModel());
 
-function createDefaultModel(): Api.SystemManage.SaveInternalization {
+function createDefaultModel(): Api.SystemManage.SaveDictType {
   return {
-    parentId: null,
+    id: '',
     name: '',
-    zhCN: '',
-    enUS: '',
-    jaJP: '',
-    zhTW: '',
+    code: '',
+    is_enabled: '1',
+    sort: '',
   };
 }
-
+function codeBlurFn(): void {
+  model.code = model.code.toUpperCase();
+}
 // 表单校验的 key
-type RuleKey = Extract<keyof Api.SystemManage.SaveInternalization, 'name'>;
+type RuleKey = Extract<keyof Api.SystemManage.SaveDictType, 'name'>;
 
 const rules: Record<RuleKey, App.Global.FormRule> = {
   name: defaultRequiredRule,
@@ -65,6 +62,8 @@ const rules: Record<RuleKey, App.Global.FormRule> = {
 // 初始化
 async function handleInitModel() {
   Object.assign(model, createDefaultModel());
+  // isAdd.value = props.operateType === OPERATION_TYPE.ADD;
+  // console.log(isAdd.value);
 
   if (props.operateType === 'edit' && props.rowData) {
     await nextTick();
@@ -76,20 +75,21 @@ async function handleInitModel() {
 function closeDrawer() {
   visible.value = false;
 }
-
 // 提交数据
 async function handleSubmit() {
   await validate().then(async () => {
     loading.value = true;
     // 判断是否新增
-    const isAdd = props.operateType === OPERATION_TYPE.ADD;
+    const isAdd = ref<any>(props.operateType === OPERATION_TYPE.ADD);
     // 获取参数
     const params = {
-      id: isAdd ? undefined : model.id,
-      ...pick(model, ['name', 'zhCN', 'enUS', 'jaJP', 'zhTW']),
-      parentId: model.parentId || null,
+      id: model.id || undefined,
+      name: model.name || '',
+      code: model.code || '',
+      sort: model.sort || '',
+      is_enabled: model.is_enabled || '',
     };
-    await (isAdd ? createInternalization : updateInternalization)(params)
+    await (isAdd.value ? createDictType : updateDictType)(params)
       .then(({ error }) => {
         if (!error) {
           window.$message?.success($t(`common.${props.operateType}Success`));
@@ -114,53 +114,22 @@ watch(visible, () => {
 <template>
   <ADrawer v-model:open="visible" :title="title" :width="360">
     <AForm ref="formRef" layout="vertical" :model="model" :rules="rules">
-      <AFormItem :label="$t(I18N_FORM.PARENT)" name="parentId" :tooltip="$t(I18N_FORM.PARENT_TIP)">
-        <ATreeSelect
-          v-model:value="model.parentId"
-          show-search
-          :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
-          :placeholder="I18nSelect()"
-          allow-clear
-          tree-default-expand-all
-          :tree-data="dataSource"
-          tree-node-filter-prop="name"
-          :field-names="{ value: 'id', label: 'name' }"
-          class="w-full"
-        >
-          <template #title="{ name }">
-            <ASpace align="center">
-              <SvgIcon icon="ri:font-size" class="inline-block" :style="{ verticalAlign: '-2px' }" />
-              {{ name }}
-            </ASpace>
-          </template>
-        </ATreeSelect>
+      <AFormItem label="类型名称" name="name">
+        <AInput v-model:value="model.name" show-count :maxlength="32" placeholder="请输入" />
       </AFormItem>
-      <AFormItem :label="I18nInternalization('name')" name="name">
-        <AInput
-          v-model:value="model.name"
-          show-count
-          :maxlength="32"
-          :placeholder="I18nEntry(I18nInternalization('name'))"
-        />
+      <AFormItem label="类型编码" name="code">
+        <AInput v-model:value="model.code" show-count :maxlength="500" placeholder="请输入" @blur="codeBlurFn" />
       </AFormItem>
-      <AFormItem
-        v-for="language in InternalizationLanguage"
-        :key="language"
-        :label="I18nInternalization(`${language.replace('-', '')}`)"
-        :name="language"
-      >
-        <AInput
-          v-model:value="
-            model[
-              language.replace('-', '') as keyof Pick<
-                Api.SystemManage.Internalization,
-                'zhCN' | 'enUS' | 'jaJP' | 'zhTW'
-              >
-            ]
-          "
-          show-count
-          :maxlength="500"
-          :placeholder="I18nEntry(I18nInternalization(`${language.replace('-', '')}`))"
+      <AFormItem label="排序" name="sort">
+        <AInput v-model:value="model.sort" show-count :maxlength="500" placeholder="请输入" />
+      </AFormItem>
+      <AFormItem label="状态" name="sort">
+        <ASwitch
+          v-model:checked="model.is_enabled"
+          checked-children="启用"
+          un-checked-children="禁用"
+          checked-value="1"
+          un-checked-value="2"
         />
       </AFormItem>
     </AForm>

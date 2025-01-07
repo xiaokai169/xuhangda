@@ -3,6 +3,8 @@ export * from './administrative/organization';
 export * from './administrative/post-manage';
 export * from './auth';
 export * from './route';
+export * from './system-manage/dict';
+export * from './system-manage/dict-type';
 export * from './system-manage/internalization';
 export * from './system-manage/menu-manage';
 export * from './system-manage/operation-log';

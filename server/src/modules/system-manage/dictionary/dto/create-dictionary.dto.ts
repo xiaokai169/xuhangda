@@ -11,26 +11,30 @@ export class CreateDictionaryDto {
   )
   @IsNotEmpty()
   name: string;
+
   @ApiProperty({
     type: String,
     description: '字典类型',
     required: true,
   })
   @IsNotEmpty()
-  dict_type: string;
+  type: string;
+
   @ApiProperty({
     type: String,
-    description: '字典值',
+    description: '字典编码',
     required: true,
   })
   @IsNotEmpty()
-  dict_value: string;
+  code: string;
+
   @ApiProperty({
-    type: Number,
+    type: String,
     description: '字典排序',
     required: false,
   })
-  dict_sort: number;
+  sort: string;
+
   @ApiProperty({
     type: Number,
     description: '字典状态',

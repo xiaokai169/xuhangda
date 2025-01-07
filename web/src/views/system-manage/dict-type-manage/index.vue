@@ -1,21 +1,16 @@
 <script setup lang="tsx">
-import { Button, Popconfirm, Space, Tag, Tooltip } from 'ant-design-vue';
-import dayjs from 'dayjs';
-import { map } from 'lodash-es';
+import { Button, Popconfirm, Space, Tag } from 'ant-design-vue';
 import { ref } from 'vue';
 
-import { InternalizationLanguage } from '@/constants';
-import { I18nInternalization } from '@/constants/i18n';
-import { UNIFORM_TEXT } from '@/enum';
-import { INTERNALIZATION } from '@/enum/auth';
-import { I18N_COMMON } from '@/enum/i18n';
+import { INTERNALIZATION, MENU } from '@/enum/auth';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
-import { $t } from '@/locales';
-import { delInternalization, getInternalizationList } from '@/service/api';
+import { delDictType, getDictType } from '@/service/api';
 
 import HeaderSearch from './modules/header-search.vue';
 import OperateDrawer from './modules/operate-drawer.vue';
+import { I18N_COMMON } from '@/enum/i18n';
+import { $t } from '@/locales';
 
 // 权限钩子函数
 const { hasAuth } = useAuth();
@@ -23,7 +18,12 @@ const { hasAuth } = useAuth();
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
 // 编辑的数据
-const editingData = ref<Api.SystemManage.SaveInternalization | null>(null);
+const editingData = ref<Api.SystemManage.SaveDictType | null>(null);
+
+enum Status {
+  "启用",
+  "禁用"
+}
 
 const {
   columns,
@@ -36,65 +36,71 @@ const {
   updateSearchParams,
   resetSearchParams,
 } = useTable({
-  apiFn: getInternalizationList,
+  apiFn: getDictType,
   apiParams: {
-    name: undefined,
-    zhCN: undefined,
-    startTime: undefined,
-    endTime: undefined,
+    name: '',
+    code: '',
+    current: 1,
+    size: 1000,
   },
   columns: () => [
     {
       key: 'name',
       dataIndex: 'name',
-      title: I18nInternalization('name'),
+      title: '类型名称',
+      align: 'center',
+    },
+    {
+      key: 'code',
+      dataIndex: 'code',
+      title: '类型编码',
+      align: 'center',
+    },
+    {
+      key: 'is_enabled',
+      title: '是否启用',
+      dataIndex: 'is_enabled',
       align: 'center',
       customRender: ({ text }) => (
         <Tag bordered={false}>
-          <Space>{text}</Space>
+          <Space >
+            {Status[text == '1' ? 0 : 1]}
+          </Space>
         </Tag>
       ),
     },
-    ...(map(InternalizationLanguage, language => {
-      const key = language.replace('-', '');
-      return {
-        key,
-        dataIndex: key,
-        title: I18nInternalization(key),
-        align: 'center',
-        ellipsis: true,
-        customRender: ({ text }) =>
-          text ? (
-            <Tooltip title={text} placement="topLeft">
-              {text}
-            </Tooltip>
-          ) : (
-            UNIFORM_TEXT.NULL
-          ),
-      };
-    }) as AntDesign.TableColumn<AntDesign.TableDataWithIndex<Api.SystemManage.Internalization>>[]),
     {
       key: 'createdAt',
       dataIndex: 'createdAt',
-      title: $t(I18N_COMMON.CREATEDAT),
+      title: '创建时间',
       align: 'center',
-      width: 160,
-      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
+      customRender: ({ text }) => (
+        <span>{text}</span>
+      ),
+    },
+    {
+      key: 'updatedAt',
+      dataIndex: 'updatedAt',
+      title: '更新时间',
+      align: 'center',
+      customRender: ({ text }) => (
+        <span>{text}</span>
+      ),
     },
     {
       key: 'operate',
-      title: $t(I18N_COMMON.OPERATE),
+      title: '操作',
       align: 'center',
       width: 130,
       fixed: 'right',
       customRender: ({ record }) => (
         <div class="flex-center gap-8px">
-          {hasAuth(INTERNALIZATION.EDIT) ? (
+          {hasAuth(MENU.EDIT) ? (
             <Button type="primary" ghost size="small" onClick={() => edit(record)}>
-              {$t(I18N_COMMON.EDIT)}
+              编辑
             </Button>
           ) : null}
-          {hasAuth(INTERNALIZATION.DELETE) ? (
+          {hasAuth(MENU.DELETE) ? (
             <Popconfirm title={$t(I18N_COMMON.CONFIRM_DELETE)} onConfirm={() => handleDelete(record.id)}>
               <Button danger size="small">
                 {$t(I18N_COMMON.DELETE)}
@@ -107,64 +113,38 @@ const {
   ],
 });
 
-const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDeleted } = useTableOperate(data, getData);
+const { drawerVisible, operateType, handleAdd, checkedRowKeys,handleEdit,onDeleted } = useTableOperate(data, getData);
 
-/** @description: 删除国际化 */
-const handleDelete = async (id: string) =>
-  await delInternalization({ id }).then(({ error }) => {
+
+const edit = (record: any) => {
+  editingData.value = record;
+  handleEdit(record.id);
+};
+const handleDelete = async (id: any) =>
+  await delDictType({ id }).then(({ error }) => {
     if (!error) {
       onDeleted();
     }
   });
-
-/** @description: 编辑国际化 */
-const edit = (record: Api.SystemManage.Internalization) => {
-  editingData.value = record;
-  handleEdit(record.id);
-};
 </script>
 
 <template>
   <PageContainer>
     <!-- 顶部搜索 -->
     <template #header>
-      <HeaderSearch
-        v-model:model="searchParams"
-        :update-search-params="updateSearchParams"
-        @reset="resetSearchParams"
-        @search="getDataByPage"
-      />
+      <HeaderSearch v-model:model="searchParams" :update-search-params="updateSearchParams" @reset="resetSearchParams"
+        @search="getDataByPage" />
     </template>
     <!-- 右侧操作区 -->
     <template #extra>
-      <TableHeaderOperation
-        v-model:columns="columnChecks"
-        :disabled-delete="checkedRowKeys.length === 0"
-        :loading="loading"
-        :add-btn="hasAuth(INTERNALIZATION.ADD)"
-        @add="handleAdd"
-        @refresh="getData"
-      />
+      <TableHeaderOperation v-model:columns="columnChecks" :disabled-delete="checkedRowKeys.length === 0"
+        :loading="loading" :add-btn="hasAuth(INTERNALIZATION.ADD)" @add="handleAdd" @refresh="getData" />
     </template>
     <!-- 表格 -->
-    <ATable
-      ref="tableWrapperRef"
-      :columns="columns"
-      :data-source="data"
-      size="small"
-      :scroll="scrollConfig"
-      :loading="loading"
-      row-key="id"
-      :pagination="false"
-      class="h-full"
-    />
+    <ATable ref="tableWrapperRef" :columns="columns" :data-source="data" size="small" :scroll="scrollConfig"
+      :loading="loading" row-key="id" :pagination="false" class="h-full" />
     <!-- 操作抽屉 -->
-    <OperateDrawer
-      v-model:visible="drawerVisible"
-      :operate-type="operateType"
-      :row-data="editingData"
-      :data-source="data"
-      @submitted="getDataByPage"
-    />
+    <OperateDrawer v-model:visible="drawerVisible" :operate-type="operateType" :row-data="editingData"
+      :data-source="data" @submitted="getDataByPage" />
   </PageContainer>
 </template>

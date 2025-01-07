@@ -192,6 +192,7 @@ const routeMap: RouteMap = {
   "iframe-page": "/iframe-page/:url",
   "login": "/login",
   "system-manage": "/system-manage",
+  "system-manage_dict-manage": "/system-manage/dict-manage",
   "system-manage_dict-type-manage": "/system-manage/dict-type-manage",
   "system-manage_internalization": "/system-manage/internalization",
   "system-manage_menu-manage": "/system-manage/menu-manage",

@@ -18,7 +18,8 @@ import { SaveMessageDto } from './dto/save-message.dto';
 
 @Injectable()
 export class MessageService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {
+  }
 
   /**
    * @description: 查询消息公告列表

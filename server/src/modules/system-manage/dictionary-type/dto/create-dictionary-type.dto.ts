@@ -7,10 +7,11 @@ export class CreateDictionaryTypeDto {
       type: String,
       description: '类型名称',
       required: true,
-    }
+    },
   )
   @IsNotEmpty()
   name: string;
+
   @ApiProperty({
     type: String,
     description: '类型编码',
@@ -18,6 +19,7 @@ export class CreateDictionaryTypeDto {
   })
   @IsNotEmpty()
   code: string;
+
   @ApiProperty({
     type: String,
     description: '排序',
@@ -25,17 +27,19 @@ export class CreateDictionaryTypeDto {
   })
   @IsNotEmpty()
   sort: string;
+
   @ApiProperty({
     type: String,
     description: '删除标记',
     required: false,
   })
   is_del: string;
+
   @ApiProperty({
-    type: Boolean,
+    type: String,
     description: '字典状态',
     required: false,
   })
-  is_enabled: boolean;
+  is_enabled: string;
 
 }

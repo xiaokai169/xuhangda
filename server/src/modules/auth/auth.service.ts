@@ -80,6 +80,7 @@ export class AuthService {
     // 获取 session 用户信息
     const userInfo = omit(session.userInfo, ['password', 'token']);
     // 获取所有与 roleId 相关的 menuId
+    console.log(this.prisma.permission);
     const menuIds = await this.prisma.permission.findMany({
         where: {
           roleId: userInfo.roleId,

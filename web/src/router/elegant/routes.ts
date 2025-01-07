@@ -313,6 +313,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'system-manage_dict-manage',
+        path: '/system-manage/dict-manage',
+        component: 'view.system-manage_dict-manage',
+        meta: {
+          title: 'system-manage_dict-manage',
+          i18nKey: 'route.system-manage_dict-manage'
+        }
+      },
+      {
         name: 'system-manage_dict-type-manage',
         path: '/system-manage/dict-type-manage',
         component: 'view.system-manage_dict-type-manage',

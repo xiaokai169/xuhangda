@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import type { RangePicker } from 'ant-design-vue';
-import dayjs from 'dayjs';
 import { ref } from 'vue';
 
-import { I18nEntry, I18nInternalization } from '@/constants/i18n';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAntdForm } from '@/hooks/common/form';
 import { $t } from '@/locales';
@@ -17,7 +15,7 @@ defineOptions({
 
 // 父组件传递的值
 type Props = {
-  updateSearchParams: (value: Api.SystemManage.InternalizationSearchParams) => void;
+  updateSearchParams: (value: Api.SystemManage.DictTypeParams) => void;
 };
 const props = defineProps<Props>();
 
@@ -30,7 +28,7 @@ const emit = defineEmits<Emits>();
 
 const { formRef, validate, resetFields } = useAntdForm();
 
-const model = defineModel<Api.SystemManage.InternalizationSearchParams>('model', {
+const model = defineModel<Api.SystemManage.DictTypeParams>('model', {
   required: true,
 });
 
@@ -42,19 +40,16 @@ async function reset() {
 
 async function search() {
   await validate();
-  if (createdAt.value?.length) {
-    props.updateSearchParams({
-      startTime: dayjs(createdAt.value[0]).startOf('day').valueOf(),
-      endTime: dayjs(createdAt.value[1]).endOf('day').valueOf(),
-    });
-  } else {
-    props.updateSearchParams({
-      startTime: undefined,
-      endTime: undefined,
-    });
-  }
+  props.updateSearchParams({
+    name: model.value.name,
+    code: model.value.code,
+    is_enabled: model.value.is_enabled,
+  });
+
   emit('search');
 }
+function handleChange() {}
+function enabledFocus() {}
 </script>
 
 <template>
@@ -69,18 +64,22 @@ async function search() {
     >
       <ARow :gutter="[16, 16]" wrap>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem :label="I18nInternalization('name')" name="name" class="m-0">
-            <AInput v-model:value="model.name" allow-clear :placeholder="I18nEntry(I18nInternalization('name'))" />
+          <AFormItem label="类型名称" name="name" class="m-0">
+            <AInput v-model:value="model.name" allow-clear placeholder="请输入" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem :label="I18nInternalization('zhCN')" name="zhCN" class="m-0">
-            <AInput v-model:value="model.zhCN" allow-clear :placeholder="I18nEntry(I18nInternalization('zhCN'))" />
+          <AFormItem label="类型编码" name="code" class="m-0">
+            <AInput v-model:value="model.code" allow-clear placeholder="请输入" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem :label="$t(I18N_COMMON.CREATEDAT)" class="m-0">
-            <ARangePicker v-model:value="createdAt" />
+          <AFormItem label="状态" name="is_enabled" class="m-0">
+            <ASelect v-model:value="model.is_enabled" placeholder="请选择" @focus="enabledFocus" @change="handleChange">
+              <ASelectOption value="">全部</ASelectOption>
+              <ASelectOption value="1">启用</ASelectOption>
+              <ASelectOption value="2">禁用</ASelectOption>
+            </ASelect>
           </AFormItem>
         </ACol>
         <div class="flex-1">

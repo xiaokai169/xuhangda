@@ -10,20 +10,20 @@ import { request } from '@/service/request';
 const baseURL = '/system/dictionary-type';
 
 /**
- * @param {Api.SystemManage.InternalizationSearchParams} params
- * @description: 获取国际化列表
+ * @param {Api.SystemManage.DictType} params
+ * @description: 获取字典表列表
  */
-export const getInternalizationList = (params?: Api.SystemManage.InternalizationSearchParams) =>
-  request<Api.Common.PaginatingQueryRecord<Api.SystemManage.Internalization>>({
+export const getDictType = (params?: Api.SystemManage.DictType) =>
+  request<Api.Common.PaginatingQueryRecord<Api.SystemManage.ResourceDictType>>({
     url: baseURL,
     params,
   });
 
 /**
  * @param {Api.SystemManage.SaveInternalization} body
- * @description: 创建国际化
+ * @description: 创建字典类型
  */
-export const createInternalization = (body: Api.SystemManage.SaveInternalization) =>
+export const createDictType = (body: Api.SystemManage.SaveDictType) =>
   request<Api.SystemManage.Internalization>({
     url: baseURL,
     method: 'post',
@@ -34,10 +34,10 @@ export const createInternalization = (body: Api.SystemManage.SaveInternalization
  * @param {Api.SystemManage.SaveInternalization} body
  * @description: 更新国际化
  */
-export const updateInternalization = ({ id, ...body }: Api.SystemManage.SaveInternalization) =>
-  request<Api.SystemManage.Internalization>({
+export const updateDictType = ({ id, ...body }: Api.SystemManage.SaveDictType) =>
+  request<Api.SystemManage.SaveDictType>({
     url: `${baseURL}/${id}`,
-    method: 'put',
+    method: 'patch',
     data: body,
   });
 
@@ -45,8 +45,8 @@ export const updateInternalization = ({ id, ...body }: Api.SystemManage.SaveInte
  * @param {Api.Common.ColumnId} body
  * @description: 删除国际化
  */
-export const delInternalization = ({ id }: Api.Common.ColumnId) =>
-  request<Api.SystemManage.Internalization>({
+export const delDictType = ({ id }: Api.Common.ColumnId) =>
+  request<Api.SystemManage.DictType>({
     url: `${baseURL}/${id}`,
     method: 'delete',
   });

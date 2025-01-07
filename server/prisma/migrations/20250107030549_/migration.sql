@@ -214,8 +214,23 @@ CREATE TABLE "Dictionary" (
     "is_enabled" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "name" VARCHAR(50) NOT NULL,
 
     CONSTRAINT "Dictionary_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "DictionaryType" (
+    "id" SERIAL NOT NULL,
+    "name" VARCHAR(30) NOT NULL,
+    "code" VARCHAR(30) NOT NULL,
+    "sort" VARCHAR(100) NOT NULL,
+    "is_del" VARCHAR(20),
+    "is_enabled" VARCHAR(20) NOT NULL,
+    "createdAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "DictionaryType_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -244,3 +259,9 @@ CREATE UNIQUE INDEX "Contract_contract_name_key" ON "Contract"("contract_name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "FixedAsset_asset_code_key" ON "FixedAsset"("asset_code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DictionaryType_name_key" ON "DictionaryType"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DictionaryType_code_key" ON "DictionaryType"("code");

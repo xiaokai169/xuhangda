@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { DictionaryService } from './dictionary.service';
 import { CreateDictionaryDto } from './dto/create-dictionary.dto';
 import { UpdateDictionaryDto } from './dto/update-dictionary.dto';
+import { ParamsPersonnelDto } from '@/modules/administrative/personnel/dto/params-personnel.dto';
 
 @Controller('/system/dictionary')
 export class DictionaryController {
@@ -13,8 +14,8 @@ export class DictionaryController {
   }
 
   @Get()
-  findAll() {
-    return this.dictionaryService.findAll();
+  findAll(@Query() params: ParamsPersonnelDto) {
+    return this.dictionaryService.findAll(params);
   }
 
   @Get(':id')

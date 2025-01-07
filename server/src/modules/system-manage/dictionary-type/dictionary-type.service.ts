@@ -27,14 +27,17 @@ export class DictionaryTypeService {
     }
   }
 
-  async findAll({ name, code, current, size }: ParamsDictionaryTypeDto) {
+  async findAll({ name, code,is_enabled, current, size }: ParamsDictionaryTypeDto) {
     const where = {}; // 查询参数
     // 模糊查询
     if (name) {
-      where['userId'] = { equals: name };
+      where['name'] = { contains: name };
     }
     if (code) {
-      where['title'] = { contains: code };
+      where['code'] = { contains: code };
+    }
+    if (is_enabled) {
+      where['is_enabled'] = { equals: is_enabled };
     }
     const take = Number(size);
     const skip = ((Number(current) - 1) * take);
@@ -79,6 +82,7 @@ export class DictionaryTypeService {
       //    return responseMessage(null, '类型已启用,请先禁用在删除!', -1);
       //  }
       // }
+      console.log(id,'----------------');
       const result =await this.prisma.dictionaryType.update({
         where: { id },
         data:body,
@@ -100,7 +104,7 @@ export class DictionaryTypeService {
      }
      // 判断是否有字典
      const dictionary =await this.prisma.dictionaryType.findFirst({
-       where: {id,is_enabled: true },
+       where: {id,is_enabled: '1' },
      });
      if (dictionary) {
        return responseMessage(null, '类型已启用,请先禁用在删除!', -1);
@@ -108,7 +112,7 @@ export class DictionaryTypeService {
 
      // 删除
      const result =await this.prisma.dictionaryType.delete({
-       where: { id ,is_enabled: false},
+       where: { id ,is_enabled: '2'},
      });
      return responseMessage<DictionaryType>(result);
    } catch (error) {

@@ -1,3 +1,9 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -370,14 +376,13 @@ model ConstructionLog {
 
 model Dictionary {
   id         Int      @id @default(autoincrement())
-  dict_type  String   @db.VarChar(30)
-  dict_key   String   @db.VarChar(30)
-  dict_value String   @db.VarChar(100)
-  is_del     String   @db.VarChar(20)
-  is_enabled Boolean  @default(true)
+  type       String   @db.VarChar(30)
+  code       String   @db.VarChar(30)
+  sort       String?  @db.VarChar(30)
+  name       String   @db.VarChar(100)
+  is_enabled String   @db.VarChar(20)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
-  name       String   @db.VarChar(50)
 }
 
 model DictionaryType {
@@ -385,8 +390,8 @@ model DictionaryType {
   name       String   @unique @db.VarChar(30)
   code       String   @unique @db.VarChar(30)
   sort       String   @db.VarChar(100)
-  is_del     String   @db.VarChar(20)
-  is_enabled Boolean  @default(true)
+  is_del     String?  @db.VarChar(20)
+  is_enabled String   @db.VarChar(20)
   createdAt  DateTime @default(now()) @db.Timestamp(6)
   updatedAt  DateTime @default(now()) @db.Timestamp(6)
 }

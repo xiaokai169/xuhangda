@@ -107,6 +107,24 @@ declare namespace Api {
     }>;
     /** @description: 查询参数 */
     type UserManageSearchParams = Partial<Pick<UserManage, 'userName' | 'status'>> & Api.Common.PaginatingParams;
+    type DictTypeSearch = {
+      name?: String; // 类型名称
+      code?: String; // 类型code
+      is_enabled?: Boolean; // true false  启用   未启用
+      createdAt?: String;
+      updatedAt?: String;
+    };
+    type DictType = DictTypeSearch & Api.Common.PaginatingParams;
+    type ResourceDictType = {
+      code: string;
+      id: number;
+      is_del: string;
+      is_enabled: string;
+      name: string;
+      sort: string;
+      createdAt: string;
+      updatedAt: string;
+    };
     /** @description: 创建/更新用户 */
     type SaveUserManage = Pick<
       UserManage,
@@ -190,8 +208,9 @@ declare namespace Api {
     }>;
     /** @description: 查询参数 */
     type InternalizationSearchParams = Partial<Pick<Internalization, 'name' | 'zhCN'>> & Api.Common.SearchTime;
+    /** @description: 查询参数 */
+    type DictTypeParams = Partial<{ name?: string; code?: string; is_enabled: string }>;
     /** @description: 创建/更新国际化 */
-    type SaveInternalization = Omit<Internalization, keyof Api.Common.ColumnFields> & Partial<Api.Common.ColumnId>;
 
     /** @description: 操作日志 */
     type OperationLog = Common.CommonRecord<{
@@ -213,6 +232,40 @@ declare namespace Api {
       Api.Common.PaginatingParams;
     /** @description: 删除参数 */
     type OperationLogDelParams = { ids: string[] };
+    /** @description:字典类型分类 保存 */
+    type SaveDictType = {
+      id?: string;
+      name: string;
+      code: string;
+      is_enabled: string;
+      sort: string;
+    };
+    type SaveDict = {
+      id?: string;
+      name: string;
+      code: string;
+      type: string;
+      is_enabled: string;
+      sort?: string;
+    };
+    type ParamDict = {
+      name?: string;
+      code?: string;
+      type?: string;
+      is_enabled?: string;
+    };
+    type ParamsDict = ParamDict & Api.Common.PaginatingParams;
+
+    type ResourceDict = {
+      id: number;
+      name: string;
+      code: string;
+      type: string;
+      sort: string;
+      is_enabled: string;
+      createdAt: string;
+      updatedAt: string;
+    };
   }
 
   /** @description: 智能行政 */

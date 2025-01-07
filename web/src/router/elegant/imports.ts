@@ -43,6 +43,7 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   "features_vue-office": () => import("@/views/features/vue-office/index.vue"),
   features_waterfall: () => import("@/views/features/waterfall/index.vue"),
   home: () => import("@/views/home/index.vue"),
+  "system-manage_dict-manage": () => import("@/views/system-manage/dict-manage/index.vue"),
   "system-manage_dict-type-manage": () => import("@/views/system-manage/dict-type-manage/index.vue"),
   "system-manage_internalization": () => import("@/views/system-manage/internalization/index.vue"),
   "system-manage_menu-manage": () => import("@/views/system-manage/menu-manage/index.vue"),
