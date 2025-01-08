@@ -252,6 +252,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
     if (!error) {
       const { routes, home } = data;
+      console.log(home);
 
       addAuthRoutes(routes);
 

@@ -1,34 +1,53 @@
 <script setup lang="tsx">
-import { Button, Popconfirm, Space, Tag } from 'ant-design-vue';
+import { Button, Popconfirm, Space, Tag, Switch } from 'ant-design-vue';
 import { ref } from 'vue';
 
 import { INTERNALIZATION, MENU } from '@/enum/auth';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
-import { delDict, getDict } from '@/service/api';
+import { delDict, getDict, getDictType,updateDict } from '@/service/api';
 
 import HeaderSearch from './modules/header-search.vue';
 import OperateDrawer from './modules/operate-drawer.vue';
 import { I18N_COMMON } from '@/enum/i18n';
 import { $t } from '@/locales';
-// const getDictType =async ()=>{
-//  const res =await getDictType()
-//  console.log(res);
-
-// }
+const typeList = ref<any>([])
+const getDictTypeFn = async () => {
+  const res = await getDictType()
+  typeList.value = res?.data?.records || []
+}
+getDictTypeFn();
 // 权限钩子函数
 const { hasAuth } = useAuth();
 
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
 // 编辑的数据
-const editingData = ref<Api.SystemManage.SaveDictType | null>(null);
+const editingData = ref<Api.SystemManage.SaveDict | null>(null);
 
 enum Status {
   "启用",
   "禁用"
 }
+const handleSwitchChange = (record:any, checked:any) => {
+      // 根据行数据和新的开关状态更新数据
+      let body:any = {
+        id:record.id,
+        is_enabled:checked,
+      }
+      record.loading =true;
+      updateDict(body).then(({ error }) => {
+      if (!error) {
+          record.is_enabled = checked;
+          window.$message?.success($t(`common.editSuccess`));
+        }
+      })
+      .finally(() => {
+        record.loading =false;
 
+      });
+
+    };
 const {
   columns,
   columnChecks,
@@ -43,7 +62,7 @@ const {
   apiFn: getDict,
   apiParams: {
     name: '',
-    type:'',
+    type: '',
     code: '',
     current: 1,
     size: 1000,
@@ -56,8 +75,8 @@ const {
       align: 'center',
     },
     {
-      key: 'type',
-      dataIndex: 'type',
+      key: 'typeName',
+      dataIndex: 'typeName',
       title: '字典类型',
       align: 'center',
     },
@@ -72,12 +91,14 @@ const {
       title: '是否启用',
       dataIndex: 'is_enabled',
       align: 'center',
-      customRender: ({ text }) => (
-        <Tag bordered={false}>
-          <Space >
-            {Status[text == '1' ? 0 : 1]}
-          </Space>
-        </Tag>
+      customRender: ({record}) => (
+        <Switch v-model:checked={record.is_enabled}
+       onChange={(checked) => handleSwitchChange(record, checked)}
+       loading={record.loading}
+        checked-children="启用"
+          un-checked-children="禁用"
+          checked-value="1"
+          un-checked-value="2"></Switch>
       ),
     },
     {
@@ -124,7 +145,7 @@ const {
   ],
 });
 
-const { drawerVisible, operateType, handleAdd, checkedRowKeys,handleEdit,onDeleted } = useTableOperate(data, getData);
+const { drawerVisible, operateType, handleAdd, checkedRowKeys, handleEdit, onDeleted } = useTableOperate(data, getData);
 
 
 const edit = (record: any) => {
@@ -132,7 +153,7 @@ const edit = (record: any) => {
   handleEdit(record.id);
 };
 const handleDelete = async (id: any) =>
-  await delDictType({ id }).then(({ error }) => {
+  await delDict({ id }).then(({ error }) => {
     if (!error) {
       onDeleted();
     }
@@ -144,7 +165,7 @@ const handleDelete = async (id: any) =>
     <!-- 顶部搜索 -->
     <template #header>
       <HeaderSearch v-model:model="searchParams" :update-search-params="updateSearchParams" @reset="resetSearchParams"
-        @search="getDataByPage" />
+        :typeList="typeList" @search="getDataByPage" />
     </template>
     <!-- 右侧操作区 -->
     <template #extra>
@@ -156,6 +177,6 @@ const handleDelete = async (id: any) =>
       :loading="loading" row-key="id" :pagination="false" class="h-full" />
     <!-- 操作抽屉 -->
     <OperateDrawer v-model:visible="drawerVisible" :operate-type="operateType" :row-data="editingData"
-      :data-source="data" @submitted="getDataByPage" />
+      :typeList="typeList" :data-source="data" @submitted="getDataByPage" />
   </PageContainer>
 </template>

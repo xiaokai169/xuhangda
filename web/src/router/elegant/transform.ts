@@ -172,6 +172,7 @@ const routeMap: RouteMap = {
   "administrative_organization": "/administrative/organization",
   "administrative_personnel": "/administrative/personnel",
   "administrative_post-manage": "/administrative/post-manage",
+  "company-page": "/company-page",
   "dicttype": "/dicttype",
   "features": "/features",
   "features_captcha": "/features/captcha",

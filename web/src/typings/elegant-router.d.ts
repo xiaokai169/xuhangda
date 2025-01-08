@@ -28,6 +28,7 @@ declare module "@elegant-router/types" {
     "administrative_organization": "/administrative/organization";
     "administrative_personnel": "/administrative/personnel";
     "administrative_post-manage": "/administrative/post-manage";
+    "company-page": "/company-page";
     "dicttype": "/dicttype";
     "features": "/features";
     "features_captcha": "/features/captcha";
@@ -93,6 +94,7 @@ declare module "@elegant-router/types" {
     | "500"
     | "about"
     | "administrative"
+    | "company-page"
     | "dicttype"
     | "features"
     | "home"
@@ -129,6 +131,7 @@ declare module "@elegant-router/types" {
     | "administrative_organization"
     | "administrative_personnel"
     | "administrative_post-manage"
+    | "company-page"
     | "dicttype"
     | "features_captcha"
     | "features_colorthief"

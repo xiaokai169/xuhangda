@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,196 +7,158 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// User - status
-enum Status {
-  ACTIVE
-  INACTIVE
-}
-
-// User - sex
-enum Sex {
-  FEMALE
-  MALE
-}
-
-// Menu - type
-enum MenuType {
-  DIRECTORY
-  MENU
-  BUTTON
-}
-
-// Log - method
-enum Method {
-  GET
-  POST
-  PUT
-  PATCH
-  DELETE
-}
-
-// 系统管理 - 角色管理
 model Role {
-  id          String       @id @default(uuid()) // 主键
-  name        String       @unique // 角色名称
-  code        String       @unique // 角色编码
-  description String? // 角色描述
-  sort        Int // 排序
-  permissions Permission[] // 与Permission的一对多关系
-  createdAt   DateTime     @default(now()) // 创建时间
-  updatedAt   DateTime     @updatedAt // 更新时间
-  users       User[] // 关联用户
+  id          String       @id @default(uuid())
+  name        String       @unique
+  code        String       @unique
+  description String?
+  sort        Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  permissions Permission[]
+  users       User[]
 }
 
-// 系统管理 - 菜单管理
 model Menu {
-  id          String       @id @default(uuid()) // 主键
-  title       String // 菜单名称
-  type        MenuType     @default(MENU) // 菜单类型
+  id          String       @id @default(uuid())
+  title       String
+  type        MenuType     @default(MENU)
   parentId    String?
-  parent      Menu?        @relation(name: "MenuHierarchy", fields: [parentId], references: [id])
-  name        String?      @unique // 路由名称
-  path        String?      @unique // 路由地址
-  component   String? // 组件路径
-  meta        Json? // 路由元信息（JSON 对象）
-  props       Json? // Iframe 页面参数（JSON 对象）
-  sort        Int // 排序
-  permission  String?      @unique // 权限标识
-  permissions Permission[] // 与Permission的一对多关系
-  createdAt   DateTime     @default(now()) // 创建时间
-  updatedAt   DateTime     @updatedAt // 更新时间
-  children    Menu[]       @relation(name: "MenuHierarchy")
+  name        String?      @unique
+  path        String?      @unique
+  component   String?
+  meta        Json?
+  sort        Int
+  permission  String?      @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  props       Json?
+  parent      Menu?        @relation("MenuHierarchy", fields: [parentId], references: [id])
+  children    Menu[]       @relation("MenuHierarchy")
+  permissions Permission[]
 }
 
-// 系统管理 - 权限管理
 model Permission {
-  id        String   @id @default(uuid()) // 主键
-  roleId    String // 角色ID
-  menuId    String // 菜单ID
-  createdAt DateTime @default(now()) // 创建时间
-  role      Role     @relation(fields: [roleId], references: [id]) // 与Role的关联
-  menu      Menu     @relation(fields: [menuId], references: [id]) // 与Menu的关联
+  id        String   @id @default(uuid())
+  roleId    String
+  menuId    String
+  createdAt DateTime @default(now())
+  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Permission_Menu")
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Permission_Role")
 }
 
-// 智能行政 - 组织管理
 model Organization {
-  id          String         @id @default(uuid()) // 主键
-  name        String         @unique // 组织名称
-  code        String         @unique // 组织编码
+  id          String         @id @default(uuid())
+  name        String         @unique
+  code        String         @unique
   parentId    String?
-  parent      Organization?  @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
-  users       User[] // 关联用户
-  sort        Int // 排序
-  description String? // 组织描述
-  icon        String? // 组织图标
-  posts       Post[] // 岗位
-  createdAt   DateTime       @default(now()) // 创建时间
-  updatedAt   DateTime       @updatedAt // 更新时间
-  children    Organization[] @relation(name: "OrgHierarchy")
+  sort        Int
+  description String?
+  icon        String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  parent      Organization?  @relation("OrgHierarchy", fields: [parentId], references: [id])
+  children    Organization[] @relation("OrgHierarchy")
+  posts       Post[]
+  users       User[]
 }
 
-// 智能行政 - 岗位管理
 model Post {
-  id           String       @id @default(uuid()) // 主键
-  name         String       @unique // 岗位名称
-  orgId        String // 关联的组织 id
-  organization Organization @relation(fields: [orgId], references: [id])
+  id           String       @id @default(uuid())
+  name         String       @unique
+  orgId        String
   parentId     String?
-  parent       Post?        @relation(name: "PostHierarchy", fields: [parentId], references: [id])
-  users        User[] // 关联用户
-  sort         Int // 排序
-  description  String? // 岗位描述
-  createdAt    DateTime     @default(now()) // 创建时间
-  updatedAt    DateTime     @updatedAt // 更新时间
-  children     Post[]       @relation(name: "PostHierarchy")
+  sort         Int
+  description  String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  organization Organization @relation(fields: [orgId], references: [id])
+  parent       Post?        @relation("PostHierarchy", fields: [parentId], references: [id])
+  children     Post[]       @relation("PostHierarchy")
+  users        User[]
 }
 
-// 系统管理 - 用户管理
 model User {
-  id           String        @id @default(uuid()) // 主键
-  userName     String        @unique // 用户名
-  password     String // 密码
-  cnName       String // 中文名
-  email        String        @unique // 电子邮箱
-  phone        String        @unique // 手机号
-  avatar       String // 头像
-  sex          Sex           @default(FEMALE) // 性别
-  status       Status        @default(ACTIVE) // 状态
-  sort         Int // 排序
-  token        String? // token
-  tags         String[]      @default([]) // 标签
-  city         String[]      @default([]) // 城市
-  address      String? // 详细地址
-  roleId       String // 关联的角色 id
-  role         Role          @relation(fields: [roleId], references: [id])
-  orgId        String // 关联的组织 id
+  id           String        @id @default(uuid())
+  userName     String        @unique
+  password     String
+  cnName       String
+  email        String        @unique
+  phone        String        @unique
+  avatar       String
+  sex          Sex           @default(FEMALE)
+  status       Status        @default(ACTIVE)
+  sort         Int
+  token        String?
+  tags         String[]      @default([])
+  city         String[]      @default([])
+  address      String?
+  roleId       String
+  orgId        String
+  postId       String
+  loginCount   Int           @default(0)
+  lastIp       String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  logs         Log[]
+  messages     Message[]
+  messageReads MessageRead[]
   organization Organization  @relation(fields: [orgId], references: [id])
-  postId       String // 关联的岗位 id
   post         Post          @relation(fields: [postId], references: [id])
-  logs         Log[] // 操作日志
-  loginCount   Int           @default(0) // 登录次数
-  lastIp       String? // 最后登录ip
-  lastLoginAt  DateTime? // 最后登录时间
-  messages     Message[] // 该用户发布的消息列表
-  messageReads MessageRead[] // 关联已读列表
-  createdAt    DateTime      @default(now()) // 创建时间
-  updatedAt    DateTime      @updatedAt // 更新时间
+  role         Role          @relation(fields: [roleId], references: [id])
 }
 
-// 系统管理 - 操作日志
 model Log {
-  id        String   @id @default(uuid()) // 主键
-  userId    String // 关联的用户 id
+  id        String   @id @default(uuid())
+  userId    String
+  ip        String
+  action    String
+  method    Method
+  params    Json
+  os        String
+  browser   String
+  province  String?
+  city      String?
+  adcode    String?
+  createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
-  ip        String // ip
-  action    String // 请求地址
-  method    Method // 请求方法
-  params    Json // 请求参数（JSON 对象）
-  os        String // 系统
-  browser   String // 浏览器
-  province  String? // 所在省份
-  city      String? // 所在城市
-  adcode    String? // 城市编码
-  createdAt DateTime @default(now()) // 创建时间
 }
 
-// 智能行政 - 消息公告
 model Message {
-  id           String        @id @default(uuid()) // 主键
-  title        String // 标题
-  content      String // 内容
-  status       Status        @default(ACTIVE) // 状态
+  id           String        @id @default(uuid())
+  title        String
+  content      String
+  status       Status        @default(ACTIVE)
   pinned       Boolean       @default(false)
-  userId       String // 作者 id
+  userId       String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   user         User          @relation(fields: [userId], references: [id])
-  messageReads MessageRead[] // 关联已读列表
-  createdAt    DateTime      @default(now()) // 创建时间
-  updatedAt    DateTime      @updatedAt // 更新时间
+  messageReads MessageRead[]
 }
 
-// 智能行政 - 消息公告 - 已读列表
 model MessageRead {
-  id        String   @id @default(uuid()) // 主键
-  messageId String // 消息 id
+  id        String   @id @default(uuid())
+  messageId String
+  userId    String
+  createdAt DateTime @default(now())
   message   Message  @relation(fields: [messageId], references: [id])
-  userId    String // 用户 id
   user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now()) // 创建时间
 }
 
-// 系统管理 - 国际化
 model Internalization {
-  id        String            @id @default(uuid()) // 主键
-  name      String // 键
+  id        String            @id @default(uuid())
+  name      String
   parentId  String?
-  parent    Internalization?  @relation(name: "InternalizationHierarchy", fields: [parentId], references: [id])
-  zhCN      String? // 中文
-  enUS      String? // 英文
-  jaJP      String? // 日文
-  zhTW      String? // 繁体中文
-  createdAt DateTime          @default(now()) // 创建时间
-  updatedAt DateTime          @updatedAt // 更新时间
-  children  Internalization[] @relation(name: "InternalizationHierarchy")
+  zhCN      String?
+  enUS      String?
+  jaJP      String?
+  zhTW      String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  parent    Internalization?  @relation("InternalizationHierarchy", fields: [parentId], references: [id])
+  children  Internalization[] @relation("InternalizationHierarchy")
 }
 
 model Company {
@@ -375,23 +331,49 @@ model ConstructionLog {
 }
 
 model Dictionary {
-  id         Int      @id @default(autoincrement())
-  type       String   @db.VarChar(30)
-  code       String   @db.VarChar(30)
-  sort       String?  @db.VarChar(30)
-  name       String   @db.VarChar(100)
-  is_enabled String   @db.VarChar(20)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now()) @updatedAt
+  id             Int            @id @default(autoincrement())
+  is_enabled     String         @db.VarChar(20)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now()) @updatedAt
+  name           String         @db.VarChar(100)
+  code           String         @unique @db.VarChar(30)
+  sort           String?        @db.VarChar(30)
+  type           String         @db.VarChar(30)
+  DictionaryType DictionaryType @relation(fields: [type], references: [code], onDelete: Cascade, onUpdate: NoAction, map: "dictType")
 }
 
 model DictionaryType {
-  id         Int      @id @default(autoincrement())
-  name       String   @unique @db.VarChar(30)
-  code       String   @unique @db.VarChar(30)
-  sort       String   @db.VarChar(100)
-  is_del     String?  @db.VarChar(20)
-  is_enabled String   @db.VarChar(20)
-  createdAt  DateTime @default(now()) @db.Timestamp(6)
-  updatedAt  DateTime @default(now()) @db.Timestamp(6)
+  id         Int          @id @default(autoincrement())
+  name       String       @unique @db.VarChar(30)
+  code       String       @unique @db.VarChar(30)
+  sort       String       @db.VarChar(100)
+  is_del     String?      @db.VarChar(20)
+  is_enabled String       @db.VarChar(20)
+  createdAt  DateTime     @default(now()) @db.Timestamp(6)
+  updatedAt  DateTime     @default(now()) @db.Timestamp(6)
+  Dictionary Dictionary[]
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum Sex {
+  FEMALE
+  MALE
+}
+
+enum MenuType {
+  DIRECTORY
+  MENU
+  BUTTON
+}
+
+enum Method {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
 }

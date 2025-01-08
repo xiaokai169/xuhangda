@@ -36,10 +36,10 @@ export class CreateDictionaryDto {
   sort: string;
 
   @ApiProperty({
-    type: Number,
+    type: String,
     description: '字典状态',
     required: false,
   })
-  is_enabled: number;
+  is_enabled: string;
 
 }

@@ -259,15 +259,41 @@ declare namespace Api {
     type ResourceDict = {
       id: number;
       name: string;
+      typeName: string;
       code: string;
       type: string;
       sort: string;
+      loading?: boolean;
       is_enabled: string;
       createdAt: string;
       updatedAt: string;
     };
   }
-
+  /** @description：公司列表 */
+  namespace Company {
+    type CompanyList = Common.CommonRecord<{
+      id: number;
+      company_name: string;
+      company_address: string;
+      contact_number: string;
+      file_path: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    type EditCompany = {
+      id?: number | string;
+      company_name?: string;
+      company_address?: string;
+      contact_number?: string;
+      file_path?: string;
+    };
+    type CreateCompany = {
+      company_name: string;
+      company_address?: string;
+      contact_number: string;
+      file_path: string;
+    };
+  }
   /** @description: 智能行政 */
   namespace Administrative {
     /** @description: 消息公告 */

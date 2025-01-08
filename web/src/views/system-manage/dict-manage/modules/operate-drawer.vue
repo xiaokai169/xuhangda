@@ -6,7 +6,7 @@ import { OPERATION_TYPE } from '@/enum';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
-import { createDict, getDictType, updateDict } from '@/service/api';
+import { createDict, updateDict } from '@/service/api';
 
 defineOptions({
   name: 'OperateDrawer',
@@ -19,6 +19,7 @@ const loading = ref(false);
 type Props = {
   operateType: AntDesign.TableOperateType; // 操作类型
   rowData?: Api.SystemManage.SaveDict | null; // 编辑数据
+  typeList: any;
 };
 const props = defineProps<Props>();
 
@@ -54,22 +55,39 @@ function codeBlurFn(): void {
   model.code = model.code.toUpperCase();
 }
 // 表单校验的 key
-type RuleKey = Extract<keyof Api.SystemManage.SaveDict, 'name'>;
+type RuleKey = Extract<keyof Api.SystemManage.SaveDict, ['type', 'name', 'code']>;
 
 const rules: Record<RuleKey, App.Global.FormRule> = {
+  type: defaultRequiredRule,
   name: defaultRequiredRule,
+  code: defaultRequiredRule,
 };
-
+class DictType {
+  searchDictType: string | undefined;
+  dictTypeList: any;
+  list: any;
+  constructor() {
+    this.getList();
+  }
+  getList() {
+    this.list = props.typeList || [];
+    this.dictTypeList = props.typeList || [];
+    this.searchDictType = model.type;
+    // this.searchDictType = this.list.find((ele: any) => ele.code === model.type).name;
+  }
+  searchVal() {
+    this.dictTypeList = this.list.filter((ele: any) => ele.name.includes(this.searchDictType));
+  }
+}
+const dictTypeVal = reactive<any>(new DictType());
 // 初始化
 async function handleInitModel() {
   Object.assign(model, createDefaultModel());
-  // isAdd.value = props.operateType === OPERATION_TYPE.ADD;
-  // console.log(isAdd.value);
-
   if (props.operateType === 'edit' && props.rowData) {
     await nextTick();
     Object.assign(model, props.rowData);
   }
+  dictTypeVal.getList();
 }
 
 // 关闭抽屉
@@ -104,24 +122,8 @@ async function handleSubmit() {
       });
   });
 }
-class dictType {
-  searchDictType: string | undefined;
-  dictTypeList: any;
-  list: any;
-  constructor() {
-    this.getApi();
-  }
-  async getApi() {
-    const res = await getDictType();
-    // eslint-disable-next-line no-multi-assign
-    this.list = this.dictTypeList = res?.data?.records || [];
-  }
-  searchVal() {
-    this.dictTypeList = this.list.filter((ele: any) => ele.name.includes(this.searchDictType));
-  }
-}
+
 // eslint-disable-next-line new-cap
-const dictTypeVal = reactive<any>(new dictType());
 
 const typeChange = (value: any) => {
   model.type = value;

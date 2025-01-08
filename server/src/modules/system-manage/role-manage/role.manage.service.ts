@@ -18,7 +18,8 @@ import { SaveRoleDto } from './dto/save-role.dto';
 
 @Injectable()
 export class RoleManageService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {
+  }
 
   /**
    * @description: 查询角色列表
@@ -44,31 +45,35 @@ export class RoleManageService {
         lte: new Date(Number(endTime)),
       };
     }
-    const records = await this.prisma.role.findMany({
-      skip,
-      take,
-      where,
-      include: {
-        permissions: {
-          include: {
-            role: true,
-            menu: true,
+    try {
+      const records = await this.prisma.role.findMany({
+        skip,
+        take,
+        where,
+        include: {
+          permissions: {
+            include: {
+              role: true,
+              menu: true,
+            },
           },
         },
-      },
-      orderBy: [
-        { sort: 'desc' }, // 按照sort字段升序
-        { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
-      ],
-    });
-    // 总条数
-    const total = await this.prisma.role.count({ where });
-    return responseMessage<CommonType.PageResponse<Role>>({
-      records,
-      total,
-      current: Number(current),
-      size: take,
-    });
+        orderBy: [
+          { sort: 'desc' }, // 按照sort字段升序
+          { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
+        ],
+      });
+      // 总条数
+      const total = await this.prisma.role.count({ where });
+      return responseMessage<CommonType.PageResponse<Role>>({
+        records,
+        total,
+        current: Number(current),
+        size: take,
+      });
+    } catch (error) {
+      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
+    }
   }
 
   /**

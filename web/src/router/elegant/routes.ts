@@ -120,6 +120,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     ]
   },
   {
+    name: 'company-page',
+    path: '/company-page',
+    component: 'layout.base$view.company-page',
+    meta: {
+      title: 'company-page',
+      i18nKey: 'route.company-page'
+    }
+  },
+  {
     name: 'dicttype',
     path: '/dicttype',
     component: 'layout.base$view.dicttype',

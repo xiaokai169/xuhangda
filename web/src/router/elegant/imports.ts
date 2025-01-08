@@ -27,6 +27,7 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   administrative_organization: () => import("@/views/administrative/organization/index.vue"),
   administrative_personnel: () => import("@/views/administrative/personnel/index.vue"),
   "administrative_post-manage": () => import("@/views/administrative/post-manage/index.vue"),
+  "company-page": () => import("@/views/company-page/index.vue"),
   dicttype: () => import("@/views/dictType/index.vue"),
   features_captcha: () => import("@/views/features/captcha/index.vue"),
   features_colorthief: () => import("@/views/features/colorthief/index.vue"),

@@ -73,6 +73,7 @@ function handleClickMenu(menuInfo: MenuInfo) {
   const key = menuInfo.key as RouteKey;
 
   const query = routeStore.getRouteQueryOfMetaByKey(key);
+  console.log(key);
 
   routerPushByKey(key, { query });
 }

@@ -1,6 +1,7 @@
 import type { CustomRoute, ElegantConstRoute, ElegantRoute } from '@elegant-router/types';
-import { generatedRoutes } from '../elegant/routes';
+
 import { layouts, views } from '../elegant/imports';
+import { generatedRoutes } from '../elegant/routes';
 import { transformElegantRoutesToVueRoutes } from '../elegant/transform';
 
 /**
@@ -26,7 +27,7 @@ export function createStaticRoutes() {
 
   return {
     constantRoutes,
-    authRoutes
+    authRoutes,
   };
 }
 

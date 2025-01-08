@@ -25,6 +25,7 @@ import { UserManageModule } from '@/modules/system-manage/user-manage/user-manag
 // 字典管理
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
+import { CompanyModule } from './modules/company/company.module';
 import winstonLogger from './config/winston.config';
 
 @Module({
@@ -48,7 +49,8 @@ import winstonLogger from './config/winston.config';
     // 发布-订阅模块
     EventEmitterModule.forRoot(),
     DictionaryModule,
-    DictionaryTypeModule
+    DictionaryTypeModule,
+    CompanyModule
   ],
   controllers: [],
 })

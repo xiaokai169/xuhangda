@@ -289,6 +289,7 @@ export class AuthService {
         name,
       },
     });
+    console.log(result);
     return responseMessage<boolean>(result ? true : false);
   }
 
