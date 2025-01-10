@@ -29,7 +29,6 @@ declare module "@elegant-router/types" {
     "administrative_personnel": "/administrative/personnel";
     "administrative_post-manage": "/administrative/post-manage";
     "company-page": "/company-page";
-    "dicttype": "/dicttype";
     "features": "/features";
     "features_captcha": "/features/captcha";
     "features_colorthief": "/features/colorthief";
@@ -48,6 +47,8 @@ declare module "@elegant-router/types" {
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
     "login": "/login";
+    "project": "/project";
+    "project_site-project": "/project/site-project";
     "system-manage": "/system-manage";
     "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
@@ -95,11 +96,11 @@ declare module "@elegant-router/types" {
     | "about"
     | "administrative"
     | "company-page"
-    | "dicttype"
     | "features"
     | "home"
     | "iframe-page"
     | "login"
+    | "project"
     | "system-manage"
     | "user-center"
     | "vue-office"
@@ -132,7 +133,6 @@ declare module "@elegant-router/types" {
     | "administrative_personnel"
     | "administrative_post-manage"
     | "company-page"
-    | "dicttype"
     | "features_captcha"
     | "features_colorthief"
     | "features_draggable"
@@ -148,6 +148,7 @@ declare module "@elegant-router/types" {
     | "features_vue-office"
     | "features_waterfall"
     | "home"
+    | "project_site-project"
     | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"

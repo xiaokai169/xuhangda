@@ -269,31 +269,104 @@ declare namespace Api {
       updatedAt: string;
     };
   }
+  /** @description：附件 */
+  namespace Attachment {
+    type ResourceAttachment = Common.CommonRecord<{
+      id: number;
+      name: string;
+      path: string;
+      company_id: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  }
+  //
   /** @description：公司列表 */
   namespace Company {
-    type CompanyList = Common.CommonRecord<{
+    type ResourceCompany = Common.CommonRecord<{
       id: number;
       company_name: string;
       company_address: string;
       contact_number: string;
-      file_path: string;
       createdAt: string;
       updatedAt: string;
     }>;
+    type CompanyList = Common.CommonRecord<ResourceCompany[]>;
+
     type EditCompany = {
       id?: number | string;
       company_name?: string;
       company_address?: string;
       contact_number?: string;
-      file_path?: string;
     };
     type CreateCompany = {
       company_name: string;
       company_address?: string;
       contact_number: string;
-      file_path: string;
     };
   }
+  /** @description：项目列表 */
+  namespace Project {
+    type ResourceProject = {
+      id: String;
+      project_name: String;
+      start_date: String;
+      end_date: String;
+      company_id: String;
+      company_name: String;
+      project_status: String;
+      leader_id: String;
+      project_description: String;
+      priority: String;
+      budget: Number;
+      actual_cost: Number;
+      progress: String;
+      customer: String;
+      contract_id: String;
+      remarks: String;
+      createdAt: String;
+      updatedAt: String;
+      company: {
+        company_name: String;
+      };
+    };
+    type EditProject = {
+      id: String;
+      project_name: String;
+      start_date: String;
+      end_date: String;
+      company_id: String;
+      company_name: String;
+      project_status: String;
+      leader_id: String;
+      project_description: String;
+      priority: String;
+      budget: Number;
+      actual_cost: Number;
+      progress: String;
+      customer: String;
+      contract_id: String;
+      remarks: String;
+      createdAt: String;
+      updatedAt: String;
+      company: {
+        company_name: String;
+      };
+    };
+    type ParamsProject = {
+      project_name?: String;
+      start_date?: String;
+      end_date?: String;
+      company_id?: String;
+      project_status?: String;
+      leader_id?: String;
+      progress?: String;
+      contract_id?: String;
+      current: number;
+      size: number;
+    };
+  }
+
   /** @description: 智能行政 */
   namespace Administrative {
     /** @description: 消息公告 */

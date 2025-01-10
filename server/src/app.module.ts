@@ -26,6 +26,7 @@ import { UserManageModule } from '@/modules/system-manage/user-manage/user-manag
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
 import { CompanyModule } from './modules/company/company.module';
+import { SiteProjectModule } from './modules/site-project/site_project.module';
 import winstonLogger from './config/winston.config';
 
 @Module({
@@ -50,7 +51,8 @@ import winstonLogger from './config/winston.config';
     EventEmitterModule.forRoot(),
     DictionaryModule,
     DictionaryTypeModule,
-    CompanyModule
+    CompanyModule,
+    SiteProjectModule
   ],
   controllers: [],
 })

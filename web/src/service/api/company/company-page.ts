@@ -7,14 +7,14 @@
  */
 import { request } from '@/service/request';
 
-const baseURL = '/system/dictionary-type';
+const baseURL = '/company';
 
 /**
  * @param {Api.SystemManage.Company} params
  * @description: 获取字典表列表
  */
 export const getCompany = (params?: Api.Company.CompanyList) =>
-  request<Api.Common.PaginatingQueryRecord<Api.SystemManage.ResourceDictType>>({
+  request<Api.Common.PaginatingQueryRecord<Api.Company.ResourceCompany>>({
     url: baseURL,
     params,
   });

@@ -88,7 +88,7 @@ export class RoleManageService {
           ...body,
           permissions: {
             create: menus.map((menuId) => ({
-              menuId,
+              menuId
             })),
           },
         },

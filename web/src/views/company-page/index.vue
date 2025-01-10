@@ -1,14 +1,14 @@
 <script setup lang="tsx">
-import { Button, Popconfirm, Tag } from 'ant-design-vue';
+import { Button, Popconfirm } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import { ref } from 'vue';
 
 import { MENU } from '@/enum/auth';
-import { I18N_COMMON, I18N_FORM } from '@/enum/i18n';
+import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { delMenu, getMenuList } from '@/service/api';
+import { delCompany, getCompany } from '@/service/api';
 
 // import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
@@ -17,7 +17,7 @@ import OperateModal from './modules/operate-modal.vue';
 const { hasAuth } = useAuth();
 
 // 编辑的数据
-const editingData = ref<Api.Company.EditCompany | null>(null);
+const editingData = ref<Api.Company.ResourceCompany | null>(null);
 
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
@@ -32,7 +32,7 @@ const {
   // updateSearchParams,
   // resetSearchParams,
 } = useTable({
-  apiFn: getMenuList,
+  apiFn: getCompany,
   columns: () => [
     {
       key: 'company_name',
@@ -51,23 +51,6 @@ const {
       dataIndex: 'company_address',
       align: 'center',
       title: '公司地址',
-    },
-    {
-      key: 'file_path',
-      dataIndex: 'file_path',
-      align: 'center',
-      title: '附件',
-    },
-    {
-      key: 'sort',
-      dataIndex: 'sort',
-      title: $t(I18N_FORM.SORT),
-      align: 'center',
-      customRender: ({ text }) => (
-        <Tag bordered={false} color="success">
-          {text}
-        </Tag>
-      ),
     },
     {
       key: 'createdAt',
@@ -107,14 +90,14 @@ const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDel
 
 /** @description: 删除菜单 */
 const handleDelete = async (id: string) =>
-  await delMenu({ id }).then(({ error }) => {
+  await delCompany({ id }).then(({ error }) => {
     if (!error) {
       onDeleted();
     }
   });
 
 /** @description: 编辑菜单 */
-const edit = (record: Api.SystemManage.MenuManage) => {
+const edit = (record: Api.Company.ResourceCompany) => {
   editingData.value = record;
   handleEdit(record.id);
 };

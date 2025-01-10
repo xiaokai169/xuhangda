@@ -5,6 +5,14 @@ export class CreateCompanyDto {
   @ApiProperty(
     {
       type: String,
+      description: 'id',
+      required: false,
+    },
+  )
+  id: string;
+  @ApiProperty(
+    {
+      type: String,
       description: '公司名称',
       required: true,
     },
@@ -29,11 +37,4 @@ export class CreateCompanyDto {
   )
   @IsNotEmpty()
   contact_number: string;
-  @ApiProperty({
-    type: String,
-    description: '附件',
-    required: true,
-  })
-  @IsNotEmpty()
-  file_path: string;
 }

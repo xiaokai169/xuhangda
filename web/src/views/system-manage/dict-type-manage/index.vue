@@ -11,6 +11,7 @@ import HeaderSearch from './modules/header-search.vue';
 import OperateDrawer from './modules/operate-drawer.vue';
 import { I18N_COMMON } from '@/enum/i18n';
 import { $t } from '@/locales';
+import dayjs from 'dayjs';
 
 // 权限钩子函数
 const { hasAuth } = useAuth();
@@ -74,18 +75,15 @@ const {
       dataIndex: 'createdAt',
       title: '创建时间',
       align: 'center',
-      customRender: ({ text }) => (
-        <span>{text}</span>
-      ),
+      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
+
     },
     {
       key: 'updatedAt',
       dataIndex: 'updatedAt',
       title: '更新时间',
       align: 'center',
-      customRender: ({ text }) => (
-        <span>{text}</span>
-      ),
+      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
       key: 'operate',

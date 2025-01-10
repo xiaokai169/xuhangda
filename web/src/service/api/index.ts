@@ -3,6 +3,7 @@ export * from './administrative/organization';
 export * from './administrative/post-manage';
 export * from './auth';
 export * from './company/company-page';
+export * from './project/project';
 export * from './route';
 export * from './system-manage/dict';
 export * from './system-manage/dict-type';

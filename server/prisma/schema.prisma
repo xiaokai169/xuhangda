@@ -161,22 +161,12 @@ model Internalization {
   children  Internalization[] @relation("InternalizationHierarchy")
 }
 
-model Company {
-  id              Int      @id @default(autoincrement())
-  company_name    String   @unique(map: "company_company_name") @db.VarChar(100)
-  company_address String
-  contact_number  String   @db.VarChar(11)
-  file_path       String?
-  createdAt       DateTime @default(now()) @db.Timestamp(6)
-  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamp(6)
-}
-
 model Project {
-  id                  Int      @id @default(autoincrement())
+  id                  String   @id @default(uuid())
   project_name        String   @unique(map: "project_project_name") @db.VarChar(100)
-  start_date          String   @db.VarChar(10)
-  end_date            String?  @db.VarChar(10)
-  company_id          String   @db.VarChar(30)
+  start_date          String   @db.VarChar(30)
+  end_date            String?  @db.VarChar(30)
+  company_id          String
   project_status      String   @db.VarChar(10)
   is_del              String   @db.VarChar(5)
   leader_id           String?  @db.VarChar(30)
@@ -184,16 +174,17 @@ model Project {
   priority            String   @db.VarChar(10)
   budget              Decimal? @db.Decimal(10, 2)
   actual_cost         Decimal? @db.Decimal(10, 2)
-  progress            Decimal? @default(0.00) @db.Decimal(5, 2)
+  progress            String?  @db.VarChar
   customer            String?  @db.VarChar(30)
-  contract_id         String?  @db.VarChar(30)
+  contract_id         String?
   remarks             String?  @db.VarChar(200)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @default(now()) @updatedAt
+  company             company  @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Company")
 }
 
 model Employee {
-  id                      Int      @id @default(autoincrement())
+  id                      String   @id @default(uuid())
   employee_name           String   @unique(map: "employee_employee_name") @db.VarChar(20)
   gender                  String   @db.VarChar(10)
   id_number               String   @unique(map: "employee_id_number") @db.VarChar(20)
@@ -245,7 +236,7 @@ model Employee {
 }
 
 model Attendance {
-  id               Int      @id @default(autoincrement())
+  id               String   @id @default(uuid())
   employee_id      String   @db.VarChar(30)
   attendance_date  String   @db.VarChar(20)
   work_hours       Decimal? @db.Decimal(5, 2)
@@ -263,7 +254,7 @@ model Attendance {
 }
 
 model Purchase {
-  id                     Int      @id @default(autoincrement())
+  id                     String   @id @default(uuid())
   purchase_date          String   @db.VarChar(20)
   supplier_name          String?  @db.VarChar(20)
   purchaser_id           String?  @db.VarChar(20)
@@ -283,7 +274,7 @@ model Purchase {
 }
 
 model Contract {
-  id            Int      @id @default(autoincrement())
+  id            String   @id @default(uuid())
   contract_name String   @unique @db.VarChar(100)
   project_id    String?  @db.VarChar(20)
   company_id    String?  @db.VarChar(20)
@@ -294,7 +285,7 @@ model Contract {
 }
 
 model FixedAsset {
-  id                       Int      @id @default(autoincrement())
+  id                       String   @id @default(uuid())
   project_id               String?  @db.VarChar(20)
   company_id               String?  @db.VarChar(20)
   asset_name               String   @db.VarChar(100)
@@ -331,7 +322,7 @@ model ConstructionLog {
 }
 
 model Dictionary {
-  id             Int            @id @default(autoincrement())
+  id             String         @id @default(uuid())
   is_enabled     String         @db.VarChar(20)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @default(now()) @updatedAt
@@ -343,7 +334,7 @@ model Dictionary {
 }
 
 model DictionaryType {
-  id         Int          @id @default(autoincrement())
+  id         String       @id @default(uuid())
   name       String       @unique @db.VarChar(30)
   code       String       @unique @db.VarChar(30)
   sort       String       @db.VarChar(100)
@@ -352,6 +343,25 @@ model DictionaryType {
   createdAt  DateTime     @default(now()) @db.Timestamp(6)
   updatedAt  DateTime     @default(now()) @db.Timestamp(6)
   Dictionary Dictionary[]
+}
+
+model attachment {
+  id         String   @id @default(uuid())
+  name       String   @db.VarChar(100)
+  path       String   @db.VarChar(100)
+  company_id String?
+  createdAt  DateTime @default(now()) @db.Timestamp(6)
+  updatedAt  DateTime @default(now()) @db.Timestamp(6)
+}
+
+model company {
+  id              String    @id(map: "Company_pkey") @default(uuid())
+  company_name    String    @unique(map: "company_company_name") @db.VarChar(100)
+  company_address String
+  contact_number  String    @db.VarChar(11)
+  createdAt       DateTime  @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime  @default(now()) @db.Timestamp(6)
+  Project         Project[]
 }
 
 enum Status {

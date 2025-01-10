@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateCompanyDto } from './dto/Create-company.dto';
 import { UpdateCompanyDto } from './dto/Update-company.dto';
+import { ResponseCompanyDto } from './dto/Response-company.dto';
 import { PrismaService } from '@/modules/prisma/prisma.service';
 import { responseMessage } from '@/utils';
 import { RESPONSE_MSG } from '@/enums';
@@ -11,9 +12,18 @@ export class CompanyService {
   }
 
  async create(body: CreateCompanyDto) {
+    const {
+      company_name,
+      company_address,
+      contact_number
+    } = body;
     try {
       const result = await this.prisma.company.create({
-        data: body,
+        data: {
+          company_name,
+          company_address,
+          contact_number
+        },
       });
       return responseMessage<CreateCompanyDto>(result);
     } catch (error) {
@@ -25,19 +35,43 @@ export class CompanyService {
     }
   }
 
-  findAll() {
-    return `This action returns all company`;
+  async findAll() {
+    const records =await this.prisma.company.findMany({
+      orderBy: [
+        { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
+      ],
+    });
+    return responseMessage<CommonType.PageResponse<ResponseCompanyDto>>({
+      records,
+    });
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     return `This action returns a #${id} company`;
   }
 
-  update(id: number, updateCompanyDto: UpdateCompanyDto) {
-    return `This action updates a #${id} company`;
+  async update(id: string, body: UpdateCompanyDto) {
+    try {
+      const result =await this.prisma.company.update({
+        where: { id },
+        data:body,
+      });
+      return responseMessage<ResponseCompanyDto>(result);
+    } catch (error) {
+      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} company`;
+  async remove(id: string) {
+    try {
+      const result =await this.prisma.company.delete({
+        where: { id },
+      });
+      return responseMessage(result);
+
+    }catch (error) {
+      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
+    }
+
   }
 }

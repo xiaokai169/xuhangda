@@ -129,15 +129,6 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
-    name: 'dicttype',
-    path: '/dicttype',
-    component: 'layout.base$view.dicttype',
-    meta: {
-      title: 'dicttype',
-      i18nKey: 'route.dicttype'
-    }
-  },
-  {
     name: 'features',
     path: '/features',
     component: 'layout.base',
@@ -309,6 +300,26 @@ export const generatedRoutes: GeneratedRoute[] = [
       constant: true,
       hideInMenu: true
     }
+  },
+  {
+    name: 'project',
+    path: '/project',
+    component: 'layout.base',
+    meta: {
+      title: 'project',
+      i18nKey: 'route.project'
+    },
+    children: [
+      {
+        name: 'project_site-project',
+        path: '/project/site-project',
+        component: 'view.project_site-project',
+        meta: {
+          title: 'project_site-project',
+          i18nKey: 'route.project_site-project'
+        }
+      }
+    ]
   },
   {
     name: 'system-manage',

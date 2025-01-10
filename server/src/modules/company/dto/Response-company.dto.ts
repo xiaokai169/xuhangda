@@ -13,7 +13,6 @@ export class ResponseCompanyDto extends ResponseDto {
         company_name: '公司名称',
         company_address:'公司地址',
         contact_number:'13100000021',
-        file_path:'',
         createdAt: '2024-08-19T09:05:42.591Z',
         updatedAt: '2024-08-19T09:05:42.591Z',
       },
