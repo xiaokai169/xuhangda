@@ -329,6 +329,12 @@ declare namespace Api {
       company: {
         company_name: String;
       };
+      status_dict: {
+        name: String;
+      };
+      priority_dict: {
+        name: String;
+      };
     };
     type EditProject = {
       id: String;

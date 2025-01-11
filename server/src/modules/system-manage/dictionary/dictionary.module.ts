@@ -8,5 +8,6 @@ import { OperationLogModule } from '@/modules/system-manage/operation-log/operat
   imports: [PrismaModule, OperationLogModule],
   controllers: [DictionaryController],
   providers: [DictionaryService],
+  exports: [DictionaryService],
 })
 export class DictionaryModule {}

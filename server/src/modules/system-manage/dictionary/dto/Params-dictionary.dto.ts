@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 import { PaginatingDTO } from '@/dto/params.dto';
+import { Transform } from 'class-transformer';
 
-export class ParamsDictionaryDto extends PaginatingDTO{
+export class ParamsDictionaryDto {
   @ApiProperty(
     {
       type: String,
@@ -32,5 +33,19 @@ export class ParamsDictionaryDto extends PaginatingDTO{
     required: false,
   })
   is_enabled: number;
+  @ApiProperty({
+    type: Number,
+    description: '当前页码',
+    required: false,
+    default: 1,
+  })
+  current: number;
 
+  @ApiProperty({
+    type: Number,
+    description: '当前页条数',
+    default: 10,
+    required: false,
+  })
+  size: number;
 }

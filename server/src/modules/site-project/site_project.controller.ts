@@ -50,10 +50,8 @@ constructor(private readonly siteProjectService: SiteProjectService) {}
   }
 
   @Delete(':id')
-  @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '软删除项目' })
-  remove(@Param('id') id: string, @Body() updateSiteProjectDto: UpdateSiteProjectDto) {
-    return this.siteProjectService.update(id, updateSiteProjectDto);
-    // return this.siteProjectService.remove(+id);
+  remove(@Param('id') id: string) {
+    return this.siteProjectService.remove(id);
   }
 }

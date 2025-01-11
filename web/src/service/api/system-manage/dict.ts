@@ -13,12 +13,16 @@ const baseURL = '/system/dictionary';
  * @param {Api.SystemManage.ParamsDict} params
  * @description: 获取字典表列表
  */
-export const getDict = (params?: Api.SystemManage.ParamsDict) =>
+export const getDict = (params?: Api.SystemManage.ParamDict) =>
   request<Api.Common.PaginatingQueryRecord<Api.SystemManage.ResourceDict>>({
     url: baseURL,
     params,
   });
-
+// export const getDictTypeDict = (params?: Api.SystemManage.ParamDict) =>
+//   request<Api.Common.PaginatingQueryRecord<Api.SystemManage.ResourceDict>>({
+//     url: baseURL,
+//     params,
+//   });
 /**
  * @param {Api.SystemManage.SaveDict} body
  * @description: 创建字典类型

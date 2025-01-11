@@ -59,7 +59,7 @@ export class DictionaryTypeService {
     });
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     try {
       const result = await this.prisma.dictionaryType.findUnique({
         where: { id },
@@ -71,7 +71,7 @@ export class DictionaryTypeService {
     }
   }
 
-  async update(id: number, body: UpdateDictionaryTypeDto) {
+  async update(id: string, body: UpdateDictionaryTypeDto) {
     try {
       // if(body.is_enabled === false) {
       // //   // 判断是否有字典
@@ -93,7 +93,7 @@ export class DictionaryTypeService {
     }
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
    try {
      // 判断是否存在
      const dictionaryType =await this.prisma.dictionaryType.findUnique({

@@ -8,11 +8,17 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { delCompany, getCompany, getProjectList } from '@/service/api';
+import { delProject, getCompany, getDict, getProjectList } from '@/service/api';
 
 // import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
 // 需要用到字典
+const dictList = ref<any>();
+const getDictFn = async (str: string) => {
+  const result = await getDict({ type: str });
+  dictList.value = result.data || [];
+};
+getDictFn('XMYXJ');
 // 需要用到公司列表
 const companyList = ref<any>();
 const getCompanyList = async () => {
@@ -56,6 +62,7 @@ const {
     },
     {
       key: 'project_name',
+      dataIndex: 'project_name',
       align: 'center',
       title: '项目名称',
     },
@@ -65,7 +72,7 @@ const {
       align: 'center',
       title: '开始/结束日期',
       customRender: obj => {
-        return `${obj.record.start_date || ''} ~ ${obj.record.end_date || ''}`;
+        return `${obj.record?.start_date || ''} ~ ${obj.record?.end_date || ''}`;
       },
     },
     {
@@ -74,7 +81,7 @@ const {
       align: 'center',
       title: '项目状态',
       customRender: obj => {
-        return `${obj.record.start_date || ''} ~ ${obj.record.end_date || ''}`;
+        return obj.record?.status_dict.name || '未开始';
       },
     },
     {
@@ -82,6 +89,11 @@ const {
       dataIndex: 'priority',
       align: 'center',
       title: '项目优先级',
+      customRender: obj => {
+        console.log(obj);
+
+        return obj.record?.priority_dict.name;
+      },
     },
     {
       key: 'progress',
@@ -127,7 +139,7 @@ const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDel
 
 /** @description: 删除菜单 */
 const handleDelete = async (id: string) =>
-  await delCompany({ id }).then(({ error }) => {
+  await delProject({ id }).then(({ error }) => {
     if (!error) {
       onDeleted();
     }
@@ -179,6 +191,7 @@ const edit = (record: Api.Project.ResourceProject) => {
       v-model:visible="drawerVisible"
       :operate-type="operateType"
       :row-data="editingData"
+      :dict-list="dictList"
       :company-list="companyList"
       :data-source="data"
       @submitted="getDataByPage"

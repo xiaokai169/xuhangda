@@ -27,6 +27,7 @@ import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
 import { CompanyModule } from './modules/company/company.module';
 import { SiteProjectModule } from './modules/site-project/site_project.module';
+import { EmployeeModule } from './modules/employee/employee.module';
 import winstonLogger from './config/winston.config';
 
 @Module({
@@ -52,7 +53,8 @@ import winstonLogger from './config/winston.config';
     DictionaryModule,
     DictionaryTypeModule,
     CompanyModule,
-    SiteProjectModule
+    SiteProjectModule,
+    EmployeeModule
   ],
   controllers: [],
 })

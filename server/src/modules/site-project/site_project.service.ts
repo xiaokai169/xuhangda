@@ -6,12 +6,32 @@ import { PrismaService } from '@/modules/prisma/prisma.service';
 import { responseMessage } from '@/utils';
 import { ParamsSiteProjectDto } from '@/modules/site-project/dto/params-site_project.dto';
 import { RESPONSE_MSG } from '@/enums';
+import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 
 @Injectable()
 export class SiteProjectService {
-  constructor(private readonly prisma: PrismaService) {
-  }
+  dictList: any;
 
+  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService) {
+    this.dictList = dictionaryService.findAll({ type: 'XMZT', code: '', current: 0, is_enabled: 0, name: '', size: 0 });
+  }
+setStatus(start_date: string, end_date: string) {
+  let status = 'XMZT_001';
+  const currentDate = new Date();
+  let start = new Date(start_date);
+  let end = new Date(end_date);
+  if(!start_date || !end_date) {
+    return status;
+  }
+  if (start <= currentDate && end >= currentDate) {
+    status = 'XMZT_002';
+  } else if (start > currentDate) {
+    status = 'XMZT_001';
+  } else if (end < currentDate) {
+    status = 'XMZT_003';
+  }
+    return status;
+}
   async create(body: CreateSiteProjectDto) {
     try {
       const {
@@ -19,7 +39,6 @@ export class SiteProjectService {
         start_date,
         end_date,
         company_id,
-        project_status,
         leader_id,
         project_description,
         priority,
@@ -30,6 +49,8 @@ export class SiteProjectService {
         contract_id,
         remarks,
       } = body;
+      let project_status = this.setStatus(start_date, end_date);
+
       const records = await this.prisma.project.create({
         data: {
           project_name,
@@ -60,7 +81,7 @@ export class SiteProjectService {
 
   async findAll(params: ParamsSiteProjectDto) {
     try {
-      const where = {};
+      const where = {is_del: '1'};
       if (params.project_name) {
         where['project_name'] = {
           contains: params.project_name,
@@ -95,6 +116,7 @@ export class SiteProjectService {
       const records = await this.prisma.project.findMany({
         skip,
         take,
+        where,
         select: {
           id: true,
           project_name: true,
@@ -108,6 +130,16 @@ export class SiteProjectService {
           customer: true,
           remarks: true,
           createdAt: true,
+          status_dict: {
+            select: {
+              name: true,
+            },
+          },
+          priority_dict: {
+            select: {
+              name: true,
+            },
+          },
           company: {
             select: {
               id: true,
@@ -119,7 +151,7 @@ export class SiteProjectService {
           { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
         ],
       });
-      const total = await this.prisma.role.count({ where });
+      const total = await this.prisma.project.count({ where });
       return responseMessage<CommonType.PageResponse<ResponseSiteProjectDto>>({
         records,
         total,
@@ -146,10 +178,39 @@ export class SiteProjectService {
   }
 
   async update(id: string, body: UpdateSiteProjectDto) {
+    const {
+      project_name,
+      start_date,
+      end_date,
+      company_id,
+      leader_id,
+      project_description,
+      priority,
+      budget,
+      actual_cost,
+      progress,
+      customer,
+      contract_id,
+      remarks,
+    } = body;
     try {
-      const result =await this.prisma.company.update({
+      const result = await this.prisma.project.update({
         where: { id },
-        data:body,
+        data: {
+          project_name,
+          start_date,
+          end_date,
+          company_id,
+          leader_id,
+          project_description,
+          priority,
+          budget,
+          actual_cost,
+          progress,
+          customer,
+          contract_id,
+          remarks,
+        },
       });
       return responseMessage<UpdateSiteProjectDto>(result);
     } catch (error) {
@@ -157,7 +218,16 @@ export class SiteProjectService {
     }
 
   }
-  remove(id: number) {
-    return `This action removes a #${id} siteProject`;
+
+  async remove(id: string) {
+    try {
+      const result = await this.prisma.project.update({
+        where: { id },
+        data: { is_del: '2' },
+      });
+      return responseMessage<UpdateSiteProjectDto>(result);
+    } catch (error) {
+      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
+    }
   }
 }

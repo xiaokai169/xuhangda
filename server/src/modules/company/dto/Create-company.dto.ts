@@ -5,14 +5,6 @@ export class CreateCompanyDto {
   @ApiProperty(
     {
       type: String,
-      description: 'id',
-      required: false,
-    },
-  )
-  id: string;
-  @ApiProperty(
-    {
-      type: String,
       description: '公司名称',
       required: true,
     },

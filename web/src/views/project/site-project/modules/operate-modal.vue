@@ -8,7 +8,7 @@ import { I18nMenu } from '@/constants/i18n';
 import { OPERATION_TYPE } from '@/enum';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
-import { createCompany, updateCompany } from '@/service/api';
+import { createProject,  updateProject } from '@/service/api';
 defineOptions({
   name: 'OperateModal',
 });
@@ -19,8 +19,9 @@ const loading = ref(false);
 // 父组件传递的值
 type Props = {
   operateType: AntDesign.TableOperateType; // 操作类型
-  rowData?: Api.Company.ResourceCompany | null; // 编辑数据
+  rowData?: Api.Project.ResourceProject | null; // 编辑数据
   companyList: Api.Company.CompanyList;
+  dictList:Api.SystemManage.ResourceDict
 };
 const props = defineProps<Props>();
 
@@ -46,9 +47,6 @@ class ListObj {
     console.log(this);
   }
   filterOption(input: string, option: any) {
-    console.log(this);
-    console.log(option);
-
     return option.name.includes(input);
   }
 }
@@ -72,16 +70,14 @@ const modalTitle = computed(() => I18nMenu(`${props.operateType}Menu`));
 const model: Api.Project.EditProject = reactive(createDefaultModel());
 function createDefaultModel(): Api.Project.EditProject {
   return {
-    id: '',
     project_name: '',
     start_date: '',
     end_date: '',
     company_id: '',
-    company_name: '',
     project_status: '',
     leader_id: '',
     project_description: '',
-    priority: '',
+    priority:'',
     budget: 0,
     actual_cost: 0,
     progress: '',
@@ -90,9 +86,6 @@ function createDefaultModel(): Api.Project.EditProject {
     remarks: '',
     createdAt: '',
     updatedAt: '',
-    company: {
-      company_name: '',
-    },
   };
 }
 
@@ -100,16 +93,17 @@ function createDefaultModel(): Api.Project.EditProject {
 type RuleKey = Extract<keyof Api.SystemManage.SaveMenuManage, 'company_name' | 'company_address' | 'contact_number'>;
 
 const rules: Record<RuleKey, App.Global.FormRule> = {
-  company_name: defaultRequiredRule,
-  company_address: defaultRequiredRule,
-  contact_number: defaultRequiredRule,
+
+  company_id: defaultRequiredRule,
+  project_name: defaultRequiredRule,
+  priority: defaultRequiredRule,
 };
 const listObj = reactive<any>(new ListObj(props.companyList || []));
+const dictList = reactive<any>(new ListObj(props.dictList))
 // 初始化
 async function handleInitModel() {
   Object.assign(model, createDefaultModel());
-  console.log('-------------', props.companyList);
-
+  dictList.getList(props.dictList)
   listObj.getList(props.companyList);
   if (props.operateType === OPERATION_TYPE.EDIT && props.rowData) {
     await nextTick();
@@ -133,12 +127,9 @@ async function handleSubmit() {
     const isAdd = props.operateType === OPERATION_TYPE.ADD;
     // 获取参数
     const params = {
-      id: model.id || undefined,
-      company_name: model.company_name,
-      company_address: model.company_address,
-      contact_number: model.contact_number,
+      ...model
     };
-    await (isAdd ? createCompany : updateCompany)(params)
+    await (isAdd ? createProject : updateProject)(params)
       .then(res => {
         if (res.data) {
           window.$message?.success($t(`common.${props.operateType}Success`));
@@ -189,7 +180,7 @@ watch(visible, () => {
               <!-- 下拉 -->
               <AFormItem label="公司名称" name="company_id">
                 <ASelect
-                  v-model:value="model.leader_id"
+                  v-model:value="model.company_id"
                   show-search
                   placeholder="搜索"
                   :options="listObj.dictTypeList"
@@ -232,17 +223,28 @@ watch(visible, () => {
               </AFormItem>
             </ACol>
             <ACol :lg="12" :xs="24">
+              <AFormItem label="施工人员" name="leader_id">
+                <ASelect
+                  v-model:value="model.priority"
+                  :options="dictList.dictTypeList"
+                  :field-names="{ label: 'name', value: 'code' }"
+                  :filter-option="dictList.filterOption"
+                  @focus="dictList.handleFocus"
+                  @blur="dictList.handleBlur"
+                  @change="dictList.typeChange"
+                ></ASelect>
+              </AFormItem>
+            </ACol>
+            <ACol :lg="12" :xs="24">
               <AFormItem label="优先级" name="priority">
                 <ASelect
-                  v-model:value="model.leader_id"
-                  show-search
-                  placeholder="搜索"
-                  :options="listObj.dictTypeList"
+                  v-model:value="model.priority"
+                  :options="dictList.dictTypeList"
                   :field-names="{ label: 'name', value: 'code' }"
-                  :filter-option="listObj.filterOption"
-                  @focus="listObj.handleFocus"
-                  @blur="listObj.handleBlur"
-                  @change="listObj.typeChange"
+                  :filter-option="dictList.filterOption"
+                  @focus="dictList.handleFocus"
+                  @blur="dictList.handleBlur"
+                  @change="dictList.typeChange"
                 ></ASelect>
               </AFormItem>
             </ACol>

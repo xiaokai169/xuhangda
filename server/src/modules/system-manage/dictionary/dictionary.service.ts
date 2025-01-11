@@ -36,51 +36,63 @@ export class DictionaryService {
   }
 
   async findAll(params: ParamsDictionaryDto) {
-    const where = {}; // 查询参数
-    // 模糊查询
-    if (params.name) {
-      where['name'] = { contains: params.name };
+    try {
+      const where = {}; // 查询参数
+      // 模糊查询
+      if (params.name) {
+        where['name'] = { contains: params.name };
+      }
+      if (params.code) {
+        where['code'] = { contains: params.code };
+      }
+      if (params.is_enabled) {
+        where['is_enabled'] = { equals: params.is_enabled };
+      }
+      if (params.type) {
+        where['type'] = { equals: params.type };
+      }
+      let take;
+      let skip;
+      if(params.size) {
+        take = Number(params.size);
+        skip = ((Number(params.current) - 1) * take);
+      }
+      const records = await this.prisma.dictionary.findMany({
+        skip: params.size ? skip : undefined,
+        take: take ? take : undefined,
+        where,
+        include: {
+          DictionaryType: true
+        },
+        orderBy: [
+          { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
+        ],
+      });
+      records.forEach(item => {
+        item['typeName'] = item.DictionaryType.name
+      })
+      if(params.size) {
+        // 总条数
+        const total = await this.prisma.dictionary.count({ where });
+        return responseMessage<CommonType.PageResponse<Dictionary>>({
+          records,
+          total,
+          current: Number(params.current),
+          size: take,
+        });
+      }else {
+        return responseMessage<Dictionary[]>(records);
+      }
+    }catch (error) {
+      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
     }
-    if (params.code) {
-      where['code'] = { contains: params.code };
-    }
-    if (params.is_enabled) {
-      where['is_enabled'] = { equals: params.is_enabled };
-    }
-    if (params.type) {
-      where['type'] = { equals: params.type };
-    }
-    const take = Number(params.size);
-    const skip = ((Number(params.current) - 1) * take);
-    const records = await this.prisma.dictionary.findMany({
-      skip: params.size ? skip : undefined,
-      take: take ? take : undefined,
-      where,
-      include: {
-        DictionaryType: true
-      },
-      orderBy: [
-        { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
-      ],
-    });
-    records.forEach(item => {
-      item['typeName'] = item.DictionaryType.name
-    })
-    // 总条数
-    const total = await this.prisma.dictionary.count({ where });
-    return responseMessage<CommonType.PageResponse<Dictionary>>({
-      records,
-      total,
-      current: Number(params.current),
-      size: take,
-    });
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     return `This action returns a #${id} dictionary`;
   }
 
-  async update(id: number, body: UpdateDictionaryDto) {
+  async update(id: string, body: UpdateDictionaryDto) {
     try {
       const result =await this.prisma.dictionary.update({
         where: { id },
@@ -92,7 +104,7 @@ export class DictionaryService {
     }
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     try {
 
       // 判断是否有字典

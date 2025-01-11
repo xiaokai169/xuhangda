@@ -21,9 +21,9 @@ export const getProjectList = (params?: Api.Project.ParamsProject) =>
 
 /**
  * @param {Api.Company.CreateCompany} body
- * @description: 创建字典类型
+ * @description: 创建项目
  */
-export const createProjectList = (body: Api.Company.CreateCompany) =>
+export const createProject = (body: Api.Company.CreateCompany) =>
   request<Api.Company.CompanyList>({
     url: baseURL,
     method: 'post',
@@ -32,7 +32,7 @@ export const createProjectList = (body: Api.Company.CreateCompany) =>
 
 /**
  * @param {Api.Company.CreateCompany} body
- * @description: 更新国际化
+ * @description: 更新项目
  */
 export const updateProject = ({ id, ...body }: Api.Company.EditCompany) =>
   request<Api.Company.CreateCompany>({
@@ -43,7 +43,7 @@ export const updateProject = ({ id, ...body }: Api.Company.EditCompany) =>
 
 /**
  * @param {Api.Common.ColumnId} body
- * @description: 删除国际化
+ * @description: 删除项目
  */
 export const delProject = ({ id }: Api.Common.ColumnId) =>
   request<Api.Company.CreateCompany>({

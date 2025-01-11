@@ -1,6 +1,6 @@
 import { ResponseDto } from '@/dto/response.dto';
 import { ApiProperty } from '@nestjs/swagger';
-import { Company } from '@prisma/client';
+import { company } from '@prisma/client';
 
 export class ResponseCompanyDto extends ResponseDto {
 @ApiProperty({
@@ -19,5 +19,5 @@ export class ResponseCompanyDto extends ResponseDto {
     ],
   },
 })
-  data : Company;
+  data : company;
 }

@@ -25,18 +25,18 @@ export class DictionaryTypeController {
   @Get(':id')
   @ApiOperation({ summary: '根据id查询字典类型' })
   findOne(@Param('id') id: string) {
-    return this.dictionaryTypeService.findOne(+id);
+    return this.dictionaryTypeService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: '修改字典类型' })
   update(@Param('id') id: string, @Body() updateDictionaryTypeDto: UpdateDictionaryTypeDto) {
-    return this.dictionaryTypeService.update(+id, updateDictionaryTypeDto);
+    return this.dictionaryTypeService.update(id, updateDictionaryTypeDto);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: '删除字典类型'})
   remove(@Param('id') id: string) {
-    return this.dictionaryTypeService.remove(+id);
+    return this.dictionaryTypeService.remove(id);
   }
 }
