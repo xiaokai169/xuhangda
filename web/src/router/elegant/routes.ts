@@ -62,6 +62,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'administrative_employee',
+        path: '/administrative/employee',
+        component: 'view.administrative_employee',
+        meta: {
+          title: 'administrative_employee',
+          i18nKey: 'route.administrative_employee'
+        }
+      },
+      {
         name: 'administrative_framework',
         path: '/administrative/framework',
         component: 'view.administrative_framework',

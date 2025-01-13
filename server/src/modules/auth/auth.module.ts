@@ -23,7 +23,7 @@ import { JwtStrategy } from './jwt.strategy';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '15m' }, // 这里设置访问 token 的过期时间
+      signOptions: { expiresIn: '24h' }, // 这里设置访问 token 的过期时间
     }),
     HttpModule.register({
       timeout: 5000,

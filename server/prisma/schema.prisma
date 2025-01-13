@@ -93,6 +93,7 @@ model Organization {
   createdAt   DateTime       @default(now()) // 创建时间
   updatedAt   DateTime       @updatedAt // 更新时间
   children    Organization[] @relation(name: "OrgHierarchy")
+  Project     Project[]
 }
 
 // 智能行政 - 岗位管理
@@ -271,58 +272,6 @@ model DictionaryType {
   Dictionary Dictionary[]
 }
 
-model Employee {
-  id                      String   @id @default(uuid())
-  employee_name           String   @unique(map: "employee_employee_name") @db.VarChar(20)
-  gender                  String   @db.VarChar(10)
-  id_number               String   @unique(map: "employee_id_number") @db.VarChar(20)
-  hire_date               String?  @db.VarChar(20)
-  project_id              String?  @db.VarChar(30)
-  company_id              String   @db.VarChar(30)
-  is_del                  String   @db.VarChar(10)
-  bank_card               String?  @unique(map: "employee_bank_ard") @db.VarChar(30)
-  opening_bank            String?  @db.VarChar(200)
-  address                 String?  @db.VarChar(200)
-  phone                   String   @unique(map: "employee_phone") @db.VarChar(11)
-  position                String   @db.VarChar(20)
-  education               String?  @db.VarChar(20)
-  price                   Decimal  @db.Decimal(10, 2)
-  major                   String?  @db.VarChar(20)
-  email                   String?  @db.VarChar(20)
-  emergency_contact_name  String?  @db.VarChar(20)
-  emergency_contact_phone String?  @db.VarChar(20)
-  marital_status          String?  @db.VarChar(20)
-  nationality             String?  @db.VarChar(20)
-  passport_number         String?  @db.VarChar(30)
-  social_security_number  String?  @db.VarChar(30)
-  probation_end_date      String?  @db.VarChar(20)
-  contract_start_date     String   @db.VarChar(20)
-  contract_end_date       String?  @db.VarChar(20)
-  certification           String?  @db.VarChar(30)
-  employee_status         String   @db.VarChar(20)
-  photo                   String?
-  ethnicity               String?  @db.VarChar(20)
-  political_status        String?  @db.VarChar(20)
-  work_location           String?  @db.VarChar(200)
-  employee_category       String   @db.VarChar(20)
-  health_status           String?  @db.VarChar(50)
-  language_ability        String?  @db.VarChar(20)
-  hobbies                 String?  @db.VarChar(200)
-  introduction            String?  @db.VarChar(200)
-  recommender_name        String?  @db.VarChar(20)
-  recommender_contact     String?  @db.VarChar(11)
-  employee_number         String   @unique @db.VarChar(20)
-  graduate_school         String?  @db.VarChar(50)
-  graduate_date           String?  @db.VarChar(20)
-  social_security_base    Decimal? @db.Decimal(10, 2)
-  provident_fund_base     Decimal? @db.Decimal(10, 2)
-  recruitment_channel     String   @db.VarChar(20)
-  resignation_reason      String?  @db.VarChar(200)
-  resignation_date        String?  @db.VarChar(20)
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @default(now())
-}
-
 model FixedAsset {
   id                       String   @id @default(uuid())
   project_id               String?  @db.VarChar(20)
@@ -341,31 +290,6 @@ model FixedAsset {
   remarks                  String?  @db.VarChar(200)
   createdAt                DateTime @default(now())
   updatedAt                DateTime @default(now())
-}
-
-model Project {
-  id                  String     @id @default(uuid())
-  project_name        String     @unique(map: "project_project_name") @db.VarChar(100)
-  start_date          String?    @db.VarChar(30)
-  end_date            String?    @db.VarChar(30)
-  company_id          String
-  project_status      String     @db.VarChar(10)
-  is_del              String     @db.VarChar(5)
-  leader_id           String?    @db.VarChar(30)
-  project_description String?    @db.VarChar(200)
-  priority            String     @db.VarChar(10)
-  budget              Decimal?   @db.Decimal(10, 2)
-  actual_cost         Decimal?   @db.Decimal(10, 2)
-  progress            String?    @db.VarChar
-  customer            String?    @db.VarChar(30)
-  contract_id         String?
-  remarks             String?    @db.VarChar(200)
-  createdAt           DateTime   @default(now())
-  updatedAt           DateTime   @default(now())
-  Employee_id         String?
-  status_dict         Dictionary @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
-  priority_dict       Dictionary @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
-  company             company    @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_company")
 }
 
 model Purchase {
@@ -397,12 +321,88 @@ model attachment {
   company_id String?
 }
 
-model company {
-  id              String    @id @default(uuid())
-  company_name    String    @unique(map: "company_company_name") @db.VarChar(100)
-  company_address String
-  contact_number  String    @db.VarChar(11)
-  createdAt       DateTime  @default(now()) @db.Timestamp(6)
-  updatedAt       DateTime  @default(now()) @db.Timestamp(6)
-  Project         Project[]
+model Employee {
+  id                      String              @id @default(uuid())
+  employee_name           String              @unique(map: "employee_employee_name") @db.VarChar(20)
+  gender                  String              @db.VarChar(10)
+  id_number               String              @unique(map: "employee_id_number") @db.VarChar(20)
+  hire_date               String?             @db.VarChar(20)
+  company_id              String              @db.VarChar(30)
+  is_del                  String              @db.VarChar(10)
+  bank_card               String?             @unique(map: "employee_bank_ard") @db.VarChar(30)
+  opening_bank            String?             @db.VarChar(200)
+  address                 String?             @db.VarChar(200)
+  phone                   String              @unique(map: "employee_phone") @db.VarChar(11)
+  position                String              @db.VarChar(20)
+  education               String?             @db.VarChar(20)
+  price                   Decimal             @db.Decimal(10, 2)
+  major                   String?             @db.VarChar(20)
+  email                   String?             @db.VarChar(20)
+  emergency_contact_name  String?             @db.VarChar(20)
+  emergency_contact_phone String?             @db.VarChar(20)
+  marital_status          String?             @db.VarChar(20)
+  // nationality             String?             @db.VarChar(20)
+  // passport_number         String?             @db.VarChar(30)
+  social_security_number  String?             @db.VarChar(30)
+  probation_end_date      String?             @db.VarChar(20)
+  contract_start_date     String              @db.VarChar(20)
+  contract_end_date       String?             @db.VarChar(20)
+  certification           String?             @db.VarChar(30)
+  employee_status         String              @db.VarChar(20)
+  photo                   String?
+  ethnicity               String?             @db.VarChar(20)
+  political_status        String?             @db.VarChar(20)
+  work_location           String?             @db.VarChar(200)
+  employee_category       String              @db.VarChar(20)
+  health_status           String?             @db.VarChar(50)
+  // language_ability        String?             @db.VarChar(20)
+  // hobbies                 String?             @db.VarChar(200)
+  introduction            String?             @db.VarChar(200)
+  recommender_name        String?             @db.VarChar(20)
+  recommender_contact     String?             @db.VarChar(11)
+  employee_number         String              @unique @db.VarChar(20)
+  graduate_school         String?             @db.VarChar(50)
+  graduate_date           String?             @db.VarChar(20)
+  social_security_base    Decimal?            @db.Decimal(10, 2)
+  provident_fund_base     Decimal?            @db.Decimal(10, 2)
+  recruitment_channel     String              @db.VarChar(20)
+  resignation_reason      String?             @db.VarChar(200)
+  resignation_date        String?             @db.VarChar(20)
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @default(now())
+  projectToEmployee       projectToEmployee[]
+}
+
+model Project {
+  id                  String              @id @default(uuid())
+  project_name        String              @unique(map: "project_project_name") @db.VarChar(100)
+  start_date          String?             @db.VarChar(30)
+  end_date            String?             @db.VarChar(30)
+  company_id          String
+  project_status      String              @db.VarChar(10)
+  is_del              String              @db.VarChar(5)
+  leader_id           String?             @db.VarChar(30)
+  project_description String?             @db.VarChar(200)
+  priority            String              @db.VarChar(10)
+  budget              Decimal?            @db.Decimal(10, 2)
+  actual_cost         Decimal?            @db.Decimal(10, 2)
+  progress            String?             @db.VarChar
+  customer            String?             @db.VarChar(30)
+  contract_id         String?
+  remarks             String?             @db.VarChar(200)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @default(now())
+  Employee_id         String?
+  status_dict         Dictionary          @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
+  priority_dict       Dictionary          @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
+  organization        Organization        @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projectToEmployee   projectToEmployee[]
+}
+
+model projectToEmployee {
+  id          String   @id @default(uuid())
+  project_id  String
+  projects    Project  @relation(fields: [project_id], references: [id])
+  employee_id String
+  emloyees    Employee @relation(fields: [employee_id], references: [id])
 }

@@ -9,9 +9,12 @@ import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
 import { delProject, getCompany, getDict, getProjectList } from '@/service/api';
+import { useAuthStore } from '@/store/modules/auth';
 
 // import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
+const authStore = useAuthStore();
+const orgId = authStore.userInfo.orgId;
 // 需要用到字典
 const dictList = ref<any>();
 const getDictFn = async (str: string) => {

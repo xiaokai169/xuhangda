@@ -1,3 +1,4 @@
+export * from './administrative/employee';
 export * from './administrative/message';
 export * from './administrative/organization';
 export * from './administrative/post-manage';

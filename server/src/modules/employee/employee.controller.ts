@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { EmployeeService } from './employee.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
+import { ParamsEmployeeDto } from './dto/params-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { ResponseEmployeetDto } from '@/modules/employee/dto/resource-employee.dto';
@@ -18,8 +19,8 @@ export class EmployeeController {
   @Get()
   @ApiOkResponse({ type: ResponseEmployeetDto })
   @ApiOperation({ summary: '查询人员列表' })
-  findAll() {
-    return this.employeeService.findAll();
+  findAll(@Query() params:ParamsEmployeeDto) {
+    return this.employeeService.findAll(params);
   }
 
   @Get(':id')

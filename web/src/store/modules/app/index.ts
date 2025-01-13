@@ -63,16 +63,6 @@ export const useAppStore = defineStore(SetupStoreId.App, () => {
       key: 'en-US',
       icon: '🇺🇸',
     },
-    {
-      label: '日本語です',
-      key: 'ja-JP',
-      icon: '🇯🇵',
-    },
-    {
-      label: '繁體中文',
-      key: 'zh-TW',
-      icon: '🇭🇰',
-    },
   ];
 
   function changeLocale(lang: App.I18n.LangType) {

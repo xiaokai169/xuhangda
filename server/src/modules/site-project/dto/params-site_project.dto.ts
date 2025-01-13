@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaginatingDTO } from '@/dto/params.dto';
 
-export class ParamsSiteProjectDto extends PaginatingDTO{
+export class ParamsSiteProjectDto {
 
   @ApiProperty({
     description: '项目名称',

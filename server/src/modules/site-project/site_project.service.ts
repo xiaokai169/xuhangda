@@ -7,12 +7,12 @@ import { responseMessage } from '@/utils';
 import { ParamsSiteProjectDto } from '@/modules/site-project/dto/params-site_project.dto';
 import { RESPONSE_MSG } from '@/enums';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
-
+import { UserManageService } from '@/modules/system-manage/user-manage/user-manage.service'
 @Injectable()
 export class SiteProjectService {
   dictList: any;
 
-  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService) {
+  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService,private UserManageService: UserManageService) {
     this.dictList = dictionaryService.findAll({ type: 'XMZT', code: '', current: 0, is_enabled: 0, name: '', size: 0 });
   }
 setStatus(start_date: string, end_date: string) {
@@ -32,13 +32,13 @@ setStatus(start_date: string, end_date: string) {
   }
     return status;
 }
-  async create(body: CreateSiteProjectDto) {
+  async create(body: CreateSiteProjectDto,user) {
+    const employeeList = []
     try {
       const {
         project_name,
         start_date,
         end_date,
-        company_id,
         leader_id,
         project_description,
         priority,
@@ -50,7 +50,8 @@ setStatus(start_date: string, end_date: string) {
         remarks,
       } = body;
       let project_status = this.setStatus(start_date, end_date);
-
+      const orgin = await  this.UserManageService.findOne(user.sub)
+        const company_id = orgin.data.orgId;
       const records = await this.prisma.project.create({
         data: {
           project_name,
@@ -63,6 +64,11 @@ setStatus(start_date: string, end_date: string) {
           priority,
           is_del: '1',
           budget,
+          projectToEmployee:{
+            create:employeeList.map(employee_id=>({
+              employee_id,
+            }))
+          },
           actual_cost,
           progress,
           customer,
@@ -79,7 +85,7 @@ setStatus(start_date: string, end_date: string) {
     }
   }
 
-  async findAll(params: ParamsSiteProjectDto) {
+  async findAll(params: ParamsSiteProjectDto,user) {
     try {
       const where = {is_del: '1'};
       if (params.project_name) {
@@ -87,9 +93,7 @@ setStatus(start_date: string, end_date: string) {
           contains: params.project_name,
         };
       }
-      if (params.company_id) {
-        where['company_id'] = params.company_id;
-      }
+
       if (params.project_status) {
         where['project_status'] = params.project_status;
       }
@@ -111,8 +115,12 @@ setStatus(start_date: string, end_date: string) {
           lte: params.end_date,
         };
       }
-      const take = Number(params.size);
-      const skip = (Number(params.current) - 1) * take;
+      const orgin = await  this.UserManageService.findOne(user.sub)
+      if (params.company_id) {
+        where['company_id'] = orgin.data.orgId;
+      }
+      const take = Number(params.size)||1000;
+      const skip = ((Number(params.current) - 1) * take)||0;
       const records = await this.prisma.project.findMany({
         skip,
         take,

@@ -368,11 +368,88 @@ declare namespace Api {
       leader_id?: String;
       progress?: String;
       contract_id?: String;
-      current: number;
-      size: number;
+      current?: number;
+      size?: number;
     };
   }
-
+  namespace Employee {
+    type SaveEmployee = Omit<CreateEmployee, keyof Api.Common.ColumnFields | 'posts'> & Partial<Api.Common.ColumnId>;
+    type ResourceEmployee = {
+      company: String;
+      projects: String;
+      employee_name: String;
+      gender: String;
+      phone: String;
+      id_number: String;
+      hire_date: String;
+      position: String;
+      price: Number;
+      employee_category: String;
+      employee_status: String;
+      createdAt: String;
+    };
+    type ParamsEmployee = {
+      company_id?: String;
+      project_id?: String;
+      employee_name?: String;
+      gender?: String;
+      hire_date?: String;
+      phone?: String;
+      position?: String;
+      marital_status?: String;
+      employee_status?: String;
+      ethnicity?: String;
+      political_status?: String;
+      employee_category?: String;
+      recruitment_channel?: String;
+      size?: Number;
+      current?: Number;
+    };
+    type CreateEmployee = {
+      employee_name: String;
+      gender: String;
+      id_number: String;
+      hire_date: String;
+      company_id: String;
+      is_del: String;
+      address: String;
+      phone: String;
+      position: String;
+      price: Number;
+      marital_status: String;
+      employee_status: String;
+      ethnicity: String;
+      political_status: String;
+      employee_number: String;
+      recruitment_channel: String;
+      bank_card?: String;
+      opening_bank?: String;
+      education?: String;
+      major?: String;
+      email?: String;
+      emergency_contact_name?: String;
+      emergency_contact_phone?: String;
+      social_security_number?: String;
+      probation_end_date?: String;
+      contract_start_date?: String;
+      contract_end_date?: String;
+      certification?: String;
+      photo?: String;
+      work_location?: String;
+      employee_category?: String;
+      health_status?: String;
+      introduction?: String;
+      recommender_name?: String;
+      recommender_contact?: String;
+      graduate_school?: String;
+      graduate_date?: String;
+      social_security_base?: String;
+      provident_fund_base?: String;
+      // resignation_reason?: String;
+      // resignation_date?: String;
+    };
+    type EditEmployee = {};
+  }
   /** @description: 智能行政 */
   namespace Administrative {
     /** @description: 消息公告 */

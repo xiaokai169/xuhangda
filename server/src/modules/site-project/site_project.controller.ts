@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body,Query, Patch, Param, Delete, UseInterceptors, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body,Query, Patch, Param, Delete,Request, UseInterceptors, UseGuards } from '@nestjs/common';
 import { SiteProjectService } from './site_project.service';
 import { CreateSiteProjectDto } from './dto/create-site_project.dto';
 import { UpdateSiteProjectDto } from './dto/update-site_project.dto';
@@ -22,17 +22,21 @@ import { ResponseSiteProjectDto } from '@/modules/site-project/dto/resource-site
 export class SiteProjectController {
 constructor(private readonly siteProjectService: SiteProjectService) {}
   @Post()
+  @UseGuards(AuthGuard('jwt'))
+  @Get()
   @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '添加项目' })
-  create(@Body() createSiteProjectDto: CreateSiteProjectDto) {
-    return this.siteProjectService.create(createSiteProjectDto);
+  create(@Body() createSiteProjectDto: CreateSiteProjectDto, @Request() req) {
+    return this.siteProjectService.create(createSiteProjectDto,req.user);
   }
 
   @Get()
+  @UseGuards(AuthGuard('jwt'))
+  @Get()
   @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '获取列表' })
-  findAll(@Query() params:ParamsSiteProjectDto) {
-    return this.siteProjectService.findAll(params);
+  findAll(@Query() params:ParamsSiteProjectDto, @Request() req) {
+    return this.siteProjectService.findAll(params,req.user);
   }
 
   @Get(':id')
