@@ -43,7 +43,7 @@ export class DictionaryService {
         where['name'] = { contains: params.name };
       }
       if (params.code) {
-        where['code'] = { contains: params.code };
+        where['type'] = { equals: params.code };
       }
       if (params.is_enabled) {
         where['is_enabled'] = { equals: params.is_enabled };

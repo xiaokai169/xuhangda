@@ -6,8 +6,7 @@ import { IsNotEmpty } from 'class-validator';
 export class UpdateDictionaryDto extends PartialType(CreateDictionaryDto) {
   @ApiProperty({
     description: '字典id',
-    required: true,
+    required: false,
   })
-  @IsNotEmpty()
   id: string;
 }

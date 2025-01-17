@@ -89,7 +89,7 @@ export class ParamsEmployeeDto extends PaginatingDTO {
     required:false,
     description:'工种'
   })
-  position:String
+  position_code:String
 
   /*--学历--*/
   @ApiProperty({

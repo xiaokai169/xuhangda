@@ -3,7 +3,6 @@ import { get, take, toString } from 'lodash-es';
 import { onMounted, ref, watch } from 'vue';
 
 import { I18nHome } from '@/constants/i18n';
-import { getJuejinList } from '@/service/api';
 
 defineOptions({
   name: 'BlogLog',
@@ -16,16 +15,16 @@ const articleList = ref([]);
 // 请求掘金列表
 const fetchJuejinList = async (cursor = '0') => {
   loading.value = true;
-  const { data, error } = await getJuejinList({
-    sort_type: 2,
-    user_id: '1917147257534279',
-    cursor,
-  });
-  if (!error) {
-    total.value = get(data, 'total', 0);
-    articleList.value = take(get(data, 'list', []), 5);
-    Object.assign(articleList, data);
-  }
+  // const { data, error } = await getJuejinList({
+  //   sort_type: 2,
+  //   user_id: '1917147257534279',
+  //   cursor,
+  // });
+  // if (!error) {
+  //   total.value = get(data, 'total', 0);
+  //   articleList.value = take(get(data, 'list', []), 5);
+  //   Object.assign(articleList, data);
+  // }
   loading.value = false;
 };
 

@@ -76,6 +76,7 @@ declare module 'vue' {
     ColorPicker: typeof import('./../components/custom/color-picker.vue')['default']
     CountTo: typeof import('./../components/custom/count-to.vue')['default']
     DarkModeContainer: typeof import('./../components/common/dark-mode-container.vue')['default']
+    DictSelect: typeof import('./../components/dictSelect/index.vue')['default']
     ExceptionBase: typeof import('./../components/common/exception-base.vue')['default']
     FigureLabels: typeof import('./../components/custom/figure-labels.vue')['default']
     FullScreen: typeof import('./../components/common/full-screen.vue')['default']

@@ -25,7 +25,7 @@ export class ParamsSiteProjectDto {
     description: '公司id',
     required: true,
   })
-  company_id :string;
+  org_id :string;
 
   @ApiProperty({
     description: '项目状态',

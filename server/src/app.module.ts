@@ -13,7 +13,6 @@ import { LoggerMiddleware } from '@/middleware/logger.middleware'; // 全局日�
 import { MessageModule } from '@/modules/administrative/message/message.module'; // 智能行政 - 消息公告
 import { OrganazationModule } from '@/modules/administrative/organazation/organazation.module'; // 智能行政-组织管理
 import { PostManageModule } from '@/modules/administrative/post-manage/post-manage.module'; // 智能行政-岗位管理
-import { PersonnelModule } from '@/modules/administrative/personnel/personnel.module';
 
 import { AuthModule } from '@/modules/auth/auth.module'; // 登录授权
 import { FileUploadModule } from '@/modules/file-upload/file-upload.module'; // 文件上传
@@ -25,9 +24,9 @@ import { UserManageModule } from '@/modules/system-manage/user-manage/user-manag
 // 字典管理
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
-import { CompanyModule } from './modules/company/company.module';
 import { SiteProjectModule } from './modules/site-project/site_project.module';
 import { EmployeeModule } from './modules/employee/employee.module';
+import { AttendanceModule } from './modules/attendance/attendance.module';
 import winstonLogger from './config/winston.config';
 
 @Module({
@@ -52,9 +51,9 @@ import winstonLogger from './config/winston.config';
     EventEmitterModule.forRoot(),
     DictionaryModule,
     DictionaryTypeModule,
-    CompanyModule,
     SiteProjectModule,
-    EmployeeModule
+    EmployeeModule,
+    AttendanceModule
   ],
   controllers: [],
 })

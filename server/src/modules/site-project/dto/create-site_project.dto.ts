@@ -2,6 +2,12 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateSiteProjectDto {
   @ApiProperty({
+    description: '公司id',
+    required: true,
+  })
+  org_id :string;
+
+  @ApiProperty({
     description: '项目名称',
     required: true,
   })

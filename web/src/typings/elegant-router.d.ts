@@ -22,6 +22,7 @@ declare module "@elegant-router/types" {
     "500": "/500";
     "about": "/about";
     "administrative": "/administrative";
+    "administrative_attendance": "/administrative/attendance";
     "administrative_employee": "/administrative/employee";
     "administrative_framework": "/administrative/framework";
     "administrative_message": "/administrative/message";
@@ -50,6 +51,8 @@ declare module "@elegant-router/types" {
     "login": "/login";
     "project": "/project";
     "project_site-project": "/project/site-project";
+    "project_site-project_modules": "/project/site-project/modules";
+    "project_site-project_modules_employee-modal": "/project/site-project/modules/employee-modal";
     "system-manage": "/system-manage";
     "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
@@ -127,6 +130,7 @@ declare module "@elegant-router/types" {
     | "iframe-page"
     | "login"
     | "about"
+    | "administrative_attendance"
     | "administrative_employee"
     | "administrative_framework"
     | "administrative_message-detail"
@@ -151,6 +155,7 @@ declare module "@elegant-router/types" {
     | "features_waterfall"
     | "home"
     | "project_site-project"
+    | "project_site-project_modules_employee-modal"
     | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"

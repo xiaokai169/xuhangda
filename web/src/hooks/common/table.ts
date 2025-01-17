@@ -63,7 +63,6 @@ export function useTable<A extends AntDesign.TableApiFn>(config: AntDesign.AntDe
           });
         }
       });
-
       return checks;
     },
     getColumns: (cols, checks) => {

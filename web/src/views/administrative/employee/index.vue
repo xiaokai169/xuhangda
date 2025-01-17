@@ -8,7 +8,7 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { delProject, getCompany, getDict, getEmployeetList, getProjectList } from '@/service/api';
+import { delEmployee, getDict, getEmployeetList, getOrganazationList } from '@/service/api';
 import { useAuthStore } from '@/store/modules/auth';
 
 import HeaderSearch from './modules/header-search.vue';
@@ -23,19 +23,21 @@ const getDictFn = async (str: string) => {
 };
 getDictFn('XMYXJ');
 // 需要用到公司列表
-const companyList = ref<any>();
-const getCompanyList = async () => {
-  const result = await getCompany();
-  companyList.value = result.data?.records || [];
+const orgList = ref<any>();
+const getOrgList = async () => {
+  const { error, data } = await getOrganazationList();
+  if (!error) {
+    orgList.value = data.records;
+  }
 };
-getCompanyList();
+getOrgList();
 // 需要用到公司列表
-const projectList = ref<any>();
-const getProjectListFn = async () => {
-  const result = await getProjectList({ company_id: authStore.userInfo.orgId });
-  projectList.value = result.data?.records || [];
-};
-getProjectListFn();
+// const projectList = ref<any>();
+// const getProjectListFn = async () => {
+//   const result = await getProjectList({ company_id: authStore.userInfo.orgId });
+//   projectList.value = result.data?.records || [];
+// };
+// getProjectListFn();
 // 权限钩子函数
 const { hasAuth } = useAuth();
 
@@ -62,21 +64,22 @@ const {
   },
   columns: () => [
     {
-      key: 'company',
-      dataIndex: 'company',
+      key: 'org',
+      dataIndex: 'org',
       title: '公司名称',
       align: 'center',
       customRender: obj => {
-        return obj.value.company_name;
+        return obj.record?.org?.name;
+        // return '';
       },
     },
     {
-      key: 'projects',
-      dataIndex: 'projects',
+      key: 'project',
+      dataIndex: 'project',
       align: 'center',
       title: '项目名称',
       customRender: obj => {
-        return obj.value.project_name;
+        return obj.record?.project?.name;
       },
     },
     {
@@ -110,10 +113,13 @@ const {
       title: '入职日期',
     },
     {
-      key: 'position',
-      dataIndex: 'position',
+      key: 'position_code_dict',
+      dataIndex: 'position_code_dict',
       align: 'center',
       title: '工种',
+      customRender: obj => {
+        return obj.record?.position_code_dict?.name;
+      },
     },
     {
       key: 'price',
@@ -122,16 +128,22 @@ const {
       title: '单价（1/天）',
     },
     {
-      key: 'employee_category',
-      dataIndex: 'employee_category',
+      key: 'employee_category_dict',
+      dataIndex: 'employee_category_dict',
       align: 'center',
       title: '员工类别',
+      customRender: obj => {
+        return obj.record?.employee_category_dict?.name;
+      },
     },
     {
-      key: 'employee_status',
-      dataIndex: 'employee_status',
+      key: 'employee_status_dict',
+      dataIndex: 'employee_status_dict',
       align: 'center',
       title: '员工状态',
+      customRender: obj => {
+        return obj.record?.employee_status_dict?.name;
+      },
     },
 
     {
@@ -172,7 +184,7 @@ const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDel
 
 /** @description: 删除菜单 */
 const handleDelete = async (id: string) =>
-  await delProject({ id }).then(({ error }) => {
+  await delEmployee(id).then(({ error }) => {
     if (!error) {
       onDeleted();
     }
@@ -191,6 +203,7 @@ const edit = (record: Api.Project.ResourceProject) => {
     <template #header>
       <HeaderSearch
         v-model:model="searchParams"
+        :org-list="orgList"
         :update-search-params="updateSearchParams"
         @reset="resetSearchParams"
         @search="getDataByPage"
@@ -224,8 +237,8 @@ const edit = (record: Api.Project.ResourceProject) => {
       v-model:visible="drawerVisible"
       :operate-type="operateType"
       :row-data="editingData"
+      :org-list="orgList"
       :dict-list="dictList"
-      :company-list="companyList"
       :data-source="data"
       @submitted="getDataByPage"
     />

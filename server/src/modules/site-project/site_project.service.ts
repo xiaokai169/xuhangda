@@ -7,35 +7,56 @@ import { responseMessage } from '@/utils';
 import { ParamsSiteProjectDto } from '@/modules/site-project/dto/params-site_project.dto';
 import { RESPONSE_MSG } from '@/enums';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
-import { UserManageService } from '@/modules/system-manage/user-manage/user-manage.service'
+import { UserManageService } from '@/modules/system-manage/user-manage/user-manage.service';
+import dayjs from 'dayjs';
+
 @Injectable()
 export class SiteProjectService {
   dictList: any;
 
-  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService,private UserManageService: UserManageService) {
+  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService, private UserManageService: UserManageService) {
     this.dictList = dictionaryService.findAll({ type: 'XMZT', code: '', current: 0, is_enabled: 0, name: '', size: 0 });
   }
-setStatus(start_date: string, end_date: string) {
-  let status = 'XMZT_001';
-  const currentDate = new Date();
-  let start = new Date(start_date);
-  let end = new Date(end_date);
-  if(!start_date || !end_date) {
+
+  setStatus(start_date: string, end_date: string) {
+    let status = 'XMZT_001';
+    const currentDate = new Date();
+    let start = new Date(start_date);
+    let end = new Date(end_date);
+    if (!start_date || !end_date) {
+      return status;
+    }
+    if (start <= currentDate && end >= currentDate) {
+      status = 'XMZT_002';
+    } else if (start > currentDate) {
+      status = 'XMZT_001';
+    } else if (end < currentDate) {
+      status = 'XMZT_003';
+    }
     return status;
   }
-  if (start <= currentDate && end >= currentDate) {
-    status = 'XMZT_002';
-  } else if (start > currentDate) {
-    status = 'XMZT_001';
-  } else if (end < currentDate) {
-    status = 'XMZT_003';
+
+  getprogressFn(start_date: string, end_date: string): number {
+    const start = dayjs(start_date);
+    const end = dayjs(end_date);
+    // 获取总天数
+    const totalDays = end.diff(start, 'day');
+    // 获取过去了多少天
+    const thatDate = dayjs();
+    const passedDays = thatDate.diff(start, 'day');
+    // 计算百分比
+    if (dayjs().isAfter(dayjs(end))) {
+      return 100;
+    }
+    const progress = Math.round((passedDays / totalDays) * 100);
+    return progress;
   }
-    return status;
-}
-  async create(body: CreateSiteProjectDto,user) {
-    const employeeList = []
+
+  async create(body: CreateSiteProjectDto, user) {
+    const employeeList = [];
     try {
       const {
+        org_id,
         project_name,
         start_date,
         end_date,
@@ -44,30 +65,35 @@ setStatus(start_date: string, end_date: string) {
         priority,
         budget,
         actual_cost,
-        progress,
         customer,
         contract_id,
         remarks,
       } = body;
       let project_status = this.setStatus(start_date, end_date);
-      const orgin = await  this.UserManageService.findOne(user.sub)
-        const company_id = orgin.data.orgId;
+      let progress:string;
+      if (start_date && end_date) {
+        project_status = this.setStatus(start_date, end_date);
+        // 项目状态
+        progress = String(this.getprogressFn(start_date, end_date));
+        // 项目进度
+      }
+
       const records = await this.prisma.project.create({
         data: {
           project_name,
           start_date,
           end_date,
-          company_id,
+          org_id,
           project_status,
           leader_id,
           project_description,
           priority,
           is_del: '1',
           budget,
-          projectToEmployee:{
-            create:employeeList.map(employee_id=>({
+          projectToEmployee: {
+            create: employeeList.map(employee_id => ({
               employee_id,
-            }))
+            })),
           },
           actual_cost,
           progress,
@@ -85,9 +111,9 @@ setStatus(start_date: string, end_date: string) {
     }
   }
 
-  async findAll(params: ParamsSiteProjectDto,user) {
+  async findAll(params: ParamsSiteProjectDto, user) {
     try {
-      const where = {is_del: '1'};
+      const where = { is_del: '1' };
       if (params.project_name) {
         where['project_name'] = {
           contains: params.project_name,
@@ -115,12 +141,13 @@ setStatus(start_date: string, end_date: string) {
           lte: params.end_date,
         };
       }
-      const orgin = await  this.UserManageService.findOne(user.sub)
-      if (params.company_id) {
-        where['company_id'] = orgin.data.orgId;
+      const orgin = await this.UserManageService.findOne(user.sub);
+      if (params.org_id) {
+        where['org_id'] = orgin.data.orgId;
       }
-      const take = Number(params.size)||1000;
-      const skip = ((Number(params.current) - 1) * take)||0;
+      console.log(where);
+      const take = Number(params.size) || 1000;
+      const skip = ((Number(params.current) - 1) * take) || 0;
       const records = await this.prisma.project.findMany({
         skip,
         take,
@@ -130,7 +157,6 @@ setStatus(start_date: string, end_date: string) {
           project_name: true,
           start_date: true,
           end_date: true,
-          company_id: true,
           priority: true,
           budget: true,
           actual_cost: true,
@@ -148,10 +174,9 @@ setStatus(start_date: string, end_date: string) {
               name: true,
             },
           },
-          company: {
+          organization: {
             select: {
-              id: true,
-              company_name: true,
+              name: true,
             },
           },
         },
@@ -190,7 +215,7 @@ setStatus(start_date: string, end_date: string) {
       project_name,
       start_date,
       end_date,
-      company_id,
+      org_id,
       leader_id,
       project_description,
       priority,
@@ -208,7 +233,7 @@ setStatus(start_date: string, end_date: string) {
           project_name,
           start_date,
           end_date,
-          company_id,
+          org_id,
           leader_id,
           project_description,
           priority,

@@ -62,6 +62,15 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
+        name: 'administrative_attendance',
+        path: '/administrative/attendance',
+        component: 'view.administrative_attendance',
+        meta: {
+          title: 'administrative_attendance',
+          i18nKey: 'route.administrative_attendance'
+        }
+      },
+      {
         name: 'administrative_employee',
         path: '/administrative/employee',
         component: 'view.administrative_employee',
@@ -326,7 +335,28 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'project_site-project',
           i18nKey: 'route.project_site-project'
-        }
+        },
+        children: [
+          {
+            name: 'project_site-project_modules',
+            path: '/project/site-project/modules',
+            meta: {
+              title: 'project_site-project_modules',
+              i18nKey: 'route.project_site-project_modules'
+            },
+            children: [
+              {
+                name: 'project_site-project_modules_employee-modal',
+                path: '/project/site-project/modules/employee-modal',
+                component: 'view.project_site-project_modules_employee-modal',
+                meta: {
+                  title: 'project_site-project_modules_employee-modal',
+                  i18nKey: 'route.project_site-project_modules_employee-modal'
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   },

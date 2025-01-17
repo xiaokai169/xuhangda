@@ -45,16 +45,8 @@ export class CreateEmployeeDto {
     description:'公司id'
   })
   @IsNotEmpty()
-  company_id:string;
+  org_id:string;
 
-  /*--软删除标记 1 未删除   2已删除--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'软删除标记 1未删除 2已删除'
-  })
-  @IsNotEmpty()
-  is_del:string;
 
   /*--银行卡号--*/
   @ApiProperty({
@@ -96,7 +88,7 @@ export class CreateEmployeeDto {
     description:'工种'
   })
   @IsNotEmpty()
-  position:string
+  position_code:string
 
   /*--学历--*/
   @ApiProperty({

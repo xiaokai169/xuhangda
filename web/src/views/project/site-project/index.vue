@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import { Button, Popconfirm } from 'ant-design-vue';
+import { Button, Popconfirm, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import { ref } from 'vue';
 
@@ -8,13 +8,13 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { delProject, getCompany, getDict, getProjectList } from '@/service/api';
-import { useAuthStore } from '@/store/modules/auth';
+import { delProject, getDict, getOrganazationList, getProjectList } from '@/service/api';
 
+// import { useAuthStore } from '@/store/modules/auth';
 // import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
-const authStore = useAuthStore();
-const orgId = authStore.userInfo.orgId;
+// const authStore = useAuthStore();
+// const orgId = authStore.userInfo.orgId;
 // 需要用到字典
 const dictList = ref<any>();
 const getDictFn = async (str: string) => {
@@ -23,12 +23,14 @@ const getDictFn = async (str: string) => {
 };
 getDictFn('XMYXJ');
 // 需要用到公司列表
-const companyList = ref<any>();
-const getCompanyList = async () => {
-  const result = await getCompany();
-  companyList.value = result.data?.records || [];
+const orgList = ref<any>();
+const getOrgList = async () => {
+  const { error, data } = await getOrganazationList();
+  if (!error) {
+    orgList.value = data.records;
+  }
 };
-getCompanyList();
+getOrgList();
 // 权限钩子函数
 const { hasAuth } = useAuth();
 
@@ -55,12 +57,12 @@ const {
   },
   columns: () => [
     {
-      key: 'company',
-      dataIndex: 'company',
+      key: 'organization',
+      dataIndex: 'organization',
       title: '公司名称',
       align: 'center',
       customRender: obj => {
-        return obj.value.company_name;
+        return obj.record?.organization?.name;
       },
     },
     {
@@ -75,7 +77,10 @@ const {
       align: 'center',
       title: '开始/结束日期',
       customRender: obj => {
-        return `${obj.record?.start_date || ''} ~ ${obj.record?.end_date || ''}`;
+        if (obj.record?.start_date) {
+          return `${dayjs(obj.record?.start_date).format('YYYY-MM-DD') || ''} ~ ${dayjs(obj.record?.end_date || '').format('YYYY-MM-DD')}`;
+        }
+        return '';
       },
     },
     {
@@ -103,6 +108,7 @@ const {
       dataIndex: 'progress',
       align: 'center',
       title: '项目进度',
+      customRender: ({ text }) => <Tag>{text}</Tag>,
     },
     {
       key: 'createdAt',
@@ -195,7 +201,7 @@ const edit = (record: Api.Project.ResourceProject) => {
       :operate-type="operateType"
       :row-data="editingData"
       :dict-list="dictList"
-      :company-list="companyList"
+      :org-list="orgList"
       :data-source="data"
       @submitted="getDataByPage"
     />

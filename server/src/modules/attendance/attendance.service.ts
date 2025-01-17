@@ -2,34 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import { PrismaService } from '@/modules/prisma/prisma.service';
-import type { OAAttendance } from '@prisma/client';
-import { responseMessage } from '@/utils';
-import { RESPONSE_MSG } from '@/enums';
+import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 
 @Injectable()
 export class AttendanceService {
-  constructor(
-    private prisma: PrismaService,
-    // private authService: AuthService,
-  ) {
-  }
+  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService) {
 
-  async create(body: CreateAttendanceDto) {
-    try {
-      const result = await this.prisma.oAAttendance.create({
-        data: {
-          ...body,
-        } as any,
-      });
-      return responseMessage<OAAttendance>(result);
-    } catch (error) {
-      if (error.code === 'P2002') {
-        return responseMessage(null, '银行卡、身份证、手机号已存在!', -1);
-      }
-      return responseMessage(error, RESPONSE_MSG.ERROR, -1);
-    }
   }
-
+  create(createAttendanceDto: CreateAttendanceDto) {
+    return 'This action adds a new attendance';
+  }
 
   findAll() {
     return `This action returns all attendance`;

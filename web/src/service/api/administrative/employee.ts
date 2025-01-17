@@ -40,12 +40,19 @@ export const updateEmployee = ({ id, ...body }: Api.Employee.EditEmployee) =>
     method: 'patch',
     data: body,
   });
-
+/**
+ * @param {Api.Employee.CreateEmployee} body
+ * @description: 获取详情
+ */
+export const getEmployeeDetail = (id: string) =>
+  request<Api.Employee.CreateEmployee>({
+    url: `${baseURL}/${id}`,
+  });
 /**
  * @param {Api.Common.ColumnId} body
  * @description: 删除项目
  */
-export const delEmployee = ({ id }: Api.Common.ColumnId) =>
+export const delEmployee = (id: string) =>
   request<Api.Employee.CreateEmployee>({
     url: `${baseURL}/${id}`,
     method: 'delete',

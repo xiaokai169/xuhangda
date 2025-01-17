@@ -94,6 +94,7 @@ model Organization {
   updatedAt   DateTime       @updatedAt // 更新时间
   children    Organization[] @relation(name: "OrgHierarchy")
   Project     Project[]
+  Employee    Employee[]
 }
 
 // 智能行政 - 岗位管理
@@ -258,6 +259,9 @@ model Dictionary {
   DictionaryType                       DictionaryType @relation(fields: [type], references: [code], onDelete: Cascade, onUpdate: NoAction, map: "dictType")
   project_status_dict                  Project[]      @relation("Project_project_statusToDictionary")
   Project_Project_priorityToDictionary Project[]      @relation("Project_priorityToDictionary")
+  employee_status_dict                 Employee[]     @relation("employee_status_dict")
+  position_code_dict                   Employee[]     @relation("position_code_dict")
+  employee_category_dict               Employee[]     @relation("employee_category_dict")
 }
 
 model DictionaryType {
@@ -326,14 +330,12 @@ model Employee {
   employee_name           String              @unique(map: "employee_employee_name") @db.VarChar(20)
   gender                  String              @db.VarChar(10)
   id_number               String              @unique(map: "employee_id_number") @db.VarChar(20)
-  hire_date               String?             @db.VarChar(20)
-  company_id              String              @db.VarChar(30)
+  hire_date               String?             @db.VarChar(30)
   is_del                  String              @db.VarChar(10)
   bank_card               String?             @unique(map: "employee_bank_ard") @db.VarChar(30)
   opening_bank            String?             @db.VarChar(200)
   address                 String?             @db.VarChar(200)
   phone                   String              @unique(map: "employee_phone") @db.VarChar(11)
-  position                String              @db.VarChar(20)
   education               String?             @db.VarChar(20)
   price                   Decimal             @db.Decimal(10, 2)
   major                   String?             @db.VarChar(20)
@@ -341,36 +343,42 @@ model Employee {
   emergency_contact_name  String?             @db.VarChar(20)
   emergency_contact_phone String?             @db.VarChar(20)
   marital_status          String?             @db.VarChar(20)
-  // nationality             String?             @db.VarChar(20)
-  // passport_number         String?             @db.VarChar(30)
   social_security_number  String?             @db.VarChar(30)
   probation_end_date      String?             @db.VarChar(20)
-  contract_start_date     String              @db.VarChar(20)
+  contract_start_date     String?             @db.VarChar(20)
   contract_end_date       String?             @db.VarChar(20)
   certification           String?             @db.VarChar(30)
-  employee_status         String              @db.VarChar(20)
   photo                   String?
   ethnicity               String?             @db.VarChar(20)
   political_status        String?             @db.VarChar(20)
   work_location           String?             @db.VarChar(200)
-  employee_category       String              @db.VarChar(20)
   health_status           String?             @db.VarChar(50)
-  // language_ability        String?             @db.VarChar(20)
-  // hobbies                 String?             @db.VarChar(200)
   introduction            String?             @db.VarChar(200)
   recommender_name        String?             @db.VarChar(20)
   recommender_contact     String?             @db.VarChar(11)
-  employee_number         String              @unique @db.VarChar(20)
+  employee_number         String?             @unique @db.VarChar(20)
   graduate_school         String?             @db.VarChar(50)
   graduate_date           String?             @db.VarChar(20)
   social_security_base    Decimal?            @db.Decimal(10, 2)
   provident_fund_base     Decimal?            @db.Decimal(10, 2)
-  recruitment_channel     String              @db.VarChar(20)
+  recruitment_channel     String?             @db.VarChar(20)
   resignation_reason      String?             @db.VarChar(200)
   resignation_date        String?             @db.VarChar(20)
   createdAt               DateTime            @default(now())
   updatedAt               DateTime            @default(now())
   projectToEmployee       projectToEmployee[]
+  // orgId
+  org_id                  String              @db.VarChar(50)
+  // 工种
+  position_code           String              @db.VarChar(30)
+  // 员工状态字典
+  employee_status         String              @db.VarChar(30)
+  // 员工类别字典
+  employee_category       String?             @db.VarChar(30)
+  employee_status_dict    Dictionary?         @relation("employee_status_dict", fields: [employee_status], references: [code])
+  employee_category_dict  Dictionary?         @relation("employee_category_dict", fields: [employee_category], references: [code])
+  position_code_dict      Dictionary?         @relation("position_code_dict", fields: [position_code], references: [code])
+  org                     Organization?       @relation(fields: [org_id], references: [id])
 }
 
 model Project {
@@ -378,7 +386,7 @@ model Project {
   project_name        String              @unique(map: "project_project_name") @db.VarChar(100)
   start_date          String?             @db.VarChar(30)
   end_date            String?             @db.VarChar(30)
-  company_id          String
+  org_id              String
   project_status      String              @db.VarChar(10)
   is_del              String              @db.VarChar(5)
   leader_id           String?             @db.VarChar(30)
@@ -395,7 +403,7 @@ model Project {
   Employee_id         String?
   status_dict         Dictionary          @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
   priority_dict       Dictionary          @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
-  organization        Organization        @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  organization        Organization        @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projectToEmployee   projectToEmployee[]
 }
 

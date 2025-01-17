@@ -1,5 +1,6 @@
-import { computed, reactive, ref } from 'vue';
 import type { Ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
+
 import useBoolean from './use-boolean';
 import useLoading from './use-loading';
 
@@ -74,7 +75,6 @@ export default function useHookTable<A extends ApiFn, T, C>(config: TableConfig<
   const columnChecks: Ref<TableColumnCheck[]> = ref(getColumnChecks(config.columns()));
 
   const columns = computed(() => getColumns(allColumns.value, columnChecks.value));
-
   function reloadColumns() {
     allColumns.value = config.columns();
 
@@ -84,7 +84,7 @@ export default function useHookTable<A extends ApiFn, T, C>(config: TableConfig<
 
     columnChecks.value = defaultChecks.map(col => ({
       ...col,
-      checked: checkMap.get(col.key) ?? col.checked
+      checked: checkMap.get(col.key) ?? col.checked,
     }));
   }
 
@@ -146,6 +146,6 @@ export default function useHookTable<A extends ApiFn, T, C>(config: TableConfig<
     getData,
     searchParams,
     updateSearchParams,
-    resetSearchParams
+    resetSearchParams,
   };
 }
