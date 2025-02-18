@@ -8,7 +8,13 @@ import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary
 import { responseMessage } from '@/utils';
 import { Dictionary } from '@/modules/system-manage/dictionary/entities/dictionary.entity';
 import { ResponseSiteProjectDto } from '@/modules/site-project/dto/resource-site_project.dto';
-
+function getTodayDateString() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`; // 假设数据库中日期格式为 YYYY-MM-DD
+}
 @Injectable()
 export class EmployeeService {
   dictList: any;
@@ -120,12 +126,22 @@ export class EmployeeService {
       let keys = Object.keys(body);
       if (keys.length > 1) {
         keys.forEach((key) => {
-          if (body[key] && key !== 'size' && key !== 'current') {
+          if (body[key] && key !== 'size' && key !== 'current' && key !== 'project_id'&&key!=='signInDate') {
             where[key] = body[key];
+          }
+          if(key === 'project_id'){
+            where['projectToEmployee'] = {
+              some: {
+                project_id: body.project_id,
+              },
+            };
           }
         });
       }
       where['is_del'] = '1';
+      // 获取今天的日期
+      console.log(body.signInDate);
+      const today = body.signInDate||getTodayDateString(); // 获取当前日期字符串
       const records =await this.prisma.employee.findMany({
         take,
         skip,
@@ -157,11 +173,32 @@ export class EmployeeService {
               name:true
             }
           },
+          projectToEmployee:{
+            include:{
+              projects:{
+                select:{
+                  id:true,
+                  project_name:true
+                }
+              }
+            }
+          },
           org:{
             select:{
+              id: true,
               name:true
             }
-          }
+          },
+          attendance: {
+            where: {
+              attendance_date: {
+                equals: today,
+              }
+            },
+            select: {
+              signStatus: true
+            }
+          },
         },
       });
       const total = await this.prisma.employee.count({ where });

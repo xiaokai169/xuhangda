@@ -40,7 +40,15 @@ export const updateProject = ({ id, ...body }: Api.Company.EditCompany) =>
     method: 'patch',
     data: body,
   });
-
+/**
+ * @param {Api.Company.CreateCompany} body
+ * @description: 更新项目
+ */
+export const getProjectDetail = (id: string) =>
+  request<any>({
+    url: `${baseURL}/${id}`,
+    method: 'get',
+  });
 /**
  * @param {Api.Common.ColumnId} body
  * @description: 删除项目

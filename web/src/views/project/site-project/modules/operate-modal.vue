@@ -12,16 +12,13 @@ import { I18nMenu } from '@/constants/i18n';
 import { OPERATION_TYPE } from '@/enum';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
-import { createProject, getEmployeetList, updateProject } from '@/service/api';
+import { createProject, getProjectDetail, updateProject } from '@/service/api';
 
 import detailKeys from './detailKeys';
 import EmployeeModal from './employee-modal/index.vue';
 defineOptions({
   name: 'OperateModal',
 });
-const start_date = ref<Dayjs>();
-// 是否请求中
-const loading = ref(false);
 
 // 父组件传递的值
 type Props = {
@@ -31,32 +28,32 @@ type Props = {
   dictList: Api.SystemManage.ResourceDict;
 };
 const props = defineProps<Props>();
-// 人员列表
-
 // 父组件自定义事件
 interface Emits {
   (e: 'submitted'): void;
 }
 const emit = defineEmits<Emits>();
-
+// 是否请求中 --标记
+const loading = ref(false);
+// ----------------基本信息
 // 抽屉显示状态
 const visible = defineModel<boolean>('visible', {
   default: false,
 });
-
 const { formRef, validate, resetFields } = useAntdForm();
 const { defaultRequiredRule } = useFormRules();
-
-// 抽屉标题
+// 标题
 const modalTitle = computed(() => I18nMenu(`${props.operateType}Menu`));
-
-const model: Api.Project.EditProject = reactive(createDefaultModel());
+// 模态框中的基本数据
+const model: any = reactive(createDefaultModel());
+// 创建基本数据所需要的字段
 function createDefaultModel(): Api.Project.EditProject {
   return {
+    id: '',
     project_name: '',
     start_date: '',
     end_date: '',
-    company_id: '',
+    org_id: '',
     project_status: '',
     leader_id: '',
     project_description: '',
@@ -73,28 +70,58 @@ function createDefaultModel(): Api.Project.EditProject {
 }
 
 // 表单校验的 key
-type RuleKey = Extract<keyof Api.SystemManage.SaveMenuManage, 'company_name' | 'company_address' | 'contact_number'>;
-
+type RuleKey = Extract<keyof Api.SystemManage.SaveMenuManage, 'org_id' | 'company_address' | 'contact_number'>;
 const rules: Record<RuleKey, App.Global.FormRule> = {
-  company_id: defaultRequiredRule,
+  org_id: defaultRequiredRule,
   project_name: defaultRequiredRule,
   priority: defaultRequiredRule,
 };
+const selectList = ref<any>([]);
 // 初始化
 async function handleInitModel() {
   Object.assign(model, createDefaultModel());
   if (props.operateType === OPERATION_TYPE.EDIT && props.rowData) {
-    await nextTick();
+    selectList.value = [];
+    const project_id: string = props?.rowData?.id;
+    const res: any = await getProjectDetail(project_id);
+    if (res.data.projectToEmployee.length) {
+      selectList.value = res.data.projectToEmployee.map((ele: { emloyees: any }) => {
+        return {
+          ...ele.emloyees,
+        };
+      });
+    }
+
+    const org_id = res?.data?.organization?.id;
     Object.assign(model, {
-      ...props.rowData,
-      props: props.rowData?.props || {},
+      ...res.data,
+      org_id,
     });
+    if (model.start_date) {
+      model.start_date = dayjs(model.start_date, 'YYYY-MM-DD');
+    }
+    if (model.end_date) {
+      model.end_date = dayjs(model.end_date, 'YYYY-MM-DD');
+    }
+    console.log(selectList.value);
+    console.log(model);
   }
 }
 
 // 关闭弹窗
 const closeModal = () => {
   visible.value = false;
+};
+// ----------------基本信息 结束
+
+// 公司选择
+// 日期变化事件
+const changeFn = (key: any, data: any) => {
+  // 如果  开始日期和结束日期都有值
+  if (data.start_date && data.end_date) {
+    // 则计算项目进度
+    console.log(1);
+  }
 };
 
 // 提交数据
@@ -123,30 +150,24 @@ async function handleSubmit() {
 // 人员进场按钮
 const employeeVisible = ref<any>(false);
 const handleAdd = () => {
-  console.log(111);
-
   employeeVisible.value = true;
 };
-// const sendFn = (file: any) => {
-//   const strs = file.map(ele => ele.path);
-//   console.log(strs);
-//   model.file_path = file;
+
+// const getPriceTotal = (arr: any) => {
+//   let num: any = 0;
+//   arr.forEach((ele: any) => {
+//     num += Number(ele.price || 0);
+//   });
+//   num.toFixed(2);
+//   return num;
 // };
-const getPriceTotal = (arr: any) => {
-  let num: any = 0;
-  arr.forEach((ele: any) => {
-    num += Number(ele.price || 0);
-  });
-  num.toFixed(2);
-  return num;
-};
-const selectList = ref<any>([]);
-const employeePrice = ref<Number>();
-const employeePriceTotal = ref<Number>();
+// const employeePrice = ref<Number>();
+// const employeePriceTotal = ref<Number>();
 const submitted = (list: any) => {
   selectList.value = list;
-  employeePrice.value = getPriceTotal(selectList.value);
-  employeePriceTotal.value = employeePrice.value * 4;
+  // employeePrice.value = getPriceTotal(selectList.value);
+  // employeePriceTotal.value = employeePrice.value * 4;
+  model.employeeList = selectList.value;
 };
 const columns: any = [
   {
@@ -183,7 +204,7 @@ const columns: any = [
     dataIndex: 'position_code_dict',
     title: '工种',
     align: 'center',
-    customRender: obj => {
+    customRender: (obj: { record: { position_code_dict: { name: any } } }) => {
       return obj.record?.position_code_dict?.name;
     },
   },
@@ -195,6 +216,9 @@ const columns: any = [
     fixed: 'right',
     customRender: ({ record }) => (
       <div class="flex-center gap-8px">
+        <Button type="primary" ghost size="small" onClick={() => goTo(record)}>
+          考勤
+        </Button>
         <Popconfirm title="是否删除？" onConfirm={() => handleDelete(record.id)}>
           <Button danger size="small">
             删除
@@ -204,6 +228,9 @@ const columns: any = [
     ),
   },
 ];
+const goTo = () => {
+  console.log(1);
+};
 watch(visible, () => {
   if (visible.value) {
     handleInitModel();
@@ -212,7 +239,7 @@ watch(visible, () => {
 });
 
 function handleDelete(id: any): void {
-  selectList.value = selectList.value.filter(ele => ele.id != id);
+  selectList.value = selectList.value.filter((ele: { id: any }) => ele.id != id);
   throw new Error('Function not implemented.');
 }
 </script>
@@ -269,13 +296,16 @@ function handleDelete(id: any): void {
             <AFormItem v-if="val.type == 'number'" :label="val.title" :name="key">
               <AInput v-model:value="model[key]" placeholder="请输入" />
             </AFormItem>
+            <AFormItem v-if="val.type == 'percentage'" :label="val.title" :name="key">
+              <AProgress :percent="model[key]" />
+            </AFormItem>
             <AFormItem v-if="val.type == 'button'" :label="val.title" :name="key">
               <AButton type="primary" ghost class="editable-add-btn m-r-12px" @click="handleAdd">
                 {{ val.btnTitle }}
               </AButton>
-              <ATooltip title="">
-                <Tag color="green">人员成本：{{ employeePrice }}元/天</Tag>
-              </ATooltip>
+              <!-- <ATooltip title=""> -->
+              <!-- <Tag color="green">人员成本：{{ employeePrice }}元/天</Tag> -->
+              <!-- </ATooltip> -->
             </AFormItem>
           </ACol>
         </ARow>

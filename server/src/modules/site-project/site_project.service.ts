@@ -53,7 +53,10 @@ export class SiteProjectService {
   }
 
   async create(body: CreateSiteProjectDto, user) {
-    const employeeList = [];
+    let employeeList = body.employeeList||[];
+    if (employeeList.length) {
+      employeeList = employeeList.map(item=>({employee_id:item.id}))
+    }
     try {
       const {
         org_id,
@@ -70,7 +73,7 @@ export class SiteProjectService {
         remarks,
       } = body;
       let project_status = this.setStatus(start_date, end_date);
-      let progress:string;
+      let progress: string;
       if (start_date && end_date) {
         project_status = this.setStatus(start_date, end_date);
         // 项目状态
@@ -91,9 +94,7 @@ export class SiteProjectService {
           is_del: '1',
           budget,
           projectToEmployee: {
-            create: employeeList.map(employee_id => ({
-              employee_id,
-            })),
+            create: employeeList,
           },
           actual_cost,
           progress,
@@ -145,7 +146,6 @@ export class SiteProjectService {
       if (params.org_id) {
         where['org_id'] = orgin.data.orgId;
       }
-      console.log(where);
       const take = Number(params.size) || 1000;
       const skip = ((Number(params.current) - 1) * take) || 0;
       const records = await this.prisma.project.findMany({
@@ -176,9 +176,11 @@ export class SiteProjectService {
           },
           organization: {
             select: {
+              id: true,
               name: true,
             },
           },
+
         },
         orderBy: [
           { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
@@ -202,6 +204,53 @@ export class SiteProjectService {
         where: {
           id,
         },
+        select: {
+          id: true,
+          project_name: true,
+          start_date: true,
+          end_date: true,
+          priority: true,
+          budget: true,
+          actual_cost: true,
+          progress: true,
+          customer: true,
+          remarks: true,
+          createdAt: true,
+          status_dict: {
+            select: {
+              name: true,
+            },
+          },
+          priority_dict: {
+            select: {
+              name: true,
+            },
+          },
+          organization: {
+            select: {
+              id: true,
+            },
+          },
+          projectToEmployee: {
+            include: {
+              emloyees: {
+                select: {
+                  id: true,
+                  gender: true,
+                  employee_name: true,
+                  phone: true,
+                  price: true,
+                  position_code_dict:{
+                    select:{
+                      name:true
+                    }
+                  },
+                }
+              },
+            },
+          }
+        },
+
       });
       return responseMessage<ResponseSiteProjectDto>(result);
     } catch (error) {

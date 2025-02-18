@@ -1,8 +1,10 @@
 <script setup lang="tsx">
-import { Button, Popconfirm } from 'ant-design-vue';
+import { Button, Popconfirm, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
+import { eq } from 'lodash-es';
 import { ref } from 'vue';
 
+import SvgIcon from '@/components/custom/svg-icon.vue';
 import { MENU } from '@/enum/auth';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
@@ -78,8 +80,15 @@ const {
       dataIndex: 'project',
       align: 'center',
       title: '项目名称',
-      customRender: obj => {
-        return obj.record?.project?.name;
+      customRender: (obj: any) => {
+        if (obj.record && obj.record.projectToEmployee[0]) {
+          const project: any = obj.record.projectToEmployee[0];
+          if (project.projects) {
+            const projects: any = project.projects;
+            return projects.project_name;
+          }
+        }
+        return '';
       },
     },
     {
@@ -93,6 +102,11 @@ const {
       dataIndex: 'gender',
       align: 'center',
       title: '性别',
+      customRender: ({ text }) => (
+        <Tag bordered={false} color={eq(text, '1') ? 'processing' : 'magenta'}>
+          <SvgIcon icon={eq(text, '1') ? 'ri:men-line' : 'ri:women-line'} class="inline-block text-lg" />
+        </Tag>
+      ),
     },
     {
       key: 'phone',

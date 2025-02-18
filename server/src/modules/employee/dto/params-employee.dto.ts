@@ -9,6 +9,13 @@ export class ParamsEmployeeDto extends PaginatingDTO {
     description:'员工名称'
   })
   employee_name:string;
+  /*--项目id--*/
+  @ApiProperty({
+    type:String,
+    required:false,
+    description:'项目id'
+  })
+  project_id:string;
 
   /*--性别--*/
   @ApiProperty({
@@ -98,7 +105,13 @@ export class ParamsEmployeeDto extends PaginatingDTO {
     description:'学历'
   })
   education:string;
-
+  /*--学历--*/
+  @ApiProperty({
+    type:String,
+    required:false,
+    description:'签到日期'
+  })
+  signInDate:string;
   /*--单价--*/
   @ApiProperty({
     type:String,

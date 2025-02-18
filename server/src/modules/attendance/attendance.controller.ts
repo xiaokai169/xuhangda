@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { AttendanceService } from './attendance.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
@@ -8,18 +8,23 @@ export class AttendanceController {
   constructor(private readonly attendanceService: AttendanceService) {}
 
   @Post()
-  create(@Body() createAttendanceDto: CreateAttendanceDto) {
+  create(@Body() createAttendanceDto: CreateAttendanceDto[]) {
     return this.attendanceService.create(createAttendanceDto);
   }
 
   @Get()
-  findAll() {
-    return this.attendanceService.findAll();
-  }
+  findAll(@Query() params: any) {
+    // 根据项目id  以及项目的起止日期查询 该项目下的所有员工的考勤信息
 
+    return this.attendanceService.findAll(params);
+  }
+  @Get('detail')
+  findDetail(@Query() params: any) {
+      return this.attendanceService.findDetail(params);
+  }
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.attendanceService.findOne(+id);
+    return this.attendanceService.findOne(id);
   }
 
   @Patch(':id')

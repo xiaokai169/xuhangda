@@ -44,16 +44,17 @@ const obj: any = {
     code: 'YGZT',
     title: '实际成本',
   },
-  progress: {
-    type: 'select',
-    code: 'ZZMM',
-    title: '项目进度',
-  },
+  // progress: {
+  //   type: 'percentage',
+  //   code: 'ZZMM',
+  //   title: '项目进度',
+  // },
   remarks: {
     type: 'text',
     title: '备注',
   },
   employee: {
+    lg: 24,
     type: 'button',
     title: '施工人员',
     btnTitle: '添加人员',

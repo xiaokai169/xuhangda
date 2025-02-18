@@ -1,20 +1,11 @@
 <script setup lang="tsx">
-import { Button, Popconfirm, Tag } from 'ant-design-vue';
-import dayjs from 'dayjs';
+import { PlusOutlined } from '@ant-design/icons-vue';
 import { ref } from 'vue';
 
-import { MENU } from '@/enum/auth';
-import { I18N_COMMON } from '@/enum/i18n';
-import { useAuth } from '@/hooks/business/auth';
-import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
-import { $t } from '@/locales';
-import { delProject, getDict, getOrganazationList, getProjectList } from '@/service/api';
+import { getDict, getOrganazationList, getProjectList } from '@/service/api';
 
-// import { useAuthStore } from '@/store/modules/auth';
-// import HeaderSearch from './modules/header-search.vue';
+import DetailModal from './modules/detail-modal.vue';
 import OperateModal from './modules/operate-modal.vue';
-// const authStore = useAuthStore();
-// const orgId = authStore.userInfo.orgId;
 // 需要用到字典
 const dictList = ref<any>();
 const getDictFn = async (str: string) => {
@@ -31,149 +22,63 @@ const getOrgList = async () => {
   }
 };
 getOrgList();
-// 权限钩子函数
-const { hasAuth } = useAuth();
 
 // 编辑的数据
 const editingData = ref<Api.Project.ResourceProject | null>(null);
-
-const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
-
-const {
-  columns,
-  columnChecks,
-  data,
-  getData,
-  getDataByPage,
-  loading,
-  searchParams,
-  updateSearchParams,
-  resetSearchParams,
-} = useTable({
-  apiFn: getProjectList,
-  apiParams: {
+const listDate = ref<any>([]);
+const getList = () => {
+  getProjectList({
     current: 1,
     size: 1000,
-  },
-  columns: () => [
-    {
-      key: 'organization',
-      dataIndex: 'organization',
-      title: '公司名称',
-      align: 'center',
-      customRender: obj => {
-        return obj.record?.organization?.name;
-      },
-    },
-    {
-      key: 'project_name',
-      dataIndex: 'project_name',
-      align: 'center',
-      title: '项目名称',
-    },
-    {
-      key: 'start_date',
-      dataIndex: 'start_date',
-      align: 'center',
-      title: '开始/结束日期',
-      customRender: obj => {
-        if (obj.record?.start_date) {
-          return `${dayjs(obj.record?.start_date).format('YYYY-MM-DD') || ''} ~ ${dayjs(obj.record?.end_date || '').format('YYYY-MM-DD')}`;
-        }
-        return '';
-      },
-    },
-    {
-      key: 'project_status',
-      dataIndex: 'project_status',
-      align: 'center',
-      title: '项目状态',
-      customRender: obj => {
-        return obj.record?.status_dict.name || '未开始';
-      },
-    },
-    {
-      key: 'priority',
-      dataIndex: 'priority',
-      align: 'center',
-      title: '项目优先级',
-      customRender: obj => {
-        console.log(obj);
-
-        return obj.record?.priority_dict.name;
-      },
-    },
-    {
-      key: 'progress',
-      dataIndex: 'progress',
-      align: 'center',
-      title: '项目进度',
-      customRender: ({ text }) => <Tag>{text}</Tag>,
-    },
-    {
-      key: 'createdAt',
-      dataIndex: 'createdAt',
-      title: $t(I18N_COMMON.CREATEDAT),
-      align: 'center',
-      width: 160,
-      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
-    },
-    {
-      key: 'operate',
-      title: $t(I18N_COMMON.OPERATE),
-      align: 'center',
-      width: 130,
-      fixed: 'right',
-      customRender: ({ record }) => (
-        <div class="flex-center gap-8px">
-          {hasAuth(MENU.EDIT) ? (
-            <Button type="primary" ghost size="small" onClick={() => edit(record)}>
-              {$t(I18N_COMMON.EDIT)}
-            </Button>
-          ) : null}
-          {hasAuth(MENU.DELETE) ? (
-            <Popconfirm title={$t(I18N_COMMON.CONFIRM_DELETE)} onConfirm={() => handleDelete(record.id)}>
-              <Button danger size="small">
-                {$t(I18N_COMMON.DELETE)}
-              </Button>
-            </Popconfirm>
-          ) : null}
-        </div>
-      ),
-    },
-  ],
-});
-
-const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDeleted } = useTableOperate(data, getData);
-
-/** @description: 删除菜单 */
-const handleDelete = async (id: string) =>
-  await delProject({ id }).then(({ error }) => {
-    if (!error) {
-      onDeleted();
-    }
+  }).then(res => {
+    listDate.value = res.data?.records || [];
+    listDate.value = listDate.value.filter((ele: any) => ele.type !== 'add');
+    listDate.value.push({
+      type: 'add',
+    });
   });
+};
+getList();
+const drawerVisible = ref<any>(false);
+const getTitle = (item: any, index: any) => {
+  if (item.type !== 'add') {
+    return `项目 ${index + 1}`;
+  }
+  return '';
+};
+const operateType = ref<any>('add');
+const isShowDetail = ref<any>(false);
+const handleAdd = () => {
+  operateType.value = 'add';
+  drawerVisible.value = true;
+};
+const toDetail = (item: any) => {
+  isShowDetail.value = true;
+  editingData.value = item;
+};
+function getDateStatus(startDateStr: string, endDateStr: string): '001' | '002' | '003' {
+  const currentDate: Date = new Date();
+  const startDate: Date = new Date(startDateStr);
+  const endDate: Date = new Date(endDateStr);
+  if (currentDate < startDate) {
+    return '001';
+  } else if (currentDate >= startDate && currentDate <= endDate) {
+    return '002';
+  }
+  return '003';
+}
 
-/** @description: 编辑菜单 */
-const edit = (record: Api.Project.ResourceProject) => {
-  editingData.value = record;
-  handleEdit(record.id);
+const getStatusFn = (item: any) => {
+  return getDateStatus(item.start_date, item.end_date);
 };
 </script>
 
 <template>
   <PageContainer>
     <!-- 顶部搜索 -->
-    <template #header>
-      <HeaderSearch
-        v-model:model="searchParams"
-        :update-search-params="updateSearchParams"
-        @reset="resetSearchParams"
-        @search="getDataByPage"
-      />
-    </template>
     <!-- 右侧操作区 -->
-    <template #extra>
+    <!--
+ <template #extra>
       <TableHeaderOperation
         v-model:columns="columnChecks"
         :disabled-delete="checkedRowKeys.length === 0"
@@ -183,8 +88,50 @@ const edit = (record: Api.Project.ResourceProject) => {
         @refresh="getData"
       />
     </template>
+-->
+    <div class="flex flex-wrap">
+      <ACard
+        v-for="(item, index) in listDate"
+        :key="index"
+        :title="getTitle(item, index)"
+        class="m-b-12px m-r-12px w-24% cursor-pointer"
+        :class="{ addClass: item.type === 'add' }"
+      >
+        <div v-if="item.type != 'add'" @click="toDetail(item)">
+          <h4>项目名称：收到的撒旦法打撒发</h4>
+          <div class="m-b-12px m-t-6px flex">
+            <p class="w-70px">起止日期：</p>
+            <p class="flex-1">{{ item.start_date }} ~ {{ item.end_date }}</p>
+          </div>
+
+          <p v-if="getStatusFn(item) === '002'" class="flex items-center">
+            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
+            进行中
+          </p>
+          <p v-if="getStatusFn(item) === '003'" class="flex items-center">
+            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
+            已完成
+          </p>
+
+          <!--
+ <p class="flex items-center">
+        <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-red"></span>
+        暂停
+      </p>
+-->
+          <p v-if="getStatusFn(item) === '001'" class="flex items-center">
+            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
+            未开始
+          </p>
+        </div>
+        <div v-else class="h-100% flex items-center justify-center">
+          <PlusOutlined class="text-48px text-#666" @click="handleAdd" />
+        </div>
+      </ACard>
+    </div>
     <!-- 表格 -->
-    <ATable
+    <!--
+ <ATable
       ref="tableWrapperRef"
       :columns="columns"
       :data-source="data"
@@ -195,6 +142,7 @@ const edit = (record: Api.Project.ResourceProject) => {
       :pagination="false"
       class="h-full"
     />
+-->
     <!-- 操作弹窗 -->
     <OperateModal
       v-model:visible="drawerVisible"
@@ -202,8 +150,22 @@ const edit = (record: Api.Project.ResourceProject) => {
       :row-data="editingData"
       :dict-list="dictList"
       :org-list="orgList"
-      :data-source="data"
-      @submitted="getDataByPage"
+      @submitted="getList"
     />
+    <DetailModal
+      v-model:visible="isShowDetail"
+      :row-data="editingData"
+      :dict-list="dictList"
+      :org-list="orgList"
+      @submitted="getList"
+    ></DetailModal>
   </PageContainer>
 </template>
+
+<style scoped lang="scss">
+.addClass {
+  :deep(.ant-card-body) {
+    height: 100%;
+  }
+}
+</style>

@@ -202,21 +202,18 @@ model Internalization {
 }
 
 model Attendance {
-  id               String   @id @default(uuid())
-  employee_id      String   @db.VarChar(30)
-  attendance_date  String   @db.VarChar(20)
-  work_hours       Decimal? @db.Decimal(5, 2)
-  is_late          String   @db.VarChar(20)
-  is_absent        String   @db.VarChar(20)
-  clock_in_time    String?  @db.VarChar(20)
-  clock_out_time   String?  @db.VarChar(20)
-  overtime_hours   Decimal? @db.Decimal(5, 2)
-  leave_type       String?  @db.VarChar(20)
-  leave_start_time String?  @db.VarChar(20)
-  leave_end_time   String?  @db.VarChar(20)
-  remarks          String?  @db.VarChar(200)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @default(now())
+  id              String   @id @default(uuid())
+  org_id          String   @db.VarChar(50)
+  project_id      String   @db.VarChar(50)
+  employee_id     String   @db.VarChar(50) //人员id
+  attendance_date String   @db.VarChar(20) // 考勤日期
+  signStatus      String   @db.VarChar(20) // 签到状态
+  remarks         String?  @db.VarChar(200) // 备注
+  createdAt       DateTime @default(now()) // 创建时间
+  updatedAt       DateTime @default(now()) // 更新时间
+  Employee        Employee @relation(fields: [employee_id], references: [id])
+
+  @@unique([employee_id, attendance_date])
 }
 
 model ConstructionLog {
@@ -379,6 +376,8 @@ model Employee {
   employee_category_dict  Dictionary?         @relation("employee_category_dict", fields: [employee_category], references: [code])
   position_code_dict      Dictionary?         @relation("position_code_dict", fields: [position_code], references: [code])
   org                     Organization?       @relation(fields: [org_id], references: [id])
+  // 考勤
+  attendance              Attendance[]
 }
 
 model Project {

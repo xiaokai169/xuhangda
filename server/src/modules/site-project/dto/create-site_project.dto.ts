@@ -90,4 +90,9 @@ export class CreateSiteProjectDto {
     required: false,
   })
   remarks :string;
+  @ApiProperty({
+    description: '人员列表',
+    required: false,
+  })
+  employeeList :any;
 }

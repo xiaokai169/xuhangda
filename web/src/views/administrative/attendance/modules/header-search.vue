@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import type { RangePicker } from 'ant-design-vue';
+import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { ref } from 'vue';
 
+// 创建时间
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAntdForm } from '@/hooks/common/form';
 import { $t } from '@/locales';
 import { getProjectList } from '@/service/api';
-// 创建时间
-const createdAt = ref<InstanceType<typeof RangePicker>['value']>();
+
+const signInDate = ref<Dayjs>(dayjs());
+const loadingFlag = ref(false);
 // 固定字典
 const listData = [
   { code: '1', name: '男' },
@@ -22,8 +24,11 @@ defineOptions({
 type Props = {
   updateSearchParams: (value: any) => void;
   orgList: any;
+  id?: string;
+  dateStr?: string;
 };
 const props = defineProps<Props>();
+const { id: project_id, dateStr } = props;
 
 interface Emits {
   (e: 'reset'): void;
@@ -31,9 +36,14 @@ interface Emits {
 }
 const projectList = ref<any>();
 const getProjectListFn = async () => {
+  loadingFlag.value = true;
   const { error, data } = await getProjectList();
+  model.value.project_id = project_id;
+  loadingFlag.value = false;
+  signInDate.value = dayjs(dateStr as string);
+
   if (!error) {
-    projectList.value = data || [];
+    projectList.value = data.records || [];
   }
 };
 getProjectListFn();
@@ -47,30 +57,18 @@ const model = defineModel<Api.Employee.ParamsEmployee>('model', {
 
 async function reset() {
   await resetFields();
-  createdAt.value = undefined;
   emit('reset');
 }
 
 async function search() {
+  model.value.signInDate = dayjs(signInDate.value).format('YYYY-MM-DD');
   await validate();
-  if (createdAt.value?.length) {
-    props.updateSearchParams({
-      startTime: dayjs(createdAt.value[0]).startOf('day').valueOf(),
-      endTime: dayjs(createdAt.value[1]).endOf('day').valueOf(),
-    });
-  } else {
-    props.updateSearchParams({
-      startTime: undefined,
-      endTime: undefined,
-    });
-  }
-
   emit('search');
 }
 </script>
 
 <template>
-  <ACard :title="$t(I18N_COMMON.SEARCH)" :bordered="false" class="card-wrapper">
+  <ACard v-if="!loadingFlag" :title="$t(I18N_COMMON.SEARCH)" :bordered="false" class="card-wrapper">
     <AForm
       ref="formRef"
       :model="model"
@@ -97,17 +95,17 @@ async function search() {
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="项目名称" name="project_id" class="m-0">
-            <DictSelect v-model:value="model.project_id" :list-data="projectList" />
+            <DictSelect
+              v-model:value="model.project_id"
+              :list-data="projectList"
+              label-str="project_name"
+              value-str="id"
+            />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="姓名" name="employee_name" class="m-0">
             <AInput v-model:value="model.employee_name" allow-clear placeholder="请输入姓名" />
-          </AFormItem>
-        </ACol>
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="单价" name="price" class="m-0">
-            <AInput v-model:value="model.price" allow-clear placeholder="请输入" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
@@ -122,18 +120,8 @@ async function search() {
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="员工类别" name="marital_status" class="m-0">
-            <DictSelect v-model:value="model.marital_status" code="YGLB" />
-          </AFormItem>
-        </ACol>
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="员工状态" name="employee_status" class="m-0">
-            <DictSelect v-model:value="model.employee_status" code="YGZT" />
-          </AFormItem>
-        </ACol>
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem :label="$t(I18N_COMMON.CREATEDAT)" class="m-0">
-            <ARangePicker v-model:value="createdAt" />
+          <AFormItem label="签到日期" class="m-0">
+            <ADatePicker v-model:value="signInDate" class="w-100%" />
           </AFormItem>
         </ACol>
         <div class="flex-1">

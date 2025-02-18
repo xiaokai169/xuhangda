@@ -326,8 +326,9 @@ declare namespace Api {
       remarks: string;
       createdAt: string;
       updatedAt: string;
-      company: {
-        company_name: string;
+      organization: {
+        name: any;
+        id: string;
       };
       status_dict: {
         name: string;
@@ -337,12 +338,18 @@ declare namespace Api {
       };
     };
     type EditProject = {
+      employeeList: Array<{
+        id: string;
+        gender: string;
+        phone: string;
+        price: string;
+        position_code_dict: Array<{ name: string }>;
+      }>;
       id: string;
       project_name: string;
       start_date: string;
       end_date: string;
       org_id: string;
-      company_name: string;
       project_status: string;
       leader_id: string;
       project_description: string;
@@ -355,11 +362,9 @@ declare namespace Api {
       remarks: string;
       createdAt: string;
       updatedAt: string;
-      company: {
-        company_name: string;
-      };
     };
     type ParamsProject = {
+      id?: string;
       project_name?: string;
       start_date?: string;
       end_date?: string;
@@ -384,6 +389,7 @@ declare namespace Api {
       position_code: string;
       price: number;
       employee_category: string;
+      attendance?: Array<{ signStatus: string }>;
       employee_status: string;
       createdAt: string;
       org?: { name: string };
@@ -391,9 +397,12 @@ declare namespace Api {
       employee_status_dict?: { name: string };
       position_code_dict?: { name: string };
       employee_category_dict?: { name: string };
+      projectToEmployee?: Array<{ project_name: string }>;
     };
     type ParamsEmployee = {
+      id?: string;
       price?: string | number | undefined;
+      signInDate?: any;
       org_id?: string;
       project_id?: string;
       employee_name?: string;
@@ -454,6 +463,18 @@ declare namespace Api {
       // resignation_date?: string;
     };
     type EditEmployee = {};
+  }
+  /** @description: 考勤记录 */
+  namespace Attendance {
+    type CreateAttendance = {
+      org_id: string;
+      project_id: string;
+      employee_id: string;
+      signStatus: string;
+      signInDate?: string;
+      remarks?: string;
+    };
+    type ResourceAttendance = {};
   }
   /** @description: 智能行政 */
   namespace Administrative {
