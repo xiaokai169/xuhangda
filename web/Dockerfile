@@ -5,7 +5,7 @@ FROM node:18 as builder
 WORKDIR /app
 
 # 复制 package.json 和 package-lock.json
-COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml./
+COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # 使用国内镜像源安装项目依赖
 RUN npm install pnpm -g

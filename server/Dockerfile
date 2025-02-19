@@ -12,6 +12,7 @@ RUN npm install
 
 # 复制源代码
 COPY . .
+RUN npx prisma generate
 # 暴露后端服务的端口（假设后端运行在 3000 端口）
 EXPOSE 3000
 
