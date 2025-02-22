@@ -75,6 +75,26 @@ const initThrollte = () => {
           {{ I18nVueDirective('v-lazyLoad.button') }}
         </AButton>
       </ACard>
+      <ADropdown :trigger="['contextmenu']">
+        <div
+          :style="{
+            textAlign: 'center',
+            background: '#f7f7f7',
+            height: '200px',
+            lineHeight: '200px',
+            color: '#777',
+          }"
+        >
+          Right Click on here
+        </div>
+        <template #overlay>
+          <AMenu>
+            <AMenuItem key="1">1st menu item</AMenuItem>
+            <AMenuItem key="2">2nd menu item</AMenuItem>
+            <AMenuItem key="3">3rd menu item</AMenuItem>
+          </AMenu>
+        </template>
+      </ADropdown>
     </div>
   </ASpace>
 </template>

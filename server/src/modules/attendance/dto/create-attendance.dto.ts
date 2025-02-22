@@ -11,6 +11,7 @@ export class CreateAttendanceDto {
   @IsNotEmpty({ message: '考勤状态不能为空' })
   signStatus: string;
   remarks: string;
+  overtime_hours:number;
 
 
 }

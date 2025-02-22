@@ -208,6 +208,7 @@ model Attendance {
   employee_id     String   @db.VarChar(50) //人员id
   attendance_date String   @db.VarChar(20) // 考勤日期
   signStatus      String   @db.VarChar(20) // 签到状态
+  overtime_hours  Int // 加班时长
   remarks         String?  @db.VarChar(200) // 备注
   createdAt       DateTime @default(now()) // 创建时间
   updatedAt       DateTime @default(now()) // 更新时间

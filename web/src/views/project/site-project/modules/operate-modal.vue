@@ -103,8 +103,6 @@ async function handleInitModel() {
     if (model.end_date) {
       model.end_date = dayjs(model.end_date, 'YYYY-MM-DD');
     }
-    console.log(selectList.value);
-    console.log(model);
   }
 }
 
@@ -130,12 +128,14 @@ async function handleSubmit() {
     loading.value = true;
     // 判断是否新增
     const isAdd = props.operateType === OPERATION_TYPE.ADD;
+    const params = { ...model };
+    params.start_date = dayjs(model.start_date).format('YYYY-MM-DD');
+    params.end_date = dayjs(model.end_date).format('YYYY-MM-DD');
     // 获取参数
-    const params = {
-      ...model,
-    };
     await (isAdd ? createProject : updateProject)(params)
       .then(res => {
+        console.log(res);
+
         if (res.data) {
           window.$message?.success($t(`common.${props.operateType}Success`));
           closeModal();

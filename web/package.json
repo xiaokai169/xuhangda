@@ -130,5 +130,5 @@
   "lint-staged": {
     "*": "eslint --fix"
   },
-  "website": "https://localhost:3000"
+  "website": "https://1.95.155.8:3000"
 }

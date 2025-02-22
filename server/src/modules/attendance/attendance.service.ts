@@ -24,7 +24,6 @@ export class AttendanceService {
     try {
       const today = getTodayDateString();
       const results = [];
-
       for (const singleData of data) {
         const record = await this.prisma.attendance.upsert({
           where: {
@@ -35,11 +34,13 @@ export class AttendanceService {
           },
           update: {
             signStatus: singleData.signStatus,
+            overtime_hours:singleData?.overtime_hours||0,
           },
           create: {
             org_id: singleData.org_id,
             project_id: singleData.project_id,
             signStatus: singleData.signStatus,
+            overtime_hours:singleData?.overtime_hours||0,
             attendance_date: singleData.signInDate ||today,
             Employee: {
               connect: { id: singleData.employee_id },

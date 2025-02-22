@@ -53,7 +53,7 @@ export const getProjectDetail = (id: string) =>
  * @param {Api.Common.ColumnId} body
  * @description: 删除项目
  */
-export const delProject = ({ id }: Api.Common.ColumnId) =>
+export const delProject = (id: any) =>
   request<Api.Company.CreateCompany>({
     url: `${baseURL}/${id}`,
     method: 'delete',

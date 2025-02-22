@@ -81,17 +81,17 @@ watch(visible, () => {
       <ARow class="m-b-12px m-t-24px">
         <ACol :lg="12" :xs="24" class="flex">
           <p>项目名称：</p>
-          <p>重点项目</p>
+          <p>{{ rowData.project_name }}</p>
         </ACol>
         <ACol :lg="12" :xs="24" class="flex">
           <p>起止日期：</p>
-          <p>2024-02-06 ~ 2025-11-25</p>
+          <p>{{ rowData.start_date }} ~ {{ rowData.end_date }}</p>
         </ACol>
       </ARow>
       <ARow class="m-b-24px">
         <ACol :lg="12" :xs="24" class="flex">
           <p>项目状态：</p>
-          <p>进行中</p>
+          <p>{{ rowData.status_dict.name }}</p>
         </ACol>
       </ARow>
       <ACalendar>

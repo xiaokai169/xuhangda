@@ -2,7 +2,7 @@
 import { PlusOutlined } from '@ant-design/icons-vue';
 import { ref } from 'vue';
 
-import { getDict, getOrganazationList, getProjectList } from '@/service/api';
+import { delProject, getDict, getOrganazationList, getProjectList } from '@/service/api';
 
 import DetailModal from './modules/detail-modal.vue';
 import OperateModal from './modules/operate-modal.vue';
@@ -48,10 +48,19 @@ const getTitle = (item: any, index: any) => {
 };
 const operateType = ref<any>('add');
 const isShowDetail = ref<any>(false);
-const handleAdd = () => {
-  operateType.value = 'add';
+// eslint-disable-next-line consistent-return
+const handleAdd = (type: any, item?: any) => {
+  if (type === 'del') {
+    delProject(item.id).then((res: any) => {
+      getList();
+    });
+    return false;
+  }
+  editingData.value = item;
+  operateType.value = type;
   drawerVisible.value = true;
 };
+
 const toDetail = (item: any) => {
   isShowDetail.value = true;
   editingData.value = item;
@@ -89,7 +98,7 @@ const getStatusFn = (item: any) => {
       />
     </template>
 -->
-    <div class="flex flex-wrap">
+    <div class="relative flex flex-wrap">
       <ACard
         v-for="(item, index) in listDate"
         :key="index"
@@ -97,36 +106,40 @@ const getStatusFn = (item: any) => {
         class="m-b-12px m-r-12px w-24% cursor-pointer"
         :class="{ addClass: item.type === 'add' }"
       >
-        <div v-if="item.type != 'add'" @click="toDetail(item)">
-          <h4>项目名称：收到的撒旦法打撒发</h4>
-          <div class="m-b-12px m-t-6px flex">
-            <p class="w-70px">起止日期：</p>
-            <p class="flex-1">{{ item.start_date }} ~ {{ item.end_date }}</p>
+        <ADropdown :trigger="['contextmenu']">
+          <div v-if="item.type != 'add'" @click="toDetail(item)">
+            <h4>项目名称：{{ item.project_name }}</h4>
+            <div class="m-b-12px m-t-6px flex">
+              <p class="w-70px">起止日期：</p>
+              <p class="flex-1">{{ item.start_date }} ~ {{ item.end_date }}</p>
+            </div>
+
+            <p v-if="getStatusFn(item) === '002'" class="flex items-center">
+              <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
+              进行中
+            </p>
+            <p v-if="getStatusFn(item) === '003'" class="flex items-center">
+              <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
+              已完成
+            </p>
+            <p v-if="getStatusFn(item) === '001'" class="flex items-center">
+              <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
+              未开始
+            </p>
           </div>
-
-          <p v-if="getStatusFn(item) === '002'" class="flex items-center">
-            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
-            进行中
-          </p>
-          <p v-if="getStatusFn(item) === '003'" class="flex items-center">
-            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#22c55e"></span>
-            已完成
-          </p>
-
-          <!--
- <p class="flex items-center">
-        <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-red"></span>
-        暂停
-      </p>
--->
-          <p v-if="getStatusFn(item) === '001'" class="flex items-center">
-            <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
-            未开始
-          </p>
-        </div>
-        <div v-else class="h-100% flex items-center justify-center">
-          <PlusOutlined class="text-48px text-#666" @click="handleAdd" />
-        </div>
+          <div v-else class="h-100% flex items-center justify-center">
+            <PlusOutlined class="text-48px text-#666" @click="handleAdd('add')" />
+          </div>
+          <template #overlay>
+            <AMenu>
+              <!-- <AMenuItem key="1" @click="handleAdd('detail', item)">查看</AMenuItem> -->
+              <AMenuItem key="2" @click="handleAdd('edit', item)">编辑</AMenuItem>
+              <APopconfirm title="是否删除?" ok-text="确定" cancel-text="取消" @confirm="handleAdd('del', item)">
+                <AMenuItem key="3">删除</AMenuItem>
+              </APopconfirm>
+            </AMenu>
+          </template>
+        </ADropdown>
       </ACard>
     </div>
     <!-- 表格 -->
@@ -143,6 +156,7 @@ const getStatusFn = (item: any) => {
       class="h-full"
     />
 -->
+
     <!-- 操作弹窗 -->
     <OperateModal
       v-model:visible="drawerVisible"
@@ -167,5 +181,13 @@ const getStatusFn = (item: any) => {
   :deep(.ant-card-body) {
     height: 100%;
   }
+
+  :deep(.ant-card-body) {
+    position: relative;
+  }
+}
+
+.absolute {
+  box-shadow: 0 0 8px 0px rgba(0, 0, 0, 0.2);
 }
 </style>

@@ -227,6 +227,11 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
               </Button>
             ) : null}
             {hasAuth(MENU.EDIT) && showBtn() ? (
+              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => jiabanClickFn(record)}>
+                加班
+              </Button>
+            ) : null}
+            {hasAuth(MENU.EDIT) && showBtn() ? (
               <Button
                 type="primary"
                 ghost
@@ -254,7 +259,29 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
     ],
   });
 const { drawerVisible, operateType } = useTableOperate(data, getData);
-
+const jiabanClickFn = (item: any) => {
+  Modal.confirm({
+    title: '请输入加班时长',
+    content: <a-input v-model:value={item.overtime_hours} min="0" max="10" type="number" placeholder="请输入" />,
+    onOk: () => {
+      return new Promise((resolve: any, reject: any) => {
+        // 检查条件是否符合
+        if (item.overtime_hours) {
+          item.overtime_hours = Number(item.overtime_hours);
+          // 条件满足，执行操作并关闭对话框
+          resolve();
+          signClick([item], '1');
+        } else {
+          window.$message?.warning('加班时长不能为空');
+          // 条件不满足，显示错误并保持对话框打开
+          // message.error('不符合条件，无法执行操作！');
+          // eslint-disable-next-line prefer-promise-reject-errors
+          reject();
+        }
+      });
+    },
+  });
+};
 const signClick = (lists: any, signStatus: string, date?: string | undefined) => {
   loading.value = true;
   const arr: any = lists.map((item: any) => {
@@ -263,6 +290,7 @@ const signClick = (lists: any, signStatus: string, date?: string | undefined) =>
       signStatus,
       org_id: item.org.id,
       project_id: item.projectToEmployee[0].project_id,
+      overtime_hours: item.overtime_hours || undefined,
       signInDate: date,
     };
   });
