@@ -5,6 +5,7 @@ import { PrismaService } from '@/modules/prisma/prisma.service';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 import { responseMessage } from '@/utils';
 import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
+import dayjs from 'dayjs';
 
 function getTodayDateString() {
   const today = new Date();
@@ -130,7 +131,7 @@ export class AttendanceService {
         const presentCount = presentCountMap.get(day.attendance_date) || 0; // 每天的出勤人数
         const absentCount = totalCount - presentCount; // 每天的缺勤人数
         const attendanceRate = (presentCount / totalCount) * 100; // 每天的出勤率
-
+        console.log(records);
         return {
           date: day.attendance_date,
           total: totalCount,
@@ -139,7 +140,6 @@ export class AttendanceService {
           rate: `${attendanceRate.toFixed(0)}`, // 保留两位小数
         };
       });
-      console.log(records);
       return responseMessage<CreateEmployeeDto>(records);
     } catch (err) {
       return responseMessage(err, '查询失败', -1);
@@ -147,16 +147,90 @@ export class AttendanceService {
 
   }
 
-  async findOne(id: string) {
+  async findOne(id: string,day: string) {
+    console.log(day,'------------------------------------------');
+    if(!day) {
+      return responseMessage(null,'日期不能为空',-1)
+    }
     if (!id) {
       return responseMessage(null, '人员id不能为空', -1);
     }
+    // 获取当前日期
+    const now = new Date(day);
+    // 获取本月的第一天
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    // 获取下个月的第一天
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    // 获取本月的最后一天
+    const endOfMonth = new Date(nextMonth.getTime() - 1);
     const records = await this.prisma.attendance.findMany({
       where: {
         employee_id: id,
+        attendance_date: {
+          gte: dayjs(startOfMonth).format('YYYY-MM-DD'),
+          lte: dayjs(endOfMonth).format('YYYY-MM-DD'),
+        },
       },
+      include:{
+        Employee: {
+          select:{
+            price:true
+          }
+        },
+      }
     });
-    return responseMessage<CreateEmployeeDto>(records);
+    console.log(records);
+    let price:number = 0; //人员单价
+    let hource_price:number = 0// 人员小时价
+    let overtime_unit_price:number = 0// 人员小时价
+    let siginDay:number = 0; //当月签到天数
+    let overtime:number = 0; // 当月加班时长
+    let overtime_wages:number = 0; // 当月的加班工资
+    let wages:number = 0; // 当月的正常签到工资
+    let accumulated_wages:number = 0; // 当月的累计工资
+    if(records.length) {
+      let orgId = records[0].org_id;
+      price = records[0].Employee.price.toNumber()||0;
+      console.log(price,'------------------------');
+      const org = await this.prisma.organization.findUnique({
+        where: {
+          id: orgId,
+        }
+      })
+      // 获取本公司的正常天工作时长
+      // 获取本公司加班工资倍数
+     const {working_hours,overtime_multiple} = org;
+      // 人员小时价格
+      hource_price = price /working_hours;
+      // 本月累计签到天数
+      siginDay = records.length;
+      // 本月累计加班时长
+      records.forEach(ele => {
+        overtime+=ele.overtime_hours;
+      })
+      if(!overtime_multiple) {
+        return false;
+      }
+      overtime_unit_price = hource_price *overtime_multiple.toNumber() || 0
+      // 本月加班工资 = (人员单价/正常天工作时长)*1.5*加班时长
+      overtime_wages = overtime_unit_price * overtime;
+      wages = siginDay * price;
+      // 本月累计工资 = 正常签到工资 + 加班工资
+      accumulated_wages = wages+overtime_wages;
+    }
+    const response = {
+      siginDay, // 签到天数
+      overtime_wages, //加班工资
+      overtime,//加班总时长
+      accumulated_wages,//本月累计工资
+      overtime_unit_price,
+      price,
+      wages,
+      list: records,
+
+    }
+    console.log(response);
+    return responseMessage<any>(response);
   }
 
   update(id: number, updateAttendanceDto: UpdateAttendanceDto) {

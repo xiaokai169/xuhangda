@@ -505,6 +505,8 @@ declare namespace Api {
     type Organization = Common.CommonRecord<{
       name: string; // 组织名称
       code: string; // 组织编码
+      working_hours: number;
+      overtime_multiple: number;
       parentId: string | null; // 父级 id
       description?: string; // 组织描述
       icon?: string; // 组织图标

@@ -22,9 +22,9 @@ export class AttendanceController {
   findDetail(@Query() params: any) {
       return this.attendanceService.findDetail(params);
   }
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.attendanceService.findOne(id);
+  @Get(':id/:day')
+  findOne(@Param('id') id: string,@Param('day') day: string) {
+    return this.attendanceService.findOne(id,day);
   }
 
   @Patch(':id')

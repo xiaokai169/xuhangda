@@ -260,6 +260,7 @@ export class SiteProjectService {
   }
 
   async update(id: string, body: UpdateSiteProjectDto) {
+
     const {
       project_name,
       start_date,
@@ -275,6 +276,10 @@ export class SiteProjectService {
       contract_id,
       remarks,
     } = body;
+    let employeeList = body.employeeList||[];
+    if (employeeList.length) {
+      employeeList = employeeList.map(item=>({employee_id:item.id}))
+    }
     try {
       const result = await this.prisma.project.update({
         where: { id },
@@ -291,6 +296,9 @@ export class SiteProjectService {
           progress,
           customer,
           contract_id,
+          projectToEmployee: {
+            create: employeeList,
+          },
           remarks,
         },
       });

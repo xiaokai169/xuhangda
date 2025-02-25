@@ -55,4 +55,18 @@ export class SaveOrganazationDto {
     default: '阿里巴巴集团控股有限公司（简称：阿里巴巴集团）是马云带领下的18位创始人于1999年在浙江省杭州市创立的公司。',
   })
   description?: string;
+  @ApiProperty({
+    type: String,
+    description: '加班工资倍数',
+    required: false,
+    default: 1.5,
+  })
+  overtime_multiple:number;
+  @ApiProperty({
+    type: String,
+    description: '正常工作时长',
+    required: false,
+    default: 8,
+  })
+  working_hours:number;
 }

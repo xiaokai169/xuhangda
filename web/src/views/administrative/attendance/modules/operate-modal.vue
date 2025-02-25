@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Tag } from 'ant-design-vue';
 import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { computed, ref, watch } from 'vue';
 
 import { getAttendanceAll } from '@/service/api';
@@ -17,7 +18,7 @@ type Props = {
   rowData?: any; // 编辑数据
   orgList: any;
   id?: string;
-  price: string;
+  price?: string;
 };
 const props = defineProps<Props>();
 const getListData = (value: Dayjs) => {
@@ -25,7 +26,9 @@ const getListData = (value: Dayjs) => {
 
   const attendanceDate = dateList.value.find((ele: any) => ele.attendance_date === value.format('YYYY-MM-DD'));
   if (attendanceDate) {
-    listData = { type: 'warning', status: attendanceDate.signStatus };
+    console.log(attendanceDate);
+
+    listData = { type: 'warning', status: attendanceDate.signStatus, overtime_hours: attendanceDate.overtime_hours };
   }
 
   return listData || {};
@@ -45,42 +48,54 @@ function countThisMonthSignIns(signInDates: any) {
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
   let signInCount = 0;
+  let overtimeHoursAll = 0;
   // 遍历签到日期数组
   signInDates.forEach((ele: any) => {
     // 将签到日期转换为日期对象
     const signInDate = new Date(ele.attendance_date);
     const signInYear = signInDate.getFullYear();
     const signInMonth = signInDate.getMonth();
+    overtimeHoursAll += ele.overtime_hours;
     // 检查签到日期是否为本月
     if (signInYear === currentYear && signInMonth === currentMonth) {
       signInCount++;
     }
   });
-  return signInCount;
+  return { signInCount, overtimeHoursAll };
 }
 
-const mothTotal = ref<number>();
-const totalPrice = ref<string>();
+const siginDay = ref<number>();
+const overtime_wages = ref<number>();
+const overtime = ref<number>();
+const accumulated_wages = ref<number>();
+const overtime_unit_price = ref<number>();
 const priceStr = ref<number>();
-const getTotal = (list: any) => {
-  priceStr.value = Number(props.price);
-  mothTotal.value = countThisMonthSignIns(list);
-  totalPrice.value = mothTotal.value * priceStr.value;
-  console.log(list);
+const wages = ref<number>();
+const getTotal = (item: any) => {
+  siginDay.value = item.siginDay;
+  overtime_wages.value = item.overtime_wages;
+  overtime.value = item.overtime;
+  accumulated_wages.value = item.accumulated_wages;
+  overtime_unit_price.value = item.overtime_unit_price;
+  priceStr.value = item.price;
+  wages.value = item.wages;
 };
-async function handleInitModel() {
+async function handleInitModel(day: any) {
   loading.value = true;
-  getAttendanceAll(props.rowData.id)
+  getAttendanceAll(props.rowData.id, day)
     .then(res => {
       loading.value = false;
-      dateList.value = res.data || [];
+      dateList.value = res.data.list || [];
       getTotal(res.data);
     })
     .finally(() => {
       loading.value = false;
     });
 }
-
+const changeDay = (e: any) => {
+  console.log();
+  handleInitModel(dayjs(e).format('YYYY-MM'));
+};
 // const sendFn = (file: any) => {
 //   const strs = file.map(ele => ele.path);
 //   console.log(strs);
@@ -88,7 +103,7 @@ async function handleInitModel() {
 // };
 watch(visible, () => {
   if (visible.value) {
-    handleInitModel();
+    handleInitModel(dayjs(new Date()).format('YYYY-MM'));
   }
 });
 </script>
@@ -96,16 +111,29 @@ watch(visible, () => {
 <template>
   <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" :title="modalTitle" width="80%" :footer="null">
     <div class="flex">
-      <p>本月累计签到：{{ mothTotal }}天</p>
-      <p class="m-l-24px m-r-24px">本月累计工资：{{ totalPrice }}元</p>
-      <p>人员单日工资：{{ priceStr }}元</p>
+      <p>本月累计总工资：{{ accumulated_wages }}元</p>
+      <p class="m-l-24px m-r-24px">本月累计签到工资：{{ wages }}元</p>
+      <p>本月累计加班工资：{{ overtime_wages }}元</p>
+      <div class="m-l-24px">
+        <p>本月累计签到：{{ siginDay }}天</p>
+        <p>本月累计加班时长：{{ overtime }}小时</p>
+      </div>
+      <div class="m-l-24px">
+        <p>签到工资：{{ priceStr }}元/天</p>
+        <p>加班工资：{{ overtime_unit_price }}元/时</p>
+      </div>
+      <!-- <p>人员单日加班工资：{{ jiaPriceStr }}元</p> -->
     </div>
-    <ACalendar v-if="visible">
+    <ACalendar v-if="visible" @change="changeDay">
       <template #dateCellRender="{ current }">
         <div class="events text-right">
           <Tag v-if="getListData(current).status == '1'" :bordered="false" color="processing">已签到</Tag>
+
           <Tag v-if="getListData(current).status == '2'" :bordered="false" color="orange">请假</Tag>
           <Tag v-if="getListData(current).status == '3'" :bordered="false" color="red">旷工</Tag>
+        </div>
+        <div v-if="getListData(current).overtime_hours > 0">
+          <Tag :bordered="false" color="processing">加班:{{ getListData(current).overtime_hours }}小时</Tag>
         </div>
       </template>
     </ACalendar>

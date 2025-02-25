@@ -253,6 +253,17 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
                 旷工
               </Button>
             ) : null}
+            {hasAuth(MENU.EDIT) && !showBtn() ? (
+              <Button
+                type="primary"
+                ghost
+                size="small"
+                loading={loading.value}
+                onClick={() => signClick([record], '5')}
+              >
+                补签
+              </Button>
+            ) : null}
           </div>
         ),
       },
@@ -270,7 +281,7 @@ const jiabanClickFn = (item: any) => {
           item.overtime_hours = Number(item.overtime_hours);
           // 条件满足，执行操作并关闭对话框
           resolve();
-          signClick([item], '1');
+          signClick([item], '4');
         } else {
           window.$message?.warning('加班时长不能为空');
           // 条件不满足，显示错误并保持对话框打开
@@ -287,10 +298,10 @@ const signClick = (lists: any, signStatus: string, date?: string | undefined) =>
   const arr: any = lists.map((item: any) => {
     return {
       employee_id: item.id,
-      signStatus,
+      signStatus: signStatus === '4' ? '1' : signStatus,
       org_id: item.org.id,
       project_id: item.projectToEmployee[0].project_id,
-      overtime_hours: item.overtime_hours || undefined,
+      overtime_hours: signStatus === '4' ? item.overtime_hours : 0,
       signInDate: date,
     };
   });
@@ -318,10 +329,17 @@ const signClickAll = (flag: any) => {
       content: (
         <div>
           <Input class="m-b-12px" v-model:value={remark.value} placeholder="请输入" />
+          <Input
+            class="m-b-12px"
+            v-model:value={remark.value}
+            placeholder="请输入加班时长"
+            v-if={signStatus.value === '4'}
+          />
           <Group v-model:value={signStatus.value}>
             <Radio value="1">签到</Radio>
             <Radio value="2">请假</Radio>
             <Radio value="3">旷工</Radio>
+            <Radio value="4">加班</Radio>
           </Group>
           {signStatus.value}
         </div>

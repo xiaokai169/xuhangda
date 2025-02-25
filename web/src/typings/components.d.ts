@@ -75,7 +75,6 @@ declare module 'vue' {
     BetterScroll: typeof import('./../components/custom/better-scroll.vue')['default']
     ButtonIcon: typeof import('./../components/custom/button-icon.vue')['default']
     ColorPicker: typeof import('./../components/custom/color-picker.vue')['default']
-    Context: typeof import('../components/ContextMenu/ContextMenu.vue')['default']
     ContextMenu: typeof import('./../components/ContextMenu/ContextMenu.vue')['default']
     CountTo: typeof import('./../components/custom/count-to.vue')['default']
     DarkModeContainer: typeof import('./../components/common/dark-mode-container.vue')['default']

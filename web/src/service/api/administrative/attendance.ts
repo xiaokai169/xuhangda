@@ -52,9 +52,9 @@ export const updateAttendance = ({ id, ...body }: Api.Attendance.EditAttendance)
  * @param {Api.Attendance.CreateAttendance} body
  * @description: 获取详情
  */
-export const getAttendanceAll = (id: string) =>
+export const getAttendanceAll = (id: string, day: any) =>
   request<any>({
-    url: `${baseURL}/${id}`,
+    url: `${baseURL}/${id}/${day}`,
   });
 /**
  * @param {Api.Common.ColumnId} body

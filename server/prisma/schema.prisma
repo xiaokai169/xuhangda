@@ -80,21 +80,23 @@ model Permission {
 
 // 智能行政 - 组织管理
 model Organization {
-  id          String         @id @default(uuid()) // 主键
-  name        String         @unique // 组织名称
-  code        String         @unique // 组织编码
-  parentId    String?
-  parent      Organization?  @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
-  users       User[] // 关联用户
-  sort        Int // 排序
-  description String? // 组织描述
-  icon        String? // 组织图标
-  posts       Post[] // 岗位
-  createdAt   DateTime       @default(now()) // 创建时间
-  updatedAt   DateTime       @updatedAt // 更新时间
-  children    Organization[] @relation(name: "OrgHierarchy")
-  Project     Project[]
-  Employee    Employee[]
+  id                String         @id @default(uuid()) // 主键
+  name              String         @unique // 组织名称
+  code              String         @unique // 组织编码
+  parentId          String?
+  parent            Organization?  @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
+  working_hours     Int? //每天的正常工作时长
+  overtime_multiple Decimal        @db.Decimal(2, 1) // 加班工资倍数
+  users             User[] // 关联用户
+  sort              Int // 排序
+  description       String? // 组织描述
+  icon              String? // 组织图标
+  posts             Post[] // 岗位
+  createdAt         DateTime       @default(now()) // 创建时间
+  updatedAt         DateTime       @updatedAt // 更新时间
+  children          Organization[] @relation(name: "OrgHierarchy")
+  Project           Project[]
+  Employee          Employee[]
 }
 
 // 智能行政 - 岗位管理

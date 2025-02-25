@@ -48,6 +48,8 @@ function createDefaultModel(): Api.Administrative.SaveOrganization {
     parentId: null,
     name: '',
     code: '',
+    overtime_multiple: 0,
+    working_hours: 0,
     sort: 1,
     description: '',
     icon: '',
@@ -87,7 +89,7 @@ async function handleSubmit() {
     // 获取参数
     const params = {
       id: isAdd ? undefined : model.id,
-      ...pick(model, ['name', 'code', 'sort', 'description', 'icon']),
+      ...pick(model, ['name', 'code', 'sort', 'overtime_multiple', 'working_hours', 'description', 'icon']),
       parentId: model.parentId || null,
     };
     await (isAdd ? createOrganazation : updateOrganazation)(params)
@@ -141,6 +143,26 @@ watch(visible, () => {
       </AFormItem>
       <AFormItem :label="I18nOrg('code')" name="code">
         <AInput v-model:value="model.code" show-count :maxlength="32" :placeholder="I18nEntry(I18nOrg('code'))" />
+      </AFormItem>
+      <AFormItem label="正常工作时长" name="working_hours">
+        <AInputNumber
+          v-model:value="model.working_hours"
+          class="w-full"
+          :min="1"
+          :max="20"
+          :step="1"
+          placeholder="请输入 0-20"
+        />
+      </AFormItem>
+      <AFormItem label="加班工资倍数" name="overtime_multiple">
+        <AInputNumber
+          v-model:value="model.overtime_multiple"
+          class="w-full"
+          :min="0"
+          :max="10"
+          :step="0.1"
+          placeholder="请输入 0-10"
+        />
       </AFormItem>
       <AFormItem :label="$t(I18N_FORM.SORT)" name="sort" :tooltip="$t(I18N_FORM.SORT_TIP)">
         <AInputNumber
