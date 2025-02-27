@@ -112,8 +112,10 @@ watch(visible, () => {
   <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" :title="modalTitle" width="80%" :footer="null">
     <div class="flex">
       <p>本月累计总工资：{{ accumulated_wages }}元</p>
-      <p class="m-l-24px m-r-24px">本月累计签到工资：{{ wages }}元</p>
-      <p>本月累计加班工资：{{ overtime_wages }}元</p>
+      <div class="m-l-24px">
+        <p>本月累计签到工资：{{ wages }}元</p>
+        <p>本月累计加班工资：{{ overtime_wages }}元</p>
+      </div>
       <div class="m-l-24px">
         <p>本月累计签到：{{ siginDay }}天</p>
         <p>本月累计加班时长：{{ overtime }}小时</p>

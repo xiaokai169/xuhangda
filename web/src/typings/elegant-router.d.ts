@@ -22,7 +22,6 @@ declare module "@elegant-router/types" {
     "500": "/500";
     "about": "/about";
     "administrative": "/administrative";
-    "administrative_attendance": "/administrative/attendance";
     "administrative_employee": "/administrative/employee";
     "administrative_framework": "/administrative/framework";
     "administrative_message": "/administrative/message";
@@ -30,6 +29,8 @@ declare module "@elegant-router/types" {
     "administrative_organization": "/administrative/organization";
     "administrative_personnel": "/administrative/personnel";
     "administrative_post-manage": "/administrative/post-manage";
+    "attendance-manage": "/attendance-manage";
+    "attendance-manage_attendance": "/attendance-manage/attendance";
     "company-page": "/company-page";
     "features": "/features";
     "features_captcha": "/features/captcha";
@@ -49,10 +50,10 @@ declare module "@elegant-router/types" {
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
     "login": "/login";
-    "project": "/project";
-    "project_site-project": "/project/site-project";
-    "project_site-project_modules": "/project/site-project/modules";
-    "project_site-project_modules_employee-modal": "/project/site-project/modules/employee-modal";
+    "project-manage": "/project-manage";
+    "project-manage_project": "/project-manage/project";
+    "project-manage_project_modules": "/project-manage/project/modules";
+    "project-manage_project_modules_employee-modal": "/project-manage/project/modules/employee-modal";
     "system-manage": "/system-manage";
     "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
@@ -99,12 +100,13 @@ declare module "@elegant-router/types" {
     | "500"
     | "about"
     | "administrative"
+    | "attendance-manage"
     | "company-page"
     | "features"
     | "home"
     | "iframe-page"
     | "login"
-    | "project"
+    | "project-manage"
     | "system-manage"
     | "user-center"
     | "vue-office"
@@ -130,7 +132,6 @@ declare module "@elegant-router/types" {
     | "iframe-page"
     | "login"
     | "about"
-    | "administrative_attendance"
     | "administrative_employee"
     | "administrative_framework"
     | "administrative_message-detail"
@@ -138,6 +139,7 @@ declare module "@elegant-router/types" {
     | "administrative_organization"
     | "administrative_personnel"
     | "administrative_post-manage"
+    | "attendance-manage_attendance"
     | "company-page"
     | "features_captcha"
     | "features_colorthief"
@@ -154,8 +156,8 @@ declare module "@elegant-router/types" {
     | "features_vue-office"
     | "features_waterfall"
     | "home"
-    | "project_site-project"
-    | "project_site-project_modules_employee-modal"
+    | "project-manage_project"
+    | "project-manage_project_modules_employee-modal"
     | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"

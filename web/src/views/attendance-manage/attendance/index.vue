@@ -13,6 +13,7 @@ import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table'
 import { $t } from '@/locales';
 import { createAttendance, getDict, getEmployeetList, getOrganazationList } from '@/service/api';
 
+import DetailModal from './modules/detail-modal.vue';
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
 defineOptions({
@@ -91,7 +92,12 @@ const rowSelection = ref({
   },
 });
 const showBtn = () => {
-  return !searchParams.signInDate || searchParams.signInDate === dayjs().format('YYYY-MM-DD');
+  if (!searchParams.signInDate) {
+    return true;
+  }
+  const today = dayjs(); // 当前时间
+  const isBeforeToday = dayjs(searchParams.signInDate).isBefore(today); // 直接比较
+  return isBeforeToday || searchParams.signInDate === dayjs().format('YYYY-MM-DD');
 };
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
@@ -175,21 +181,35 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
             if (signStatus === '1') {
               return (
                 <Tag bordered={false} color="processing">
-                  已签到
+                  签到
                 </Tag>
               );
             }
             if (signStatus === '2') {
               return (
                 <Tag bordered={false} color="orange">
-                  请假中
+                  补签
                 </Tag>
               );
             }
             if (signStatus === '3') {
               return (
                 <Tag bordered={false} color="red">
-                  旷工！
+                  加班
+                </Tag>
+              );
+            }
+            if (signStatus === '4') {
+              return (
+                <Tag bordered={false} color="red">
+                  请假
+                </Tag>
+              );
+            }
+            if (signStatus === '5') {
+              return (
+                <Tag bordered={false} color="red">
+                  矿工
                 </Tag>
               );
             }
@@ -216,52 +236,8 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
               </Button>
             ) : null}
             {hasAuth(MENU.EDIT) && showBtn() ? (
-              <Button
-                type="primary"
-                ghost
-                size="small"
-                loading={loading.value}
-                onClick={() => signClick([record], '1')}
-              >
-                签到
-              </Button>
-            ) : null}
-            {hasAuth(MENU.EDIT) && showBtn() ? (
-              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => jiabanClickFn(record)}>
-                加班
-              </Button>
-            ) : null}
-            {hasAuth(MENU.EDIT) && showBtn() ? (
-              <Button
-                type="primary"
-                ghost
-                size="small"
-                loading={loading.value}
-                onClick={() => signClick([record], '2')}
-              >
-                请假
-              </Button>
-            ) : null}
-            {hasAuth(MENU.EDIT) && showBtn() ? (
-              <Button
-                type="primary"
-                ghost
-                size="small"
-                loading={loading.value}
-                onClick={() => signClick([record], '3')}
-              >
-                旷工
-              </Button>
-            ) : null}
-            {hasAuth(MENU.EDIT) && !showBtn() ? (
-              <Button
-                type="primary"
-                ghost
-                size="small"
-                loading={loading.value}
-                onClick={() => signClick([record], '5')}
-              >
-                补签
+              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => operationFn(record)}>
+                操作
               </Button>
             ) : null}
           </div>
@@ -270,28 +246,11 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
     ],
   });
 const { drawerVisible, operateType } = useTableOperate(data, getData);
-const jiabanClickFn = (item: any) => {
-  Modal.confirm({
-    title: '请输入加班时长',
-    content: <a-input v-model:value={item.overtime_hours} min="0" max="10" type="number" placeholder="请输入" />,
-    onOk: () => {
-      return new Promise((resolve: any, reject: any) => {
-        // 检查条件是否符合
-        if (item.overtime_hours) {
-          item.overtime_hours = Number(item.overtime_hours);
-          // 条件满足，执行操作并关闭对话框
-          resolve();
-          signClick([item], '4');
-        } else {
-          window.$message?.warning('加班时长不能为空');
-          // 条件不满足，显示错误并保持对话框打开
-          // message.error('不符合条件，无法执行操作！');
-          // eslint-disable-next-line prefer-promise-reject-errors
-          reject();
-        }
-      });
-    },
-  });
+const detailFlag = ref<boolean | undefined>(false);
+const selectList = ref<any>([]);
+const operationFn = (item: any) => {
+  detailFlag.value = true;
+  selectList.value = [item];
 };
 const signClick = (lists: any, signStatus: string, date?: string | undefined) => {
   loading.value = true;
@@ -316,44 +275,13 @@ const signClick = (lists: any, signStatus: string, date?: string | undefined) =>
       loading.value = false;
     });
 };
-const remark = ref<string>('');
-const signStatus = ref<string>('1');
-const signClickAll = (flag: any) => {
+const signClickAll = () => {
   if (!employeesList.length) {
     window.$message?.warning('请先勾选需要操作的人员');
     return true;
   }
-  if (flag === '4') {
-    Modal.confirm({
-      title: '备注',
-      content: (
-        <div>
-          <Input class="m-b-12px" v-model:value={remark.value} placeholder="请输入" />
-          <Input
-            class="m-b-12px"
-            v-model:value={remark.value}
-            placeholder="请输入加班时长"
-            v-if={signStatus.value === '4'}
-          />
-          <Group v-model:value={signStatus.value}>
-            <Radio value="1">签到</Radio>
-            <Radio value="2">请假</Radio>
-            <Radio value="3">旷工</Radio>
-            <Radio value="4">加班</Radio>
-          </Group>
-          {signStatus.value}
-        </div>
-      ),
-      okText: '确认',
-      cancelText: '取消',
-      onOk: () => {
-        signClick(employeesList, signStatus.value, searchParams.signInDate);
-      },
-    });
-    return false;
-  }
-  signClick(employeesList, flag);
-  return '';
+  selectList.value = employeesList;
+  detailFlag.value = true;
 };
 const editingData = ref();
 const price = ref<any>();
@@ -381,11 +309,8 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost @click="signClickAll('1')">一键签到</Button>
-        <Button type="primary" ghost class="m-l-12px m-r-12px" @click="signClickAll('2')">一键早退</Button>
-        <Button type="primary" ghost @click="signClickAll('3')">一键旷工</Button>
+        <Button type="primary" ghost @click="signClickAll">批量操作</Button>
       </div>
-      <Button v-if="!showBtn()" type="primary" ghost @click="signClickAll('4')">一键补签</Button>
     </template>
     <!-- 表格 -->
     <ATable
@@ -409,6 +334,13 @@ const showDeatail = (item: any) => {
       :dict-list="dictList"
       :data-source="data"
       :price="price"
+      @submitted="getDataByPage"
+    />
+    <!-- 操作弹窗 -->
+    <DetailModal
+      v-model:visible="detailFlag"
+      :row-data="selectList"
+      :date="searchParams.signInDate"
       @submitted="getDataByPage"
     />
   </PageContainer>

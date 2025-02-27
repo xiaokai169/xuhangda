@@ -62,15 +62,6 @@ export const generatedRoutes: GeneratedRoute[] = [
     },
     children: [
       {
-        name: 'administrative_attendance',
-        path: '/administrative/attendance',
-        component: 'view.administrative_attendance',
-        meta: {
-          title: 'administrative_attendance',
-          i18nKey: 'route.administrative_attendance'
-        }
-      },
-      {
         name: 'administrative_employee',
         path: '/administrative/employee',
         component: 'view.administrative_employee',
@@ -133,6 +124,26 @@ export const generatedRoutes: GeneratedRoute[] = [
           title: 'administrative_post-manage',
           i18nKey: 'route.administrative_post-manage',
           icon: 'ri:contacts-book-3-line'
+        }
+      }
+    ]
+  },
+  {
+    name: 'attendance-manage',
+    path: '/attendance-manage',
+    component: 'layout.base',
+    meta: {
+      title: 'attendance-manage',
+      i18nKey: 'route.attendance-manage'
+    },
+    children: [
+      {
+        name: 'attendance-manage_attendance',
+        path: '/attendance-manage/attendance',
+        component: 'view.attendance-manage_attendance',
+        meta: {
+          title: 'attendance-manage_attendance',
+          i18nKey: 'route.attendance-manage_attendance'
         }
       }
     ]
@@ -320,38 +331,38 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
-    name: 'project',
-    path: '/project',
+    name: 'project-manage',
+    path: '/project-manage',
     component: 'layout.base',
     meta: {
-      title: 'project',
-      i18nKey: 'route.project'
+      title: 'project-manage',
+      i18nKey: 'route.project-manage'
     },
     children: [
       {
-        name: 'project_site-project',
-        path: '/project/site-project',
-        component: 'view.project_site-project',
+        name: 'project-manage_project',
+        path: '/project-manage/project',
+        component: 'view.project-manage_project',
         meta: {
-          title: 'project_site-project',
-          i18nKey: 'route.project_site-project'
+          title: 'project-manage_project',
+          i18nKey: 'route.project-manage_project'
         },
         children: [
           {
-            name: 'project_site-project_modules',
-            path: '/project/site-project/modules',
+            name: 'project-manage_project_modules',
+            path: '/project-manage/project/modules',
             meta: {
-              title: 'project_site-project_modules',
-              i18nKey: 'route.project_site-project_modules'
+              title: 'project-manage_project_modules',
+              i18nKey: 'route.project-manage_project_modules'
             },
             children: [
               {
-                name: 'project_site-project_modules_employee-modal',
-                path: '/project/site-project/modules/employee-modal',
-                component: 'view.project_site-project_modules_employee-modal',
+                name: 'project-manage_project_modules_employee-modal',
+                path: '/project-manage/project/modules/employee-modal',
+                component: 'view.project-manage_project_modules_employee-modal',
                 meta: {
-                  title: 'project_site-project_modules_employee-modal',
-                  i18nKey: 'route.project_site-project_modules_employee-modal'
+                  title: 'project-manage_project_modules_employee-modal',
+                  i18nKey: 'route.project-manage_project_modules_employee-modal'
                 }
               }
             ]

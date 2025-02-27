@@ -121,7 +121,7 @@ async function search() {
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="签到日期" class="m-0">
-            <ADatePicker v-model:value="signInDate" class="w-100%" />
+            <ADatePicker v-model:value="signInDate" @change="search" :allow-clear="false" class="w-100%" />
           </AFormItem>
         </ACol>
         <div class="flex-1">

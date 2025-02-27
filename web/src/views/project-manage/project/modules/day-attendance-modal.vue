@@ -2,7 +2,7 @@
 import { useVModel } from '@vueuse/core';
 import { nextTick, ref, watch } from 'vue';
 
-import Attendance from '@/views/administrative/attendance/index.vue';
+import Attendance from '@/views/attendance-manage/attendance/index.vue';
 defineOptions({
   name: 'DayAttendance',
 });
