@@ -270,6 +270,7 @@ function handleDelete(id: any): void {
                 :tree-data="orgList || []"
                 tree-node-filter-prop="name"
                 :field-names="{ label: 'name', value: 'id' }"
+                class="w-[100%]"
               ></ATreeSelect>
             </AFormItem>
             <AFormItem v-if="val.type == 'select'" :label="val.title" :name="key">

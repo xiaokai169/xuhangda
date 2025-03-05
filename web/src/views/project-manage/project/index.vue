@@ -6,6 +6,7 @@ import { delProject, getDict, getOrganazationList, getProjectList } from '@/serv
 
 import DetailModal from './modules/detail-modal.vue';
 import OperateModal from './modules/operate-modal.vue';
+import ProjectLog from './modules/project-log/index.vue';
 // 需要用到字典
 const dictList = ref<any>();
 const getDictFn = async (str: string) => {
@@ -48,6 +49,7 @@ const getTitle = (item: any, index: any) => {
 };
 const operateType = ref<any>('add');
 const isShowDetail = ref<any>(false);
+const isShowLog = ref<any>(false);
 // eslint-disable-next-line consistent-return
 const handleAdd = (type: any, item?: any) => {
   if (type === 'del') {
@@ -80,6 +82,15 @@ function getDateStatus(startDateStr: string, endDateStr: string): '001' | '002' 
 const getStatusFn = (item: any) => {
   return getDateStatus(item.start_date, item.end_date);
 };
+const projectId = ref<any>();
+const projectName = ref<any>();
+const toLog = (item: any) => {
+  projectId.value = item.id;
+  projectName.value = item.project_name;
+  console.log(item);
+
+  isShowLog.value = true;
+};
 </script>
 
 <template>
@@ -106,6 +117,9 @@ const getStatusFn = (item: any) => {
         class="m-b-12px m-r-12px w-24% cursor-pointer"
         :class="{ addClass: item.type === 'add' }"
       >
+        <template v-if="item.type != 'add'" #extra>
+          <p class="text-12px text-[#22c55e]" @click="toLog(item)">日志</p>
+        </template>
         <ADropdown :trigger="['contextmenu']">
           <div v-if="item.type != 'add'" @click="toDetail(item)">
             <h4>项目名称：{{ item.project_name }}</h4>
@@ -173,6 +187,12 @@ const getStatusFn = (item: any) => {
       :org-list="orgList"
       @submitted="getList"
     ></DetailModal>
+    <ProjectLog
+      :id="projectId"
+      v-model:modelVale="isShowLog"
+      :project-name="projectName"
+      @submitted="getList"
+    ></ProjectLog>
   </PageContainer>
 </template>
 

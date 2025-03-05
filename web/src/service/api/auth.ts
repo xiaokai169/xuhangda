@@ -27,14 +27,17 @@ export const fetchLogout = () =>
 /** @description: 国际化层级数据 */
 export const getLocales = () => request({ url: '/auth/getLocales' });
 
-
 /** @description: 上传图片 */
-export const uploadSingleFile = (params: FormData) =>
+export const uploadSingleFile = (file: any, params: FormData, onProgress: any) =>
   request({
     url: '/upload/single-file',
     method: 'post',
     data: params,
     headers: {
       'Content-Type': 'multipart/form-data',
+    },
+    onUploadProgress: (e: any) => {
+      // 3. 更新进度（百分比）
+      onProgress({ percent: (e.loaded / e.total) * 100 }, file);
     },
   });

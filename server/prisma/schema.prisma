@@ -407,6 +407,22 @@ model Project {
   priority_dict       Dictionary          @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
   organization        Organization        @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projectToEmployee   projectToEmployee[]
+  Project_log         Project_log[]
+}
+
+model Project_log {
+  id          Int      @id @default(autoincrement())
+  projectId   String
+  date        String
+  content     String
+  recorder    String
+  attachments String[]
+  weather     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     Project  @relation(fields: [projectId], references: [id])
+
+  @@unique([projectId, date], map: "projectId_date")
 }
 
 model projectToEmployee {

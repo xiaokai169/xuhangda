@@ -364,6 +364,15 @@ export const generatedRoutes: GeneratedRoute[] = [
                   title: 'project-manage_project_modules_employee-modal',
                   i18nKey: 'route.project-manage_project_modules_employee-modal'
                 }
+              },
+              {
+                name: 'project-manage_project_modules_project-log',
+                path: '/project-manage/project/modules/project-log',
+                component: 'view.project-manage_project_modules_project-log',
+                meta: {
+                  title: 'project-manage_project_modules_project-log',
+                  i18nKey: 'route.project-manage_project_modules_project-log'
+                }
               }
             ]
           }

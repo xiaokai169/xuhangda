@@ -54,6 +54,7 @@ declare module "@elegant-router/types" {
     "project-manage_project": "/project-manage/project";
     "project-manage_project_modules": "/project-manage/project/modules";
     "project-manage_project_modules_employee-modal": "/project-manage/project/modules/employee-modal";
+    "project-manage_project_modules_project-log": "/project-manage/project/modules/project-log";
     "system-manage": "/system-manage";
     "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
@@ -158,6 +159,7 @@ declare module "@elegant-router/types" {
     | "home"
     | "project-manage_project"
     | "project-manage_project_modules_employee-modal"
+    | "project-manage_project_modules_project-log"
     | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"
