@@ -131,7 +131,6 @@ export class AttendanceService {
         const presentCount = presentCountMap.get(day.attendance_date) || 0; // 每天的出勤人数
         const absentCount = totalCount - presentCount; // 每天的缺勤人数
         const attendanceRate = (presentCount / totalCount) * 100; // 每天的出勤率
-        console.log(records);
         return {
           date: day.attendance_date,
           total: totalCount,
@@ -142,6 +141,7 @@ export class AttendanceService {
       });
       return responseMessage<CreateEmployeeDto>(records);
     } catch (err) {
+      console.log(err);
       return responseMessage(err, '查询失败', -1);
     }
 

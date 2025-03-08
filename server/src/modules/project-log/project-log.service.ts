@@ -19,7 +19,7 @@ export class ProjectLogService {
       // 1. 转换 DTO 到 Prisma 输入类型
       const data = {
         projectId: createProjectLogDto.projectId,
-        date: dayjs(new Date()).format('YYYY-MM-DD'), // 如果未传则使用当前时间
+        date: createProjectLogDto.date, // 如果未传则使用当前时间
         content: createProjectLogDto.content,
         recorder: createProjectLogDto.recorder,
         attachments: createProjectLogDto.attachments ?? [], // 默认空数组
@@ -43,7 +43,7 @@ export class ProjectLogService {
           case 'P2003': // 外键约束失败 (关联的 projectId 不存在)
             throw new Error(`关联项目不存在 - ${createProjectLogDto.projectId}`);
           case 'P2002': // 唯一约束冲突（如果模型中有唯一约束）
-            throw new Error('日志记录冲突');
+            throw new Error('日志记录重复');
         }
       }
 
@@ -106,6 +106,8 @@ export class ProjectLogService {
   async update(id: number, updateProjectLogDto: UpdateProjectLogDto) {
     try {
       const { projectId, date, content, recorder, attachments, weather } = updateProjectLogDto;
+      console.log(attachments);
+      console.log(updateProjectLogDto);
       const result = await this.prisma.project_log.update({
         where: { id },
         data: {

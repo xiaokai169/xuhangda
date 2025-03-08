@@ -32,7 +32,6 @@ export class SerializeInterceptor implements NestInterceptor {
           }
         });
 
-        console.log('处理后的数据:', data);
         return data;
       })
     );

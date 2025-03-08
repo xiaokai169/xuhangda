@@ -431,4 +431,6 @@ model projectToEmployee {
   projects    Project  @relation(fields: [project_id], references: [id])
   employee_id String
   emloyees    Employee @relation(fields: [employee_id], references: [id])
+
+  @@unique([project_id, employee_id], map: "projectId_employee_id")
 }

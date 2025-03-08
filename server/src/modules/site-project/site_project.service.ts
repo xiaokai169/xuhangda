@@ -297,6 +297,7 @@ export class SiteProjectService {
           customer,
           contract_id,
           projectToEmployee: {
+            deleteMany: {}, // 删除所有现有关联
             create: employeeList,
           },
           remarks,

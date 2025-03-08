@@ -34,7 +34,7 @@ export const createProjectLog = (body: any) =>
  * @param {Api.Company.CreateCompany} body
  * @description: 更新项目
  */
-export const updateProjectLog = ({ id, ...body }: any) =>
+export const updateProjectLog = ({ id, body }: any) =>
   request<any>({
     url: `${baseURL}/${id}`,
     method: 'patch',

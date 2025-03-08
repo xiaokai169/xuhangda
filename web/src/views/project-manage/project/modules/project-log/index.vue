@@ -52,19 +52,30 @@ const columns = [
 const closeModal = () => {
   visible.value = false;
 };
+const getLogList = () => {
+  getProjectLogList({ projectId: props.id }).then(res => {
+    selectList.value = res.data || [];
+  });
+};
 watch(
   () => props.modelVale,
   val => {
-    val &&
-      getProjectLogList({ projectId: props.id }).then(res => {
-        selectList.value = res.data || [];
-        console.log(selectList.value, '-----------');
-      });
+    val && getLogList();
   },
 );
 const handleSubmit = () => {};
+const pageType = ref<any>('add');
 const addFn = () => {
   showEdit.value = true;
+  pageType.value = 'add';
+};
+const logDetail = ref<any>();
+const Editor = (item: any) => {
+  showEdit.value = true;
+  pageType.value = 'edit';
+  console.log(item);
+
+  logDetail.value = item;
 };
 // ----------------基本信息 结束
 </script>
@@ -92,12 +103,19 @@ const addFn = () => {
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'opr'">
-          <AButton type="primary">编辑</AButton>
+          <AButton type="primary" @click="Editor(record)">编辑</AButton>
         </template>
       </template>
     </ATable>
   </AModal>
-  <OperationModal :id="props.id" v-model:modelVale="showEdit" :project-name="props.projectName"></OperationModal>
+  <OperationModal
+    :id="props.id"
+    v-model:modelVale="showEdit"
+    :project-name="props.projectName"
+    :log-detail="logDetail"
+    :page-type="pageType"
+    @submit-success="getLogList"
+  ></OperationModal>
 </template>
 
 <style scoped>

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { PlusOutlined } from '@ant-design/icons-vue';
 import type { UploadProps } from 'ant-design-vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { uploadSingleFile } from '@/service/api';
 const emit = defineEmits(['uploadFileSend']);
@@ -13,12 +13,21 @@ function getBase64(file: File) {
     reader.onerror = error => reject(error);
   });
 }
+const props = defineProps<{
+  files: any;
+}>();
+watch(
+  () => props.files,
+  val => {
+    console.log(val, '-------------');
 
+    fileList.value = val;
+  },
+);
+const fileList = ref<any>([]);
 const previewVisible = ref(false);
 const previewImage = ref('');
 const previewTitle = ref('');
-
-const fileList = ref<UploadProps['fileList']>([]);
 
 const handleCancel = () => {
   previewVisible.value = false;
@@ -51,9 +60,14 @@ function customUpload(options: any) {
     });
   }).then(res => {
     uploadList.value?.push(res.data);
+    const arr = fileList.value.map((ele: any) => {
+      if (options.file.uid === ele.uid) {
+        ele.url = res.data.path;
+      }
+      return ele;
+    });
 
-    console.log(fileList.value, 'fileList');
-    emit('uploadFileSend', uploadList.value);
+    emit('uploadFileSend', arr);
   });
 }
 </script>
@@ -72,7 +86,13 @@ function customUpload(options: any) {
         <div style="margin-top: 8px">上传</div>
       </div>
     </AUpload>
-    <AModal :open="previewVisible" :title="previewTitle" :footer="null" @cancel="handleCancel">
+    <AModal
+      :open="previewVisible"
+      :title="previewTitle"
+      :disabled="fileList.length > 8"
+      :footer="null"
+      @cancel="handleCancel"
+    >
       <img alt="example" style="width: 100%" :src="previewImage" />
     </AModal>
   </div>
