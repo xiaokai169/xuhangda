@@ -48,6 +48,7 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   "project-manage_project": () => import("@/views/project-manage/project/index.vue"),
   "project-manage_project_modules_employee-modal": () => import("@/views/project-manage/project/modules/employee-modal/index.vue"),
   "project-manage_project_modules_project-log": () => import("@/views/project-manage/project/modules/project-log/index.vue"),
+  "purchase-manage_purchase": () => import("@/views/purchase-manage/purchase/index.vue"),
   "system-manage_dict-manage": () => import("@/views/system-manage/dict-manage/index.vue"),
   "system-manage_dict-type-manage": () => import("@/views/system-manage/dict-type-manage/index.vue"),
   "system-manage_internalization": () => import("@/views/system-manage/internalization/index.vue"),

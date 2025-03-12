@@ -28,6 +28,7 @@ import { SiteProjectModule } from './modules/site-project/site_project.module';
 import { EmployeeModule } from './modules/employee/employee.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { ProjectLogModule } from './modules/project-log/project-log.module';
+import { PurchaseModule } from './modules/purchase/purchase.module';
 import winstonLogger from './config/winston.config';
 
 @Module({
@@ -55,7 +56,8 @@ import winstonLogger from './config/winston.config';
     SiteProjectModule,
     EmployeeModule,
     AttendanceModule,
-    ProjectLogModule
+    ProjectLogModule,
+    PurchaseModule
   ],
   controllers: [],
 })

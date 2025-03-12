@@ -381,6 +381,26 @@ export const generatedRoutes: GeneratedRoute[] = [
     ]
   },
   {
+    name: 'purchase-manage',
+    path: '/purchase-manage',
+    component: 'layout.base',
+    meta: {
+      title: 'purchase-manage',
+      i18nKey: 'route.purchase-manage'
+    },
+    children: [
+      {
+        name: 'purchase-manage_purchase',
+        path: '/purchase-manage/purchase',
+        component: 'view.purchase-manage_purchase',
+        meta: {
+          title: 'purchase-manage_purchase',
+          i18nKey: 'route.purchase-manage_purchase'
+        }
+      }
+    ]
+  },
+  {
     name: 'system-manage',
     path: '/system-manage',
     component: 'layout.base',

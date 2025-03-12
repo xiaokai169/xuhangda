@@ -170,7 +170,7 @@ const handleSubmit = async () => {
             </AFormItem>
           </ACol>
           <ACol :span="12">
-            <AFormItem label="记录内容：" prop="content">
+            <AFormItem label="记录内容：" name="content">
               <ATextarea v-model:value="model.content" placeholder="请输入" :auto-size="{ minRows: 2, maxRows: 5 }" />
             </AFormItem>
           </ACol>

@@ -24,7 +24,7 @@ watch(
     fileList.value = val;
   },
 );
-const fileList = ref<any>([]);
+const fileList = ref<any>(props.files || []);
 const previewVisible = ref(false);
 const previewImage = ref('');
 const previewTitle = ref('');

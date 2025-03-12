@@ -6,7 +6,7 @@ import { getProjectLogList } from '@/service/api';
 
 import OperationModal from './operate-modal.vue';
 defineOptions({
-  name: 'OperateModal',
+  name: 'ProjectLogOperateModal',
 });
 
 // 父组件传递的值
@@ -43,7 +43,9 @@ const columns = [
     key: 'date',
   },
   {
+    width: '120px',
     title: '操作',
+    align: 'center',
     dataIndex: 'opr',
     key: 'opr',
   },

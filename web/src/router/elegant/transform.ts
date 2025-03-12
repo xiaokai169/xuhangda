@@ -199,6 +199,8 @@ const routeMap: RouteMap = {
   "project-manage_project_modules": "/project-manage/project/modules",
   "project-manage_project_modules_employee-modal": "/project-manage/project/modules/employee-modal",
   "project-manage_project_modules_project-log": "/project-manage/project/modules/project-log",
+  "purchase-manage": "/purchase-manage",
+  "purchase-manage_purchase": "/purchase-manage/purchase",
   "system-manage": "/system-manage",
   "system-manage_dict-manage": "/system-manage/dict-manage",
   "system-manage_dict-type-manage": "/system-manage/dict-type-manage",

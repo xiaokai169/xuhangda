@@ -464,6 +464,22 @@ declare namespace Api {
     };
     type EditEmployee = {};
   }
+  namespace Purchase {
+    type ParamsPurchase = {
+      name?: string;
+      purchase_date?: string;
+      manufacturer?: string;
+    };
+    type PurchaseList = {
+      name: string;
+      purchase_date: string;
+      manufacturer: string;
+      quantity: string;
+      amount: string;
+      remarks: string;
+      createdAt: string;
+    };
+  }
   /** @description: 考勤记录 */
   namespace Attendance {
     type CreateAttendance = {

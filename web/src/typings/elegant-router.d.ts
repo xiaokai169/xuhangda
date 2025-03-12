@@ -55,6 +55,8 @@ declare module "@elegant-router/types" {
     "project-manage_project_modules": "/project-manage/project/modules";
     "project-manage_project_modules_employee-modal": "/project-manage/project/modules/employee-modal";
     "project-manage_project_modules_project-log": "/project-manage/project/modules/project-log";
+    "purchase-manage": "/purchase-manage";
+    "purchase-manage_purchase": "/purchase-manage/purchase";
     "system-manage": "/system-manage";
     "system-manage_dict-manage": "/system-manage/dict-manage";
     "system-manage_dict-type-manage": "/system-manage/dict-type-manage";
@@ -108,6 +110,7 @@ declare module "@elegant-router/types" {
     | "iframe-page"
     | "login"
     | "project-manage"
+    | "purchase-manage"
     | "system-manage"
     | "user-center"
     | "vue-office"
@@ -160,6 +163,7 @@ declare module "@elegant-router/types" {
     | "project-manage_project"
     | "project-manage_project_modules_employee-modal"
     | "project-manage_project_modules_project-log"
+    | "purchase-manage_purchase"
     | "system-manage_dict-manage"
     | "system-manage_dict-type-manage"
     | "system-manage_internalization"

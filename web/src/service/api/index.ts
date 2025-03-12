@@ -7,6 +7,7 @@ export * from './auth';
 export * from './company/company-page';
 export * from './project/project';
 export * from './project/project_log';
+export * from './purchase-manage/purchase';
 export * from './route';
 export * from './system-manage/dict';
 export * from './system-manage/dict-type';
