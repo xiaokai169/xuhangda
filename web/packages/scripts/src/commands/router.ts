@@ -1,10 +1,20 @@
-import process from 'node:process';
-import path from 'node:path';
-import { writeFile } from 'node:fs/promises';
 import { existsSync, mkdirSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+
 import { prompt } from 'enquirer';
 import { green, red } from 'kolorist';
+// existsSync, mkdirSync, writeFile：这些是 Node.js 的文件系统模块，用于检查目录是否存在、创建目录以及写入文件。
+// path：Node.js 的路径模块，用于处理文件路径。
+// process：Node.js 的进程模块，用于获取当前工作目录等信息。
+// prompt：来自 enquirer 库，用于在命令行中与用户交互，获取输入。
+// green, red：来自 kolorist 库，用于在控制台中输出带颜色的文本。
 
+// 定义了一个接口 PromptObject，用于描述用户输入的结构。包含三个字段：
+// routeName：路由名称。
+// addRouteParams：是否添加路由参数。
+// routeParams：路由参数。
 interface PromptObject {
   routeName: string;
   addRouteParams: boolean;
@@ -18,14 +28,14 @@ export async function generateRoute() {
       name: 'routeName',
       type: 'text',
       message: 'please enter route name',
-      initial: 'demo-route_child'
+      initial: 'demo-route_child',
     },
     {
       name: 'addRouteParams',
       type: 'confirm',
       message: 'add route params?',
-      initial: false
-    }
+      initial: false,
+    },
   ]);
 
   if (result.addRouteParams) {
@@ -33,7 +43,7 @@ export async function generateRoute() {
       name: 'routeParams',
       type: 'text',
       message: 'please enter route params',
-      initial: 'id'
+      initial: 'id',
     });
 
     Object.assign(result, answers);
