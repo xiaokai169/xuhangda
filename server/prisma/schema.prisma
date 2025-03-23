@@ -388,6 +388,7 @@ model Employee {
   entryDate              DateTime            @map("entry_date")
   exitDate               DateTime?           @map("exit_date")
   remarks                String?
+  is_del                 String              @default("1")
   // orgId
   org_id                 String              @db.VarChar(50)
   // 工种

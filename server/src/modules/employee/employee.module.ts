@@ -6,7 +6,7 @@ import { OperationLogModule } from '@/modules/system-manage/operation-log/operat
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module';
 
 @Module({
-  imports: [PrismaModule, OperationLogModule,DictionaryModule],
+  imports: [PrismaModule, OperationLogModule,DictionaryModule,],
   controllers: [EmployeeController],
   providers: [EmployeeService],
 })

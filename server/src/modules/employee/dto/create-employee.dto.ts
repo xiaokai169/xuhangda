@@ -1,342 +1,160 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+// src/employee/dto/create-employee.dto.ts
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsString,
+  IsNotEmpty,
+  IsInt,
+  Min,
+  Max,
+  IsISO8601,
+  IsOptional,
+  Matches,
+  IsIn, MinLength, MaxLength,
+} from 'class-validator';
+import { IdNumberValidator } from '@/common/decorators/id-number.decorator';
+
+// 预定义常量
+const GENDER_ENUM = ['MALE', 'FEMALE', 'OTHER'];
+const POSITION_RANK = ['JUNIOR', 'MIDDLE', 'SENIOR'];
 
 export class CreateEmployeeDto {
-  /*--人员名称--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'员工名称'
-  })
+  @ApiProperty({ description: '员工姓名（2-50个字符）', example: '张三' })
+  @IsString()
   @IsNotEmpty()
-  employee_name:string;
+  @Matches(/^[\u4e00-\u9fa5a-zA-Z]{2,50}$/, { message: '姓名格式不正确' })
+  name: string;
 
-  /*--性别--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'性别'
-  })
+  @ApiProperty({ description: '身份证号（18位）', example: '110101199001011234' })
+  @IsString()
   @IsNotEmpty()
-  gender:string;
+  @IdNumberValidator()
+  idNumber: string;
 
-  /*--身份证号--*/
+  @ApiProperty({ description: '年龄（18-65岁）', example: 30 })
+  @IsInt()
+  @Min(18)
+  @Max(65)
+  age: number;
+
   @ApiProperty({
-    type:String,
-    required:true,
-    description:'身份证号'
+    description: '性别'
   })
+  @IsString()
+  gender: string;
+
+  @ApiProperty({ description: '详细地址（5-100字符）', example: '北京市朝阳区建国路100号' })
+  @IsString()
   @IsNotEmpty()
-  id_number:string;
+  @MinLength(5)
+  @MaxLength(100)
+  address: string;
 
-  /*--入职日期--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'入职日期'
-  })
+  @ApiProperty({ description: '职位名称', example: '高级软件工程师' })
+  @IsString()
   @IsNotEmpty()
-  hire_date:string;
+  position: string;
 
-  /*--公司id--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'公司id'
-  })
+  @ApiProperty({ description: '所属部门', example: '技术研发部' })
+  @IsString()
   @IsNotEmpty()
-  org_id:string;
+  department: string;
 
-
-  /*--银行卡号--*/
   @ApiProperty({
-    type:String,
-    required:false,
-    description:'银行卡号'
+    description: '档案编号（系统唯一）',
+    example: 'ARCH-2023-001',
+    name: 'archive_number'
   })
-  bank_card:string;
-
-  /*--开户行--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'开户行'
-  })
-  opening_bank:string;
-
-  /*--家庭住址--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'家庭住址 '
-  })
-  address:string;
-
-  /*--联系电话--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'联系电话'
-  })
+  @IsString()
   @IsNotEmpty()
-  phone:string;
+  recordNumber: string;
 
-  /*--工种--*/
   @ApiProperty({
-    type:String,
-    required:true,
-    description:'工种'
+    description: '手机号（11位中国大陆）',
+    example: '13800138000'
   })
+  @IsString()
+  @Matches(/^1[3-9]\d{9}$/, { message: '手机号格式不正确' })
+  phone: string;
+
+  @ApiProperty({
+    description: '考核评分（0-100分）',
+    example: 85
+  })
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  assessmentScore: number;
+
+  @ApiProperty({
+    description: '入职日期（ISO8601格式）',
+    example: '2023-03-15T00:00:00.000Z',
+    name: 'entry_date'
+  })
+  @IsISO8601({ strict: true })
+  entryDate: Date;
+
+  @ApiPropertyOptional({
+    description: '离职日期（ISO8601格式）',
+    example: null,
+    name: 'exit_date'
+  })
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  exitDate?: Date;
+
+  @ApiPropertyOptional({
+    description: '备注信息（最多500字符）',
+    example: '优秀员工',
+    required: false
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  remarks?: string;
+
+  @ApiProperty({
+    description: '所属组织ID（50字符）',
+    example: 'org_tech_001'
+  })
+  @IsString()
   @IsNotEmpty()
-  position_code:string
+  @MaxLength(50)
+  org_id: string;
 
-  /*--学历--*/
   @ApiProperty({
-    type:String,
-    required:false,
-    description:'学历'
+    description: '岗位编码（30字符）',
+    example: 'POS_DEV_001'
   })
-  education:string;
-
-  /*--单价--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'单价'
-  })
+  @IsString()
   @IsNotEmpty()
-  price
+  @MaxLength(30)
+  position_code: string;
 
-  /*--专业--*/
   @ApiProperty({
-    type:String,
-    required:false,
-    description:'专业'
+    description: '员工状态编码（30字符）',
+    example: 'STATUS_ACTIVE'
   })
-  major:string;
-
-  /*--邮箱--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'邮箱'
-  })
-  email:string;
-
-  /*--紧急联系人--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'紧急联系人'
-  })
-  emergency_contact_name:string;
-
-  /*--紧急联系人电话--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'紧急联系人电话'
-  })
-  emergency_contact_phone:string;
-
-  /*--婚姻状态--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'婚姻状态'
-  })
-  marital_status:string;
-  // nationality
-  // passport_number
-  /*--社保号--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'社保号'
-  })
-  social_security_number:string;
-
-  /*--试用期结束日期--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'试用期结束日期'
-  })
-  probation_end_date:string;
-
-  /*--合同开始日期--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'合同开始日期'
-  })
-  contract_start_date:string;
-
-  /*--合同结束日期--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'合同结束日期'
-  })
-  contract_end_date:string;
-
-  /*--证书--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'证书'
-  })
-  certification:string;
-
-  /*--员工状态--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'员工状态'
-  })
+  @IsString()
   @IsNotEmpty()
-  employee_status:string;
+  @MaxLength(30)
+  employee_status: string;
 
-  /*--员工头像--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'员工头像'
+  @ApiPropertyOptional({
+    description: '员工类别编码（30字符）',
+    example: 'CAT_FULLTIME',
+    required: false
   })
-  photo:string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  employeeCategory?: string;
 
-  /*--民族--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'民族'
+  @ApiPropertyOptional({
+    description: '职级',
+    enum: POSITION_RANK,
+    example: POSITION_RANK[1]
   })
-  @IsNotEmpty()
-  ethnicity:string;
-
-  /*--政治面貌--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'政治面貌'
-  })
-  @IsNotEmpty()
-  political_status:string;
-
-  /*--工作地点--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'工作地点'
-  })
-  work_location:string;
-
-  /*--员工类别--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'员工类别'
-  })
-  @IsNotEmpty()
-  employee_category:string;
-
-  /*--健康状态--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'健康状态'
-  })
-  health_status:string;
-
-
-  // language_ability
-  // hobbies
-  /*--员工简介--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'员工简介'
-  })
-  introduction:string;
-
-  /*--推荐人名称--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'推荐人名称'
-  })
-  recommender_name:string;
-
-  /*--推荐人联系方式--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'推荐人联系方式'
-  })
-  recommender_contact:string;
-
-  /*--员工工号--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'员工工号'
-  })
-  employee_number:string;
-
-  /*--毕业院校--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'毕业院校'
-  })
-  graduate_school:string;
-
-  /*--毕业时间--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'毕业时间'
-  })
-  graduate_date:string;
-
-  /*--社保缴纳基数--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'社保缴纳基数'
-  })
-  social_security_base:string;
-
-  /*--公积金基数--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'公积金基数'
-  })
-  provident_fund_base:string;
-
-  /*--入职渠道--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'入职渠道'
-  })
-  recruitment_channel:string;
-
-  /*--离职原因--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'离职原因'
-  })
-  resignation_reason:string;
-
-  /*--离职日期--*/
-  @ApiProperty({
-    type:String,
-    required:false,
-    description:'离职日期'
-  })
-  resignation_date:string;
-
+  @IsOptional()
+  @IsIn(POSITION_RANK)
+  positionRank?: string;
 }

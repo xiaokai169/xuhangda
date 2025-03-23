@@ -57,7 +57,7 @@ import winstonLogger from './config/winston.config';
     EmployeeModule,
     AttendanceModule,
     ProjectLogModule,
-    PurchaseModule
+    PurchaseModule,
   ],
   controllers: [],
 })

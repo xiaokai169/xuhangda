@@ -16,9 +16,10 @@ import { join } from 'path';
 
 import { AllExceptionsFilter } from '@/filter/all-exception.filter'; // 全局异常过滤器
 import { HttpExceptionsFilter } from '@/filter/http-exception.filter'; // http 异常过滤器
-import { ValidationPipe } from '@/pipe/validation.pipe'; // 参数校验
+import { ValidationPipe } from './pipe/validation.pipe'; // 参数校验
 
 import { AppModule } from './app.module';
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -36,7 +37,9 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionsFilter());
 
   // 全局参数校验
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(
+    new ValidationPipe(),
+  );
 
   // 全局请求拦截中间件
   // app.use(requestMiddleware);
@@ -71,4 +74,5 @@ async function bootstrap() {
 
   await app.listen(3000);
 }
+
 bootstrap();
