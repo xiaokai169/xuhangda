@@ -14,7 +14,7 @@ const baseURL = '/attendance';
  * @description: 获取项目列表
  */
 export const getAttendancetList = (params?: any) =>
-  request<any>({
+  request<Api.Attendance.ResourceAttendance[]>({
     url: baseURL,
     params,
   });

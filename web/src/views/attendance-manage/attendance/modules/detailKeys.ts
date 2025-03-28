@@ -8,7 +8,7 @@ const obj: any = {
   //   type: 'text',
   //   title: '项目',
   // },
-  employee_name: {
+  name: {
     type: 'text',
     title: '姓名',
   },

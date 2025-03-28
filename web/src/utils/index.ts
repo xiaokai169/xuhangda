@@ -98,3 +98,25 @@ export const generateRandomHanziArray = (count = 1) => {
 
   return hanziArray;
 };
+/**
+ * @param {number} res 接口返回的blob
+ * @description: 下载文件
+ */
+export const download = (res: any) => {
+  try {
+    const url = window.URL.createObjectURL(new Blob([res.data]));
+    // 创建隐藏的 <a> 标签并触发下载
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', '人员表格.xlsx'); // 设置下载文件名
+    document.body.appendChild(link);
+    link.click();
+    // 清理临时对象
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.log(err);
+
+    window.$message?.warning('下载失败');
+  }
+};

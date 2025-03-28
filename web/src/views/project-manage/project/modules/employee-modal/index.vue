@@ -22,8 +22,11 @@ const props = defineProps({
 });
 // 定义v-model
 const employeeVisible = useVModel(props, 'value', emit);
-const { tableRef, scrollConfig } = useTableScroll(1000);
-
+// const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
+const scrollConfig = {
+  x: 1000,
+  y: 400,
+};
 const { columns, data, getDataByPage, loading, searchParams, updateSearchParams, resetSearchParams } = useTable({
   apiFn: getEmployeetList,
   apiParams: {
@@ -34,8 +37,8 @@ const { columns, data, getDataByPage, loading, searchParams, updateSearchParams,
   },
   columns: () => [
     {
-      key: 'employee_name',
-      dataIndex: 'employee_name',
+      key: 'name',
+      dataIndex: 'name',
       title: '姓名',
       align: 'center',
     },
@@ -134,7 +137,7 @@ watch('props.value', () => {
       @search="getDataByPage"
     />
     <ATable
-      ref="tableRef"
+      ref="tableWrapperRef"
       :columns="columns"
       :data-source="data"
       size="small"

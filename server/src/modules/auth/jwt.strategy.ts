@@ -40,6 +40,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         id: payload.sub,
       },
     });
+    payload.orgId=user.orgId;
     if (!user) {
       throw new UnauthorizedException('token令牌非法，请重新登录');
     }

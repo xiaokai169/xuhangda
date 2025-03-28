@@ -10,8 +10,9 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { delEmployee, getDict, getEmployeetList, getOrganazationList } from '@/service/api';
+import { delEmployee, exportFile, getDict, getEmployeetList, getOrganazationList, importEmployee } from '@/service/api';
 import { useAuthStore } from '@/store/modules/auth';
+import { download } from '@/utils/index';
 
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
@@ -75,25 +76,25 @@ const {
         // return '';
       },
     },
+    // {
+    //   key: 'project',
+    //   dataIndex: 'project',
+    //   align: 'center',
+    //   title: '项目名称',
+    //   customRender: (obj: any) => {
+    //     if (obj.record && obj.record.projectToEmployee[0]) {
+    //       const project: any = obj.record.projectToEmployee[0];
+    //       if (project.projects) {
+    //         const projects: any = project.projects;
+    //         return projects.project_name;
+    //       }
+    //     }
+    //     return '';
+    //   },
+    // },
     {
-      key: 'project',
-      dataIndex: 'project',
-      align: 'center',
-      title: '项目名称',
-      customRender: (obj: any) => {
-        if (obj.record && obj.record.projectToEmployee[0]) {
-          const project: any = obj.record.projectToEmployee[0];
-          if (project.projects) {
-            const projects: any = project.projects;
-            return projects.project_name;
-          }
-        }
-        return '';
-      },
-    },
-    {
-      key: 'employee_name',
-      dataIndex: 'employee_name',
+      key: 'name',
+      dataIndex: 'name',
       align: 'center',
       title: '姓名',
     },
@@ -101,6 +102,7 @@ const {
       key: 'gender',
       dataIndex: 'gender',
       align: 'center',
+      width: 60,
       title: '性别',
       customRender: ({ text }) => (
         <Tag bordered={false} color={eq(text, '1') ? 'processing' : 'magenta'}>
@@ -115,17 +117,17 @@ const {
       title: '联系方式',
     },
     {
-      key: 'id_number',
-      dataIndex: 'id_number',
+      key: 'idNumber',
+      dataIndex: 'idNumber',
       align: 'center',
       title: '身份证号',
     },
-    {
-      key: 'hire_date',
-      dataIndex: 'hire_date',
-      align: 'center',
-      title: '入职日期',
-    },
+    // {
+    //   key: 'hire_date',
+    //   dataIndex: 'hire_date',
+    //   align: 'center',
+    //   title: '入职日期',
+    // },
     {
       key: 'position_code_dict',
       dataIndex: 'position_code_dict',
@@ -135,12 +137,12 @@ const {
         return obj.record?.position_code_dict?.name;
       },
     },
-    {
-      key: 'price',
-      dataIndex: 'price',
-      align: 'center',
-      title: '单价（1/天）',
-    },
+    // {
+    //   key: 'price',
+    //   dataIndex: 'price',
+    //   align: 'center',
+    //   title: '单价（1/天）',
+    // },
     {
       key: 'employee_category_dict',
       dataIndex: 'employee_category_dict',
@@ -159,15 +161,46 @@ const {
         return obj.record?.employee_status_dict?.name;
       },
     },
-
     {
-      key: 'createdAt',
-      dataIndex: 'createdAt',
-      title: $t(I18N_COMMON.CREATEDAT),
+      key: 'archive_number',
+      dataIndex: 'archive_number',
       align: 'center',
-      width: 160,
-      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
+      title: '档案编号',
     },
+    {
+      key: 'assessmentScore',
+      dataIndex: 'assessmentScore',
+      align: 'center',
+      title: '考核成绩',
+    },
+    {
+      key: 'price',
+      dataIndex: 'price',
+      align: 'center',
+      title: '单价/日',
+    },
+    {
+      key: 'entryDate',
+      dataIndex: 'entryDate',
+      align: 'center',
+      title: '进场时间',
+      customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD'),
+    },
+    {
+      key: 'exitDate',
+      dataIndex: 'exitDate',
+      align: 'center',
+      title: '退厂时间',
+      customRender: ({ text }) => (text ? dayjs(text).format('YYYY-MM-DD') : '-'),
+    },
+    // {
+    //   key: 'createdAt',
+    //   dataIndex: 'createdAt',
+    //   title: $t(I18N_COMMON.CREATEDAT),
+    //   align: 'center',
+    //   width: 160,
+    //   customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD HH:mm:ss'),
+    // },
     {
       key: 'operate',
       title: $t(I18N_COMMON.OPERATE),
@@ -195,7 +228,26 @@ const {
 });
 
 const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDeleted } = useTableOperate(data, getData);
+const exportFn = () => {
+  exportFile(searchParams).then(res => {
+    console.log(res);
+    console.log('Data type:', res.data.constructor.name);
+    download(res);
+  });
+};
+const importFn = async (file: any) => {
+  console.log('导入');
+  if (!file.file) return;
+  const formData = new FormData();
+  formData.append('file', file.file);
 
+  importEmployee(file.file, formData, (e: any) => {
+    console.log(file.file, 'options.file');
+  }).then(res => {
+    const { total, successCount, failedCount }: any = res.data;
+    window.$message?.warning($t(`上传${total},成功：${successCount},失败：${failedCount}`));
+  });
+};
 /** @description: 删除菜单 */
 const handleDelete = async (id: string) =>
   await delEmployee(id).then(({ error }) => {
@@ -229,9 +281,13 @@ const edit = (record: Api.Project.ResourceProject) => {
         v-model:columns="columnChecks"
         :disabled-delete="checkedRowKeys.length === 0"
         :loading="loading"
+        import-btn
+        export-btn
         :add-btn="hasAuth(MENU.ADD)"
         @add="handleAdd"
         @refresh="getData"
+        @export-fn="exportFn"
+        @import-fn="importFn"
       />
     </template>
     <!-- 表格 -->

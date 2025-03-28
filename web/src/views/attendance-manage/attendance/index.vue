@@ -11,7 +11,7 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { createAttendance, getDict, getEmployeetList, getOrganazationList } from '@/service/api';
+import { createAttendance, getAttendancetList, getDict, getOrganazationList } from '@/service/api';
 
 import DetailModal from './modules/detail-modal.vue';
 import HeaderSearch from './modules/header-search.vue';
@@ -103,7 +103,7 @@ const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
 const { columns, data, getData, getDataByPage, loading, searchParams, updateSearchParams, resetSearchParams } =
   useTable({
-    apiFn: getEmployeetList,
+    apiFn: getAttendancetList,
     apiParams: {
       current: 1,
       size: 1000,
@@ -112,34 +112,8 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
     },
     columns: () => [
       {
-        key: 'org',
-        dataIndex: 'org',
-        title: '公司名称',
-        align: 'center',
-        customRender: obj => {
-          return obj.record?.org?.name;
-          // return '';
-        },
-      },
-      {
-        key: 'project',
-        dataIndex: 'project',
-        align: 'center',
-        title: '项目名称',
-        customRender: (obj: any) => {
-          if (obj.record && obj.record.projectToEmployee[0]) {
-            const project: any = obj.record.projectToEmployee[0];
-            if (project.projects) {
-              const projects: any = project.projects;
-              return projects.project_name;
-            }
-          }
-          return '';
-        },
-      },
-      {
-        key: 'employee_name',
-        dataIndex: 'employee_name',
+        key: 'name',
+        dataIndex: 'name',
         align: 'center',
         title: '姓名',
       },
@@ -161,18 +135,18 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         title: '联系方式',
       },
 
+      // {
+      //   key: 'position_code_dict',
+      //   dataIndex: 'position_code_dict',
+      //   align: 'center',
+      //   title: '工种',
+      //   customRender: obj => {
+      //     return obj.record?.position_code_dict?.name;
+      //   },
+      // },
       {
-        key: 'position_code_dict',
-        dataIndex: 'position_code_dict',
-        align: 'center',
-        title: '工种',
-        customRender: obj => {
-          return obj.record?.position_code_dict?.name;
-        },
-      },
-      {
-        key: 'attendance',
-        dataIndex: 'attendance',
+        key: 'signStatus',
+        dataIndex: 'signStatus',
         align: 'center',
         title: '签到状态',
         customRender: obj => {
@@ -221,6 +195,13 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
             </Tag>
           );
         },
+      },
+      {
+        key: 'attendance_date',
+        dataIndex: 'attendance_date',
+        align: 'center',
+        title: '签到日期',
+        customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD'),
       },
       {
         key: 'operate',

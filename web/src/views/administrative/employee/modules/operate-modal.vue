@@ -49,65 +49,38 @@ const modalTitle = computed(() => I18nMenu(`${props.operateType}Menu`));
 const model: any = reactive(createDefaultModel());
 function createDefaultModel(): Api.Employee.CreateEmployee {
   return {
-    employee_name: '',
+    name: '',
     gender: '',
-    id_number: '',
-    hire_date: '',
+    age: '',
+    idNumber: '',
     org_id: '',
-    is_del: '',
     address: '',
     phone: '',
+    price: null,
+    archive_number: '',
+    assessmentScore: null,
     position_code: '',
-    price: 0,
-    marital_status: '',
-    employee_status: '',
-    ethnicity: '',
-    political_status: '',
-    employee_number: '',
-    recruitment_channel: '',
-    bank_card: '',
-    opening_bank: '',
-    education: '',
-    major: '',
-    email: '',
-    emergency_contact_name: '',
-    emergency_contact_phone: '',
-    social_security_number: '',
-    probation_end_date: '',
-    contract_start_date: '',
-    contract_end_date: '',
-    certification: '',
-    photo: '',
-    work_location: '',
-    employee_category: '',
-    health_status: '',
-    introduction: '',
-    recommender_name: '',
-    recommender_contact: '',
-    graduate_school: '',
-    graduate_date: '',
-    social_security_base: '',
-    provident_fund_base: '',
+    employee_status: 'YGZT_001',
+    employee_category: 'YGLB_001',
+    entryDate: '',
+    exitDate: '',
+    remarks: '',
   };
 }
 
 // 表单校验的 key
 
 const rules: Record<any, App.Global.FormRule> = {
-  org_id: defaultRequiredRule,
-  project_id: defaultRequiredRule,
-  priority: defaultRequiredRule,
-  employee_name: defaultRequiredRule,
+  name: defaultRequiredRule,
   gender: defaultRequiredRule,
-  hire_date: defaultRequiredRule,
+  age: defaultRequiredRule,
+  idNumber: defaultRequiredRule,
+  org_id: defaultRequiredRule,
+  address: defaultRequiredRule,
   phone: defaultRequiredRule,
+  archive_number: defaultRequiredRule,
   position_code: defaultRequiredRule,
-  price: defaultRequiredRule,
-  marital_status: defaultRequiredRule,
-  id_number: defaultRequiredRule,
   employee_status: defaultRequiredRule,
-  political_status: defaultRequiredRule,
-  ethnicity: defaultRequiredRule,
   employee_category: defaultRequiredRule,
 };
 // 初始化
@@ -117,11 +90,13 @@ async function handleInitModel() {
   if (props.operateType === OPERATION_TYPE.EDIT && props.rowData) {
     const { error, data } = await getEmployeeDetail(props.rowData.id);
     if (!error) {
-      data.hire_date = dayjs(data.hire_date) as unknown as string;
       Object.assign(model, {
         ...data,
         props: {},
       });
+      model.entryDate = model.entryDate ? dayjs(model.entryDate) : null;
+      model.exitDate = model.exitDate ? dayjs(model.exitDate) : null;
+      console.log(model);
     }
   }
 }
@@ -139,6 +114,8 @@ async function handleSubmit() {
     // 获取参数
     const params = {
       ...model,
+      entryDate: model.entryDate ? model.entryDate : null,
+      exitDate: model.exitDate ? model.exitDate : null,
     };
     params.hire_date = dayjs(params.hire_date).format('YYYY-MM-DD');
     await (isAdd ? createEmployee : updateEmployee)(params)
@@ -213,7 +190,8 @@ watch(visible, () => {
               />
             </AFormItem>
             <AFormItem v-if="val.type == 'number'" :label="val.title" :name="key">
-              <AInput v-model:value="model[key]" placeholder="请输入" />
+              <!-- <AInput v-model:value="model[key]" placeholder="请输入" /> -->
+              <AInputNumber v-model:value="model[key]" :min="val.min || 1" :max="val.max || 10" class="w-100%" />
             </AFormItem>
           </ACol>
         </ARow>

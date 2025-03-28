@@ -95,14 +95,16 @@ async function search() {
             ></ATreeSelect>
           </AFormItem>
         </ACol>
-        <ACol :span="24" :md="12" :lg="6">
+        <!--
+ <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="项目名称" name="project_id" class="m-0">
             <DictSelect v-model:value="model.project_id" :list-data="projectList" />
           </AFormItem>
-        </ACol>
+        </ACol> 
+-->
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="姓名" name="employee_name" class="m-0">
-            <AInput v-model:value="model.employee_name" allow-clear placeholder="请输入姓名" />
+            <AInput v-model:value="model.name" allow-clear placeholder="请输入姓名" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
@@ -131,11 +133,13 @@ async function search() {
             <DictSelect v-model:value="model.employee_status" code="YGZT" />
           </AFormItem>
         </ACol>
-        <ACol :span="24" :md="12" :lg="6">
+        <!--
+ <ACol :span="24" :md="12" :lg="6">
           <AFormItem :label="$t(I18N_COMMON.CREATEDAT)" class="m-0">
             <ARangePicker v-model:value="createdAt" />
           </AFormItem>
         </ACol>
+-->
         <div class="flex-1">
           <AFormItem class="m-0">
             <div class="w-full flex-y-center justify-end gap-12px">

@@ -14,8 +14,6 @@ import {
 import { IdNumberValidator } from '@/common/decorators/id-number.decorator';
 
 // 预定义常量
-const GENDER_ENUM = ['MALE', 'FEMALE', 'OTHER'];
-const POSITION_RANK = ['JUNIOR', 'MIDDLE', 'SENIOR'];
 
 export class CreateEmployeeDto {
   @ApiProperty({ description: '员工姓名（2-50个字符）', example: '张三' })
@@ -27,7 +25,7 @@ export class CreateEmployeeDto {
   @ApiProperty({ description: '身份证号（18位）', example: '110101199001011234' })
   @IsString()
   @IsNotEmpty()
-  @IdNumberValidator()
+  // @IdNumberValidator()
   idNumber: string;
 
   @ApiProperty({ description: '年龄（18-65岁）', example: 30 })
@@ -49,58 +47,51 @@ export class CreateEmployeeDto {
   @MaxLength(100)
   address: string;
 
-  @ApiProperty({ description: '职位名称', example: '高级软件工程师' })
-  @IsString()
-  @IsNotEmpty()
-  position: string;
-
-  @ApiProperty({ description: '所属部门', example: '技术研发部' })
-  @IsString()
-  @IsNotEmpty()
-  department: string;
-
+  /*--单价--*/
+  @ApiProperty({
+    type:String,
+    required:true,
+    description:'单价'
+  })
+  price?
   @ApiProperty({
     description: '档案编号（系统唯一）',
-    example: 'ARCH-2023-001',
-    name: 'archive_number'
   })
   @IsString()
   @IsNotEmpty()
-  recordNumber: string;
+  archive_number: string;
+  @ApiProperty({
+    description: '劳务合同编码（系统唯一）',
+  })
+  service_contract_number?: string;
 
   @ApiProperty({
     description: '手机号（11位中国大陆）',
     example: '13800138000'
   })
   @IsString()
-  @Matches(/^1[3-9]\d{9}$/, { message: '手机号格式不正确' })
+  @Matches(/^1[2-9]\d{9}$/, { message: '手机号格式不正确' })
   phone: string;
 
   @ApiProperty({
     description: '考核评分（0-100分）',
     example: 85
   })
-  @IsInt()
-  @Min(0)
-  @Max(100)
-  assessmentScore: number;
+  assessmentScore?: number;
 
   @ApiProperty({
     description: '入职日期（ISO8601格式）',
     example: '2023-03-15T00:00:00.000Z',
     name: 'entry_date'
   })
-  @IsISO8601({ strict: true })
-  entryDate: Date;
+  entryDate: string;
 
   @ApiPropertyOptional({
     description: '离职日期（ISO8601格式）',
     example: null,
     name: 'exit_date'
   })
-  @IsOptional()
-  @IsISO8601({ strict: true })
-  exitDate?: Date;
+  exitDate?: string;
 
   @ApiPropertyOptional({
     description: '备注信息（最多500字符）',
@@ -111,7 +102,7 @@ export class CreateEmployeeDto {
   @IsString()
   @MaxLength(500)
   remarks?: string;
-
+  employee_category?:string;
   @ApiProperty({
     description: '所属组织ID（50字符）',
     example: 'org_tech_001'
@@ -148,13 +139,6 @@ export class CreateEmployeeDto {
   @IsString()
   @MaxLength(30)
   employeeCategory?: string;
-
-  @ApiPropertyOptional({
-    description: '职级',
-    enum: POSITION_RANK,
-    example: POSITION_RANK[1]
-  })
-  @IsOptional()
-  @IsIn(POSITION_RANK)
-  positionRank?: string;
+  bank_card?:string;
+  opening_bank?:string;
 }

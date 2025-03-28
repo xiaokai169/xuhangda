@@ -14,9 +14,14 @@ export class AttendanceController {
 
   @Get()
   findAll(@Query() params: any) {
-    // 根据项目id  以及项目的起止日期查询 该项目下的所有员工的考勤信息
+    // 查询所有的人
 
     return this.attendanceService.findAll(params);
+  } @Get('createAttendance')
+  createAttendance() {
+    // 查询所有的人
+    console.log('调用定时器');
+    return this.attendanceService.createAttendance();
   }
   @Get('detail')
   findDetail(@Query() params: any) {

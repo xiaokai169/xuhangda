@@ -11,11 +11,15 @@ type Props = {
   loading?: boolean;
   addBtn?: boolean;
   batchDeleteBtn?: boolean;
+  importBtn?: boolean;
+  exportBtn?: boolean;
 };
 
 withDefaults(defineProps<Props>(), {
   disabledDelete: false,
   loading: false,
+  exportBtn: false,
+  importBtn: false,
   addBtn: true,
   batchDeleteBtn: false,
 });
@@ -24,6 +28,8 @@ interface Emits {
   (e: 'add'): void;
   (e: 'delete'): void;
   (e: 'refresh'): void;
+  (e: 'importFn'): void;
+  (e: 'exportFn'): void;
 }
 
 const emit = defineEmits<Emits>();
@@ -35,7 +41,12 @@ const columns = defineModel<AntDesign.TableColumnCheck[]>('columns', {
 function add() {
   emit('add');
 }
-
+const importFn = (file: any) => {
+  emit('importFn', file);
+};
+function exportFn() {
+  emit('exportFn');
+}
 function batchDelete() {
   emit('delete');
 }
@@ -49,6 +60,19 @@ function refresh() {
   <div class="flex flex-wrap justify-end gap-x-12px gap-y-8px lt-sm:(w-200px py-12px)">
     <slot name="prefix"></slot>
     <slot name="default">
+      <AUpload v-if="importBtn" :custom-request="importFn" :show-upload-list="false">
+        <AButton type="primary" ghost>
+          <icon-ic:baseline-assignment-returned class="rate align-sub text-icon" />
+          导入
+        </AButton>
+      </AUpload>
+
+      <AButton v-if="exportBtn" size="small" ghost type="primary" @click="exportFn">
+        <template #icon>
+          <icon-ic:baseline-assignment-returned class="align-sub text-icon" />
+        </template>
+        <span class="ml-8px">导出</span>
+      </AButton>
       <AButton v-if="addBtn" size="small" ghost type="primary" @click="add">
         <template #icon>
           <icon-ic-round-plus class="align-sub text-icon" />
@@ -77,4 +101,8 @@ function refresh() {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.rate {
+  transform: rotate(180deg);
+}
+</style>

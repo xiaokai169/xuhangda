@@ -9,5 +9,6 @@ import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.
   imports: [PrismaModule, OperationLogModule,DictionaryModule,],
   controllers: [EmployeeController],
   providers: [EmployeeService],
+  exports: [EmployeeService],
 })
 export class EmployeeModule {}

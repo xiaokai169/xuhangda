@@ -171,8 +171,8 @@ const submitted = (list: any) => {
 };
 const columns: any = [
   {
-    key: 'employee_name',
-    dataIndex: 'employee_name',
+    key: 'name',
+    dataIndex: 'name',
     title: '姓名',
     align: 'center',
   },
@@ -196,7 +196,7 @@ const columns: any = [
   {
     key: 'price',
     dataIndex: 'price',
-    title: '单价',
+    title: '天工资',
     align: 'center',
   },
   {
@@ -317,6 +317,7 @@ function handleDelete(id: any): void {
       ref="tableRef"
       :columns="columns"
       :data-source="selectList"
+      :scroll="{ y: 200 }"
       size="small"
       row-key="id"
       :pagination="false"

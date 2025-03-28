@@ -237,7 +237,7 @@ export class SiteProjectService {
                 select: {
                   id: true,
                   gender: true,
-                  employee_name: true,
+                  name: true,
                   phone: true,
                   price: true,
                   position_code_dict:{

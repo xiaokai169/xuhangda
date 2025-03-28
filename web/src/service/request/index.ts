@@ -27,8 +27,10 @@ export const request = createFlatRequest<App.Service.Response, RequestInstanceSt
       return config;
     },
     isBackendSuccess(response) {
+      // 判断是否为二进制数据（如文件下载）
       // 当后端返回的 code 为 200 (默认) 时，表示请求成功
       // 如果需要修改这个逻辑，可以在 `.env` 文件中修改 `VITE_SERVICE_SUCCESS_CODE`
+
       return String(response.data.code) === import.meta.env.VITE_SERVICE_SUCCESS_CODE;
     },
     transformBackendResponse(response) {

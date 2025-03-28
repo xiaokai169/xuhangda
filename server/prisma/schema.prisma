@@ -204,17 +204,15 @@ model Internalization {
 }
 
 model Attendance {
-  id              String   @id @default(uuid())
-  org_id          String   @db.VarChar(50)
-  project_id      String   @db.VarChar(50)
-  employee_id     String   @db.VarChar(50) //人员id
-  attendance_date String   @db.VarChar(20) // 考勤日期
-  signStatus      String   @db.VarChar(20) // 签到状态
-  overtime_hours  Int // 加班时长
-  remarks         String?  @db.VarChar(200) // 备注
-  createdAt       DateTime @default(now()) // 创建时间
-  updatedAt       DateTime @default(now()) // 更新时间
-  Employee        Employee @relation(fields: [employee_id], references: [id])
+  id              String    @id @default(uuid())
+  employee_id     String    @unique @db.VarChar(50) //人员id
+  attendance_date DateTime? @default(now()) // 考勤日期
+  signStatus      String    @db.VarChar(20) // 签到状态
+  check_in_time   Int? // 加班时长
+  remarks         String?   @db.VarChar(200) // 备注
+  createdAt       DateTime  @default(now()) // 创建时间
+  updatedAt       DateTime  @default(now()) // 更新时间
+  Employee        Employee  @relation(fields: [employee_id], references: [id])
 
   @@unique([employee_id, attendance_date])
 }
@@ -374,35 +372,39 @@ model Deduction {
 }
 
 model Employee {
-  id                     String              @id @default(uuid())
-  name                   String
-  idNumber               String              @unique
-  age                    Int
-  gender                 String
-  address                String
-  position               String
-  department             String
-  recordNumber           String              @unique @map("archive_number")
-  phone                  String
-  assessmentScore        Int
-  entryDate              DateTime            @map("entry_date")
-  exitDate               DateTime?           @map("exit_date")
-  remarks                String?
-  is_del                 String              @default("1")
+  id                      String              @id @default(uuid())
+  name                    String
+  idNumber                String              @unique
+  age                     Int
+  gender                  String
+  address                 String
+  archive_number          String              @unique @map("archive_number")
+  service_contract_number String?             @unique @map("service_contract_number")
+  phone                   String
+  price                   Decimal?            @db.Decimal(10, 2)
+  assessmentScore         Int?                @default(dbgenerated())
+  entryDate               String?             @db.VarChar(50)
+  exitDate                String?             @db.VarChar(50)
+  remarks                 String?
+  is_del                  String              @default("1")
+  bank_card               String?             @db.VarChar(50)
+  opening_bank            String?             @db.VarChar(100)
   // orgId
-  org_id                 String              @db.VarChar(50)
+  org_id                  String              @db.VarChar(50)
   // 工种
-  position_code          String              @db.VarChar(30)
+  position_code           String              @db.VarChar(30)
   // 员工状态字典
-  employee_status        String              @db.VarChar(30)
+  employee_status         String              @db.VarChar(30)
   // 员工类别字典
-  employee_category      String?             @db.VarChar(30)
-  employee_status_dict   Dictionary?         @relation("employee_status_dict", fields: [employee_status], references: [code])
-  employee_category_dict Dictionary?         @relation("employee_category_dict", fields: [employee_category], references: [code])
-  position_code_dict     Dictionary?         @relation("position_code_dict", fields: [position_code], references: [code])
-  org                    Organization?       @relation(fields: [org_id], references: [id])
-  attendance             Attendance[]
-  projectToEmployee      projectToEmployee[]
+  employee_category       String?             @db.VarChar(30)
+  org                     Organization?       @relation(fields: [org_id], references: [id])
+  employee_status_dict    Dictionary?         @relation("employee_status_dict", fields: [employee_status], references: [code])
+  employee_category_dict  Dictionary?         @relation("employee_category_dict", fields: [employee_category], references: [code])
+  position_code_dict      Dictionary?         @relation("position_code_dict", fields: [position_code], references: [code])
+  attendance              Attendance[]
+  projectToEmployee       projectToEmployee[]
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
 }
 
 model Project {
