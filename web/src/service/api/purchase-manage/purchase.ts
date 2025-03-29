@@ -32,6 +32,32 @@ export const updatePurchases = ({ id, ...body }: any) =>
     method: 'patch',
     data: body,
   });
+
+/** @description: 上传文件 */
+export const purchaseImport = (file: any, params: FormData, onProgress: any) =>
+  request({
+    url: `${baseURL}/import`,
+    method: 'post',
+    data: params,
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+    onUploadProgress: (e: any) => {
+      // 3. 更新进度（百分比）
+      onProgress({ percent: (e.loaded / e.total) * 100 }, file);
+    },
+  });
+/**
+  /**
+ * @param {Api.Employee.ParamsEmployee} params
+ * @description: 获取项目列表
+ */
+export const purchaseExprot = (params?: Api.Employee.ParamsEmployee) =>
+  request({
+    url: `${baseURL}/excel`,
+    params,
+    responseType: 'blob',
+  });
 /**
  * @param {Api.SystemManage.SaveInternalization} body
  * @description: 更新国际化

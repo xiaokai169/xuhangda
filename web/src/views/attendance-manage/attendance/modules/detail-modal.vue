@@ -2,7 +2,7 @@
 import dayjs from 'dayjs';
 import { ref, watch } from 'vue';
 
-import { createAttendance } from '@/service/api';
+import { updateAttendance } from '@/service/api';
 
 defineOptions({
   name: 'OperateModal',
@@ -24,7 +24,7 @@ const visible = defineModel<boolean>('visible', {
 // 抽屉标题
 const modalTitle = '签到详情';
 const signStatus = ref<any>(1);
-const overtimeHours = ref<any>();
+const overtimeHours = ref<any>(1);
 const remark = ref<any>();
 const closeModal = () => {
   visible.value = false;
@@ -36,14 +36,12 @@ const handleSubmit = () => {
     return {
       employee_id: item.id,
       signStatus: String(signStatus.value),
-      org_id: item.org.id,
-      project_id: item.projectToEmployee[0].project_id,
-      overtime_hours: overtimeHours.value || 0,
+      check_in_time: overtimeHours.value || 0,
       signInDate: dateStr.value,
-      remark: remark.value,
+      remarks: remark.value,
     };
   });
-  createAttendance(arr)
+  updateAttendance(arr)
     .then(res => {
       if (!res.error) {
         window.$message?.success('请求成功');
@@ -64,11 +62,13 @@ watch(visible, () => {
     getDate();
   }
 });
-const showBtn = () => {
+
+const showSignBtn = ()=>{
+  const exampleDate = dayjs(dateStr.value);
   const today = dayjs(); // 当前时间
-  const isBeforeToday = dayjs(dateStr.value).isBefore(today); // 直接比较
+  const isBeforeToday = exampleDate.isSame(today,'day'); // 直接比较
   return isBeforeToday;
-};
+}
 </script>
 
 <template>
@@ -82,26 +82,23 @@ const showBtn = () => {
   >
     <div class="m-b-12px">
       <ARadioGroup v-model:value="signStatus" name="radioGroup">
-        <ARadio :value="1">签到</ARadio>
-        <ARadio v-if="showBtn()" :value="2">补签</ARadio>
-        <ARadio :value="3">加班</ARadio>
+        <ARadio :value="1" v-if="showSignBtn()">签到</ARadio>
+        <ARadio v-if="!showSignBtn()" :value="2">补签</ARadio>
         <ARadio :value="4">请假</ARadio>
         <ARadio :value="5">矿工</ARadio>
       </ARadioGroup>
     </div>
     <div>
       <AInputNumber
-        v-if="signStatus == 3"
+        v-if="signStatus == 1||signStatus == 2"
         id="inputNumber"
         v-model:value="overtimeHours"
-        class="w-100%"
+        class="w-100% m-b-12px"
         :min="1"
         :max="10"
-        placeholder="请输入加班时长"
+        placeholder="签到时长默认1"
       />
-      <AInput v-if="signStatus == 2" v-model:value="remark" placeholder="补充说明" />
-      <AInput v-if="signStatus == 4" v-model:value="remark" placeholder="补充说明" />
-      <AInput v-if="signStatus == 5" v-model:value="remark" placeholder="补充说明" />
+      <AInput v-if="signStatus == 2||signStatus == 4||signStatus == 5" v-model:value="remark" placeholder="补充说明" />
     </div>
   </AModal>
 </template>

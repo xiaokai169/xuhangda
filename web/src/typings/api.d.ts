@@ -409,6 +409,7 @@ declare namespace Api {
       age?: string;
       idNumber?: string;
       org_id?: string;
+      project_id?:string;
       address?: string;
       phone?: string;
       price?: number | null;
@@ -467,6 +468,20 @@ declare namespace Api {
       project_id: string;
       employee_id: string;
       signStatus: string;
+      signInDate?: string;
+      remarks?: string;
+    };
+    type ParamsAttendance = {
+      org_id?: string;
+      project_id?: string;
+      employee_id?: string;
+      signStatus?: string;
+      signInDate?: string;
+      remarks?: string;
+    };
+    type EditAttendance = {
+      id: string;
+      signStatus?: string;
       signInDate?: string;
       remarks?: string;
     };

@@ -17,11 +17,17 @@ export class AttendanceController {
     // 查询所有的人
 
     return this.attendanceService.findAll(params);
-  } @Get('createAttendance')
-  createAttendance() {
+  }
+  @Get('createAttendance')
+  createAttendance(@Query() date: { date:Date }) {
     // 查询所有的人
-    console.log('调用定时器');
-    return this.attendanceService.createAttendance();
+    console.log('调用定时器',date);
+    return this.attendanceService.createAttendance(date.date);
+  }
+  @Get('checkAndUpdateMissingSignIn')
+  checkAndUpdateMissingSignIn() {
+    // 查询所有的人
+    return this.attendanceService.checkAndUpdateMissingSignIn();
   }
   @Get('detail')
   findDetail(@Query() params: any) {
@@ -32,9 +38,9 @@ export class AttendanceController {
     return this.attendanceService.findOne(id,day);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAttendanceDto: UpdateAttendanceDto) {
-    return this.attendanceService.update(+id, updateAttendanceDto);
+  @Patch()
+  update( @Body() updateAttendanceDto: UpdateAttendanceDto[]) {
+    return this.attendanceService.update(updateAttendanceDto);
   }
 
   @Delete(':id')

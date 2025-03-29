@@ -104,8 +104,8 @@ async function search() {
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="姓名" name="employee_name" class="m-0">
-            <AInput v-model:value="model.employee_name" allow-clear placeholder="请输入姓名" />
+          <AFormItem label="姓名" name="name" class="m-0">
+            <AInput v-model:value="model.name" allow-clear placeholder="请输入姓名" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
@@ -121,7 +121,7 @@ async function search() {
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="签到日期" class="m-0">
-            <ADatePicker v-model:value="signInDate" @change="search" :allow-clear="false" class="w-100%" />
+            <ADatePicker v-model:value="signInDate" :allow-clear="false" class="w-100%" @change="search" />
           </AFormItem>
         </ACol>
         <div class="flex-1">

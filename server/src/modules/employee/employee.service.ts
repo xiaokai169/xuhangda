@@ -386,8 +386,8 @@ export class EmployeeService {
         },
         data: {
           ...update,
-          entryDate: new Date(update.entryDate),
-          exitDate: update.exitDate ? new Date(update.exitDate) : null,
+          entryDate: dayjs(update.entryDate).toString(),
+          exitDate: update.exitDate ?dayjs(update.exitDate).toString()  : null,
         },
       });
       return responseMessage<CreateEmployeeDto>(records);

@@ -31,6 +31,11 @@ const props = defineProps({
     required: false,
     default: undefined,
   },
+  project_id: {
+    type: String,
+    required: false,
+    default: undefined,
+  },
 });
 const { id: project_id, dateStr } = props;
 
@@ -107,8 +112,8 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
     apiParams: {
       current: 1,
       size: 1000,
-      project_id: (project_id as string) || undefined,
-      signInDate: (dateStr as string) || undefined,
+      project_id: project_id || '',
+      signInDate: (dateStr as string) || new Date(),
     },
     columns: () => [
       {
@@ -150,50 +155,50 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         align: 'center',
         title: '签到状态',
         customRender: obj => {
-          if (obj.record.attendance?.length) {
-            const signStatus = obj.record.attendance[0].signStatus;
-            if (signStatus === '1') {
-              return (
-                <Tag bordered={false} color="processing">
-                  签到
-                </Tag>
-              );
-            }
-            if (signStatus === '2') {
-              return (
-                <Tag bordered={false} color="orange">
-                  补签
-                </Tag>
-              );
-            }
-            if (signStatus === '3') {
-              return (
-                <Tag bordered={false} color="red">
-                  加班
-                </Tag>
-              );
-            }
-            if (signStatus === '4') {
-              return (
-                <Tag bordered={false} color="red">
-                  请假
-                </Tag>
-              );
-            }
-            if (signStatus === '5') {
-              return (
-                <Tag bordered={false} color="red">
-                  矿工
-                </Tag>
-              );
-            }
-            return <Tag bordered={false}>未签到</Tag>;
+          const signStatus = obj.record.signStatus;
+          if (signStatus === '0') {
+            return (
+              <Tag bordered={false} color="magenta">
+                未记录
+              </Tag>
+            );
           }
-          return (
-            <Tag bordered={false} color="magenta">
-              未记录
-            </Tag>
-          );
+          if (signStatus === '1') {
+            return (
+              <Tag bordered={false} color="processing">
+                签到
+              </Tag>
+            );
+          }
+          if (signStatus === '2') {
+            return (
+              <Tag bordered={false} color="orange">
+                补签
+              </Tag>
+            );
+          }
+          if (signStatus === '3') {
+            return (
+              <Tag bordered={false} color="red">
+                加班
+              </Tag>
+            );
+          }
+          if (signStatus === '4') {
+            return (
+              <Tag bordered={false} color="red">
+                请假
+              </Tag>
+            );
+          }
+          if (signStatus === '6') {
+            return (
+              <Tag bordered={false} color="red">
+                缺卡
+              </Tag>
+            );
+          }
+          return <Tag bordered={false}>未签到</Tag>;
         },
       },
       {

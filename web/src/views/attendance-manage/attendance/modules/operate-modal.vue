@@ -24,11 +24,14 @@ const props = defineProps<Props>();
 const getListData = (value: Dayjs) => {
   let listData;
 
-  const attendanceDate = dateList.value.find((ele: any) => ele.attendance_date === value.format('YYYY-MM-DD'));
+  const attendanceDate = dateList.value.find((ele: any) => dayjs(ele.attendance_date).isSame(dayjs(value), 'day'));
   if (attendanceDate) {
-    console.log(attendanceDate);
-
-    listData = { type: 'warning', status: attendanceDate.signStatus, overtime_hours: attendanceDate.overtime_hours };
+    listData = {
+      type: 'warning',
+      status: attendanceDate.signStatus,
+      overtime_hours: attendanceDate.check_in_time,
+      remarks: attendanceDate.remarks,
+    };
   }
 
   return listData || {};
@@ -131,11 +134,17 @@ watch(visible, () => {
         <div class="events text-right">
           <Tag v-if="getListData(current).status == '1'" :bordered="false" color="processing">已签到</Tag>
 
-          <Tag v-if="getListData(current).status == '2'" :bordered="false" color="orange">请假</Tag>
-          <Tag v-if="getListData(current).status == '3'" :bordered="false" color="red">旷工</Tag>
+          <Tag v-if="getListData(current).status == '2'" :bordered="false" color="orange">补签</Tag>
+          <Tag v-if="getListData(current).status == '4'" :bordered="false" color="orange">请假</Tag>
+          <Tag v-if="getListData(current).status == '6'" :bordered="false" color="red">缺卡</Tag>
         </div>
-        <div v-if="getListData(current).overtime_hours > 0">
-          <Tag :bordered="false" color="processing">加班:{{ getListData(current).overtime_hours }}小时</Tag>
+        <div v-if="getListData(current).overtime_hours > 1">
+          <Tag :bordered="false" color="processing">
+            加班:{{ (getListData(current).overtime_hours * 100 - 100) / 10 }}小时
+          </Tag>
+        </div>
+        <div v-if="getListData(current).remarks">
+          <Tag :bordered="false" color="processing">说明:{{ getListData(current).remarks }}</Tag>
         </div>
       </template>
     </ACalendar>

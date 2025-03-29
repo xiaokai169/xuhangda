@@ -97,6 +97,7 @@ model Organization {
   children          Organization[] @relation(name: "OrgHierarchy")
   Project           Project[]
   Employee          Employee[]
+  Purchase          Purchase[]
 }
 
 // 智能行政 - 岗位管理
@@ -205,10 +206,10 @@ model Internalization {
 
 model Attendance {
   id              String    @id @default(uuid())
-  employee_id     String    @unique @db.VarChar(50) //人员id
+  employee_id     String    @db.VarChar(50) //人员id
   attendance_date DateTime? @default(now()) // 考勤日期
   signStatus      String    @db.VarChar(20) // 签到状态
-  check_in_time   Int? // 加班时长
+  check_in_time   Float? // 加班时长
   remarks         String?   @db.VarChar(200) // 备注
   createdAt       DateTime  @default(now()) // 创建时间
   updatedAt       DateTime  @default(now()) // 更新时间
@@ -295,15 +296,20 @@ model FixedAsset {
 }
 
 model Purchase {
-  id            String   @id @default(uuid())
-  name          String   @db.VarChar(50) // 采购名称
-  purchase_date String   @db.VarChar(30) // 采购日期
-  quantity      String // 采购数量
-  amount        Decimal  @db.Decimal(10, 2) // 采购金额
-  manufacturer  String?  @db.VarChar(50) // 厂家（非必填）
-  remarks       String?  @db.VarChar(200) // 备注
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
+  id            String        @id @default(uuid())
+  org_id        String?
+  name          String        @db.VarChar(50) // 采购名称
+  unit          String?       @db.VarChar(50) // 采购名称
+  purchase_date DateTime // 采购日期
+  quantity      String? // 采购数量
+  price         Decimal?      @db.Decimal(10, 2) // 单价
+  amount        Decimal       @db.Decimal(10, 2) // 采购金额
+  manufacturer  String?       @db.VarChar(50) // 厂家（非必填）
+  remarks       String?       @db.VarChar(200) // 备注
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now())
+  org           Organization? @relation(fields: [org_id], references: [id])
+  // @@unique(["purchase_date","name","price","amount"])
 }
 
 model attachment {

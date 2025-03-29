@@ -21,21 +21,20 @@ import { ResponseSiteProjectDto } from '@/modules/site-project/dto/resource-site
 // @UseGuards(AuthGuard('jwt'))
 export class SiteProjectController {
 constructor(private readonly siteProjectService: SiteProjectService) {}
-  @Post()
   @UseGuards(AuthGuard('jwt'))
-  @Get()
+  @Post()
   @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '添加项目' })
   create(@Body() createSiteProjectDto: CreateSiteProjectDto, @Request() req) {
     return this.siteProjectService.create(createSiteProjectDto,req.user);
   }
 
-  @Get()
   @UseGuards(AuthGuard('jwt'))
   @Get()
   @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '获取列表' })
   findAll(@Query() params:ParamsSiteProjectDto, @Request() req) {
+    console.log(1111);
     return this.siteProjectService.findAll(params,req.user);
   }
 

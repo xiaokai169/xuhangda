@@ -42,7 +42,7 @@ async function handleInitModel() {
   getAttendanceDetail({ project_id: id, start_date, end_date }).then(res => {
     const arr = res.data || [];
     arr.forEach((ele: any) => {
-      totalDateList.value[ele.date] = ele;
+      totalDateList.value[dayjs(ele.date).format('YYYY-MM-DD')] = ele;
     });
     console.log(totalDateList.value);
   });

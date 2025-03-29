@@ -5,7 +5,8 @@ import { Request } from 'express';
 import * as fs from 'fs';
 
 import { LOCALES, RESPONSE_CODE, RESPONSE_MSG } from '@/enums';
-
+import { ImportXlsxFile } from './importFile'
+export const importFile =new ImportXlsxFile();
 /**
  * @description: 统一返回体
  */

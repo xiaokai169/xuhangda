@@ -8,7 +8,8 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { deletePurchases, getPurchases } from '@/service/api';
+import { deletePurchases, getPurchases, purchaseExprot, purchaseImport } from '@/service/api';
+import { download } from '@/utils/index';
 
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
@@ -81,7 +82,8 @@ const {
     },
     {
       key: 'purchase_date',
-      title: $t(I18N_COMMON.CREATEDAT),
+      dataIndex: 'purchase_date',
+      title: '采购日期',
       align: 'center',
       width: 160,
       customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD'),
@@ -113,7 +115,26 @@ const {
 });
 
 const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDeleted } = useTableOperate(data, getData);
+const exportFn = () => {
+  purchaseExprot(searchParams).then(res => {
+    console.log(res);
+    console.log('Data type:', res.data.constructor.name);
+    download(res);
+  });
+};
+const importFn = async (file: any) => {
+  console.log('导入');
+  if (!file.file) return;
+  const formData = new FormData();
+  formData.append('file', file.file);
 
+  purchaseImport(file.file, formData, (e: any) => {
+    console.log(file.file, 'options.file');
+  }).then(res => {
+    const { total, successCount, failedCount }: any = res.data;
+    window.$message?.warning($t(`上传${total},成功：${successCount},失败：${failedCount}`));
+  });
+};
 /** @description: 删除菜单 */
 const handleDelete = async (id: string) =>
   await deletePurchases(id).then(({ error }) => {
@@ -146,9 +167,13 @@ const edit = (record: Api.Project.ResourceProject) => {
         v-model:columns="columnChecks"
         :disabled-delete="checkedRowKeys.length === 0"
         :loading="loading"
+        import-btn
+        export-btn
         :add-btn="hasAuth(MENU.ADD)"
         @add="handleAdd"
         @refresh="getData"
+        @export-fn="exportFn"
+        @import-fn="importFn"
       />
     </template>
     <!-- 表格 -->

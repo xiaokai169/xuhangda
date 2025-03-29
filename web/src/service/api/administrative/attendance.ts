@@ -42,9 +42,9 @@ export const createAttendance = (body: Api.Attendance.CreateAttendance[]) =>
  * @param {Api.Attendance.CreateAttendance} body
  * @description: 更新项目
  */
-export const updateAttendance = ({ id, ...body }: Api.Attendance.EditAttendance) =>
+export const updateAttendance = (body: Api.Attendance.EditAttendance[]) =>
   request<Api.Attendance.CreateAttendance>({
-    url: `${baseURL}/${id}`,
+    url: `${baseURL}`,
     method: 'patch',
     data: body,
   });
