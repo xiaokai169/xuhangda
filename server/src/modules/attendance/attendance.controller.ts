@@ -1,11 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Session } from '@nestjs/common';
 import { AttendanceService } from './attendance.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import { SaveMessageDto } from '@/modules/administrative/message/dto/save-message.dto';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { EVENTBUS_TYPE } from '@/enums';
 
 @Controller('attendance')
 export class AttendanceController {
-  constructor(private readonly attendanceService: AttendanceService) {}
+  constructor(private readonly attendanceService: AttendanceService,private eventEmitter: EventEmitter2) {}
 
   @Post()
   create(@Body() createAttendanceDto: CreateAttendanceDto[]) {
@@ -13,18 +17,29 @@ export class AttendanceController {
   }
 
   @Get()
-  findAll(@Query() params: any) {
+  findAll(@Query() params: any,@Session() session:CommonType.SessionInfo) {
     // 查询所有的人
-
+    console.log(session,'-------------');
     return this.attendanceService.findAll(params);
   }
   @Get('createAttendance')
+  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   createAttendance(@Query() date: { date:Date }) {
     // 查询所有的人
     console.log('调用定时器',date);
     return this.attendanceService.createAttendance(date.date);
   }
+  @Get('thereIsOne')
+  @Cron(CronExpression.EVERY_DAY_AT_6PM)
+  async thereIsOne( @Session() session: CommonType.SessionInfo) {
+    // 查询所有的人
+    const result =await this.attendanceService.thereIsOne(session);
+    if(result&&result.data) {
+    this.eventEmitter.emit(EVENTBUS_TYPE.MESSAGE_CREATE, result.data);
+    }
+  }
   @Get('checkAndUpdateMissingSignIn')
+  @Cron(CronExpression.EVERY_DAY_AT_5AM)
   checkAndUpdateMissingSignIn() {
     // 查询所有的人
     return this.attendanceService.checkAndUpdateMissingSignIn();

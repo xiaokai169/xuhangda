@@ -1,13 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Session } from '@nestjs/common';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import { PrismaService } from '@/modules/prisma/prisma.service';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 import { EmployeeService } from '@/modules/employee/employee.service';
+import {MessageService} from '@/modules/administrative/message/message.service'
 import { responseMessage } from '@/utils';
 import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
 import dayjs from 'dayjs';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { AuthGuard } from '@nestjs/passport';
 
 function getTodayDateString() {
   const today = new Date();
@@ -19,10 +21,10 @@ function getTodayDateString() {
 
 @Injectable()
 export class AttendanceService {
-  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService) {
+  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService,private MessageService:MessageService) {
 
   }
-@Cron(CronExpression.EVERY_DAY_AT_5AM)
+
 async checkAndUpdateMissingSignIn() {
   const today = dayjs().startOf('day').toDate();
 
@@ -45,7 +47,7 @@ async checkAndUpdateMissingSignIn() {
 
   return missingSignInAttendances.map(attendance => attendance.id);
 }
-  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+
   async createAttendance(date: Date) {
     try {
         const employee = await this.EmployeeService.findAll({ pageSize: 1000, page: 1 });
@@ -86,6 +88,32 @@ async checkAndUpdateMissingSignIn() {
     }
   }
 
+async thereIsOne(session: CommonType.SessionInfo) {
+  //   6点的时候如果考勤中还有未记录的则发消息提醒
+    const startOfMonth = dayjs().startOf('day').toDate();
+    const endOfMonth = dayjs().endOf('day').toDate();
+    const resource = await this.prisma.attendance.findMany({
+      where: {
+        signStatus:'0',
+        attendance_date: {
+          gte: dayjs(startOfMonth).endOf('day').toDate(),
+          lte: dayjs(endOfMonth).endOf('day').toDate(),
+        }
+      }
+    })
+    if(resource.length) {
+      const message:any = {
+        title:'签到录入提醒',
+        content:'今天的考勤信息还没有录入，请录入',
+        pinned:false,
+        status:'ACTIVE'
+      }
+     const result = await this.MessageService.create(message, session)
+    return result;
+    }else {
+      return false;
+    }
+  }
   async create(data: CreateAttendanceDto[]) {
     try {
       const today = getTodayDateString();

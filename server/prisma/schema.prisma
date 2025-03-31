@@ -172,8 +172,8 @@ model Message {
   content      String // 内容
   status       Status        @default(ACTIVE) // 状态
   pinned       Boolean       @default(false)
-  userId       String // 作者 id
-  user         User          @relation(fields: [userId], references: [id])
+  userId       String? // 作者 id
+  user         User?         @relation(fields: [userId], references: [id])
   messageReads MessageRead[] // 关联已读列表
   createdAt    DateTime      @default(now()) // 创建时间
   updatedAt    DateTime      @updatedAt // 更新时间

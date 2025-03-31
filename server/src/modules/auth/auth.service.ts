@@ -65,10 +65,8 @@ export class AuthService {
         post: true,
       },
     });
-
     // 存储用户信息到 session
     session.userInfo = userInfo;
-
     // 验证成功，返回 token
     return responseMessage<Pick<User, 'token'>>(tokens);
   }
@@ -132,7 +130,7 @@ export class AuthService {
    * @description: 生成 token
    */
   async generateTokens(userInfo: User): Promise<Pick<User, 'token'>> {
-    const payload: CommonType.TokenPayload = { userName: userInfo.userName, sub: userInfo.id };
+    const payload: CommonType.TokenPayload = { userName: userInfo.userName, sub: userInfo.id,orgId:userInfo.orgId };
 
     const token = this.jwtService.sign(payload, {
       expiresIn: '3d', // 设置访问 token 的过期时间为 3 天

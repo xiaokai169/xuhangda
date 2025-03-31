@@ -30,6 +30,7 @@ declare namespace CommonType {
 
   // token 生成信息
   type TokenPayload = {
+    userName:string;
     sub: string;
     orgId: string;
   } & Pick<import('@prisma/client').User, 'userName'>;

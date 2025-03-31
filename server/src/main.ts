@@ -53,6 +53,7 @@ async function bootstrap() {
   // 配置 session
   app.use(
     session({
+      // store:,
       secret: 'baiwumm', // 签名
       resave: false, // 强制保存 sseion 即使它并没有变化，默认为true
       saveUninitialized: false, // 强制将未初始化的 session 存储

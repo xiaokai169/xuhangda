@@ -99,7 +99,7 @@ export class MessageService {
     const result = await this.prisma.message.create({
       data: {
         ...body,
-        userId: session.userInfo.id,
+        userId: '58ea490b-4499-46fd-a5f5-5ab194b16dab',
       },
       include: {
         user: true,
