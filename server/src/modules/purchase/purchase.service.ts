@@ -30,7 +30,7 @@ export class PurchaseService {
       records,
     }))
   }
-  async exportWorkersToExcel() {
+  async exportWorkersToExcel(params) {
 //     // 获取数据
     const items = await this.findAll();
     console.log(items);
