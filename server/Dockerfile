@@ -7,9 +7,12 @@ WORKDIR /app
 # 复制 package.json 和 package-lock.json
 COPY package*.json ./
 
-# 安装依赖
-RUN npm install
+# 安装 pnpm 时使用 npm 淘宝镜像源
+RUN npm install pnpm --registry=https://registry.npmmirror.com
 
+# 设置 pnpm 镜像源并安装依赖
+RUN pnpm config set registry https://registry.npmmirror.com && \
+    pnpm install
 # 复制源代码
 COPY . .
 RUN npx prisma generate

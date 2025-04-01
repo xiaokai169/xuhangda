@@ -19,7 +19,6 @@ export class AttendanceController {
   @Get()
   findAll(@Query() params: any,@Session() session:CommonType.SessionInfo) {
     // 查询所有的人
-    console.log(session,'-------------');
     return this.attendanceService.findAll(params);
   }
   @Get('createAttendance')
