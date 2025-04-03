@@ -65,3 +65,9 @@ export const delAttendance = (id: string) =>
     url: `${baseURL}/${id}`,
     method: 'delete',
   });
+  export const ExportAttendanceRecordsMonth = (params?:any) =>
+    request({
+      url: `${baseURL}/ExportAttendanceRecordsMonth`,
+      params,
+    responseType: 'blob',
+    });

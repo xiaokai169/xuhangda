@@ -11,7 +11,14 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { createAttendance, getAttendancetList, getDict, getOrganazationList } from '@/service/api';
+import {
+  createAttendance,
+  ExportAttendanceRecordsMonth,
+  getAttendancetList,
+  getDict,
+  getOrganazationList,
+} from '@/service/api';
+import { download } from '@/utils/index';
 
 import DetailModal from './modules/detail-modal.vue';
 import HeaderSearch from './modules/header-search.vue';
@@ -156,12 +163,8 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         title: '签到状态',
         customRender: obj => {
           const signStatus = obj.record.signStatus;
-          if (signStatus === '0') {
-            return (
-              <Tag bordered={false} color="magenta">
-                未记录
-              </Tag>
-            );
+          if (signStatus === '99') {
+            return <Tag bordered={false}>未签到</Tag>;
           }
           if (signStatus === '1') {
             return (
@@ -188,6 +191,13 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
             return (
               <Tag bordered={false} color="red">
                 请假
+              </Tag>
+            );
+          }
+          if (signStatus === '5') {
+            return (
+              <Tag bordered={false} color="red">
+                旷工
               </Tag>
             );
           }
@@ -269,6 +279,11 @@ const signClickAll = () => {
   selectList.value = employeesList;
   detailFlag.value = true;
 };
+const exportAttenFn = () => {
+  ExportAttendanceRecordsMonth().then(res => {
+    download(res, `${dayjs().format('YYYY年MM月')}考勤记录`);
+  });
+};
 const editingData = ref();
 const price = ref<any>();
 const showDeatail = (item: any) => {
@@ -295,6 +310,7 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
+        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn">考勤导出</Button>
         <Button type="primary" ghost @click="signClickAll">批量操作</Button>
       </div>
     </template>

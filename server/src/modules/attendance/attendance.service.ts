@@ -4,12 +4,13 @@ import { UpdateAttendanceDto } from './dto/update-attendance.dto';
 import { PrismaService } from '@/modules/prisma/prisma.service';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 import { EmployeeService } from '@/modules/employee/employee.service';
-import {MessageService} from '@/modules/administrative/message/message.service'
+import { MessageService } from '@/modules/administrative/message/message.service';
 import { responseMessage } from '@/utils';
 import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
 import dayjs from 'dayjs';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import xlsxExcel from '@/utils/xlsxFile';
 import { AuthGuard } from '@nestjs/passport';
+import * as ExcelJS from 'exceljs';
 
 function getTodayDateString() {
   const today = new Date();
@@ -21,99 +22,223 @@ function getTodayDateString() {
 
 @Injectable()
 export class AttendanceService {
-  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService,private MessageService:MessageService) {
+  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService, private MessageService: MessageService) {
 
   }
 
-async checkAndUpdateMissingSignIn() {
-  const today = dayjs().startOf('day').toDate();
+  private buildHeader(worksheet: ExcelJS.Worksheet, font: any, borders: any) {
+    // 标题合并单元格
+    worksheet.mergeCells('A1:AH1');
+    worksheet.getCell('A1').value = '2025年1月份（3月1日—3月31日）考勤表';
+    worksheet.getCell('A1').font = { ...font, size: 14 };
+    worksheet.getCell('A1').alignment = { vertical: 'middle', horizontal: 'center' };
 
-  // 查询今天没有签到记录的员工考勤信息
-  const missingSignInAttendances = await this.prisma.attendance.findMany({
-    where: {
-      attendance_date: {
-        lte: today
+    // 添加其他标题信息...
+  }
+
+  async checkAndUpdateMissingSignIn() {
+    const today = dayjs().startOf('day').toDate();
+
+    // 查询今天没有签到记录的员工考勤信息
+    const missingSignInAttendances = await this.prisma.attendance.findMany({
+      where: {
+        signStatus: {
+          not: {
+            in: ['1', '2', '3', '4', '5', '6'],
+          },
+        },
+        attendance_date: {
+          lte: today,
+        },
       },
-    }
-  });
-
-  // 将未签到的记录状态更新为缺卡
-  for (const attendance of missingSignInAttendances) {
-    await this.prisma.attendance.update({
-      where: { id: attendance.id },
-      data: { signStatus: '6' }
     });
+
+    // 将未签到的记录状态更新为缺卡
+    for (const attendance of missingSignInAttendances) {
+      await this.prisma.attendance.update({
+        where: { id: attendance.id },
+        data: { signStatus: '6' },
+      });
+    }
+
+    return missingSignInAttendances.map(attendance => attendance.id);
   }
 
-  return missingSignInAttendances.map(attendance => attendance.id);
-}
 
   async createAttendance(date: Date) {
     try {
-        const employee = await this.EmployeeService.findAll({ pageSize: 1000, page: 1 });
-        if (employee.data.records&&employee.data.records.length > 0) {
-          const results = await Promise.allSettled(
-            employee.data.records.map(async (item) => {
-              try {
-                let attendance_date = dayjs().endOf('day').toDate()
-                if(date) attendance_date=dayjs(new Date(date)).endOf('day').toDate()
-                const res = await this.prisma.attendance.create({
-                  data: {
-                    signStatus: '0',
-                    check_in_time: null,
-                    attendance_date: attendance_date,
-                    Employee: {
-                      connect: { id: item.id },
-                    },
+      const employee = await this.EmployeeService.findAll({ pageSize: 1000, page: 1 });
+      if (employee.data.records && employee.data.records.length > 0) {
+        const results = await Promise.allSettled(
+          employee.data.records.map(async (item) => {
+            try {
+              let attendance_date = dayjs().endOf('day').toDate();
+              if (date) attendance_date = dayjs(new Date(date)).endOf('day').toDate();
+              const res = await this.prisma.attendance.create({
+                data: {
+                  signStatus: '99',
+                  check_in_time: null,
+                  attendance_date: attendance_date,
+                  Employee: {
+                    connect: { id: item.id },
                   },
-                })
-                return { status: 'success', data: res };
-              } catch (err) {
-                return {
-                  status: 'error',
-                  data: item, // 返回原始数据
-                  error: '重复', // 解析错误原因
-                };
-              }
-            }),
-          );
-          return responseMessage(results, '成功', 200);
-        } else {
-          return responseMessage(employee.data.records, '暂无人员', 200);
+                },
+              });
+              return { status: 'success', data: res };
+            } catch (err) {
+              return {
+                status: 'error',
+                data: item, // 返回原始数据
+                error: '重复', // 解析错误原因
+              };
+            }
+          }),
+        );
+        return responseMessage(results, '成功', 200);
+      } else {
+        return responseMessage(employee.data.records, '暂无人员', 200);
 
-        }
+      }
 
     } catch (err) {
       return responseMessage(err, '错误', -1);
     }
   }
 
-async thereIsOne(session: CommonType.SessionInfo) {
-  //   6点的时候如果考勤中还有未记录的则发消息提醒
+  private colLetterToNumber(letters: string) {
+    letters.split('').reduce((num, letter) =>
+      num * 26 + parseInt(letter, 36) - 9, 0);
+
+  }
+
+  private setRangeBorder(
+    worksheet: ExcelJS.Worksheet,
+    range: string,  // 格式如 "A3:AH10"
+    borderType: ExcelJS.BorderStyle = 'thin',
+  ) {
+    // 解析区域范围
+    const [startCell, endCell] = range.split(':');
+
+    // 获取起始行列号
+    const startCol = this.colLetterToNumber(startCell.replace(/\d+/g, ''));
+    const startRow = parseInt(startCell.match(/\d+/)[0]);
+
+    // 获取结束行列号
+    const endCol = this.colLetterToNumber(endCell.replace(/\d+/g, ''));
+    const endRow = parseInt(endCell.match(/\d+/)[0]);
+
+    // 遍历所有单元格
+    for (let row: any = startRow; row <= endRow; row++) {
+      for (let col: any = startCol; col <= endCol; col++) {
+        const cell: any = worksheet.getCell(row, col);
+
+        // 设置四周边框（保留原有样式）
+        cell.border = {
+          ...cell.border,  // 保留可能存在的其他边框设置
+          top: { style: borderType },
+          left: { style: borderType },
+          bottom: { style: borderType },
+          right: { style: borderType },
+        };
+      }
+    }
+  }
+
+  async exportAttendanceRecordsMonth(dateStr?: string) {
+    let date = dateStr||dayjs().format('YYYY-MM-DD');
+    try {
+      const startOfMonth = dayjs(date).startOf('month').format('YYYY-MM-DD');
+      const endOfMonth = dayjs(date).endOf('month').format('YYYY-MM-DD');
+      const resource = await this.prisma.employee.findMany({
+        include: {
+          attendance: {
+            where: {
+              attendance_date: {
+                gte: dayjs(startOfMonth).endOf('day').toDate(),
+                lte: dayjs(endOfMonth).endOf('day').toDate(),
+              },
+            },
+          },
+          org: {
+            select:{
+              name:true
+            }
+          },
+          position_code_dict: {
+            select:{
+              name:true
+            }
+          }
+        },
+      });
+      date = dayjs(date).format('YYYY-MM');
+      function getAttendanceFn(i,item){
+        let attendance =  item.attendance.find(e=>e.attendance_date&&dayjs(`${date}-${i+1}`).isSame(dayjs(e.attendance_date),'day')&&['1','2','3','4'].includes(e.signStatus));
+        return attendance? (attendance.check_in_time||''):''
+      }
+      let arr:any = resource.map((item,index)=>{
+        return {
+               id: index+1,
+               name: item.name,
+               idNumber: item.idNumber,
+               contact: item.phone,
+               type: item.position_code_dict.name,
+               ...Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`day${i + 1}`,getAttendanceFn(i,item)])),
+               confirmer: ''
+        }
+      })
+      let orgName = resource[0].org.name;
+      return await  xlsxExcel.attendanceRecord(
+        {
+          title:`${dayjs(date).format('YYYY')}年${dayjs(date).format('MM')}月份考勤表`,
+          subTitle:`支付周期：${dayjs(date).startOf('month').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('month').format('YYYY年MM月DD日')}`,
+          company:'施工单位：中交二公司陕西佛坪抽水蓄能电站泄洪排沙洞进出水口',
+          fen:`分包单位：${orgName}`,data:arr})
+
+      // let employeList = resource.map((item) => {
+      //   let employee = Object.assign({}, item.Employee);
+      //   delete item.Employee;
+      //   return {
+      //     ...item,
+      //     employeeName:employee.name,
+      //     idNumber: employee.idNumber,
+      //     phone: employee.phone,
+      //     gz_name:employee.position_code_dict.name,
+      //   }
+      // })
+    } catch (err) {
+      console.log(err);
+      return responseMessage(err, '创建失败', -1);
+    }
+  }
+
+  async thereIsOne(session: CommonType.SessionInfo) {
+    //   6点的时候如果考勤中还有未记录的则发消息提醒
     const startOfMonth = dayjs().startOf('day').toDate();
     const endOfMonth = dayjs().endOf('day').toDate();
     const resource = await this.prisma.attendance.findMany({
       where: {
-        signStatus:'0',
+        signStatus: '0',
         attendance_date: {
           gte: dayjs(startOfMonth).endOf('day').toDate(),
           lte: dayjs(endOfMonth).endOf('day').toDate(),
-        }
-      }
-    })
-    if(resource.length) {
-      const message:any = {
-        title:'签到录入提醒',
-        content:'今天的考勤信息还没有录入，请录入',
-        pinned:false,
-        status:'ACTIVE'
-      }
-     const result = await this.MessageService.create(message, session)
-    return result;
-    }else {
+        },
+      },
+    });
+    if (resource.length) {
+      const message: any = {
+        title: '签到录入提醒',
+        content: '今天的考勤信息还没有录入，请录入',
+        pinned: false,
+        status: 'ACTIVE',
+      };
+      const result = await this.MessageService.create(message, session);
+      return result;
+    } else {
       return false;
     }
   }
+
   async create(data: CreateAttendanceDto[]) {
     try {
       const today = getTodayDateString();
@@ -151,50 +276,53 @@ async thereIsOne(session: CommonType.SessionInfo) {
 
   async findAll(params: any) {
     // 根据项目id  以及项目的起止日期查询 该项目下的所有员工的考勤信息
-    const { signInDate,name,gender,org_id,position_code,project_id } = params;
+    const { signInDate, name, gender, org_id, position_code, project_id } = params;
     if (!signInDate) {
       return responseMessage(null, '请传入签到日期', -1);
     }
     try {
-      let whereCondition = {}
+      let whereCondition = {};
       if (project_id) {
         whereCondition = {
           some: {
-            project_id: project_id
-          }
-        }
+            project_id: project_id,
+          },
+        };
       }
       const recordList = await this.prisma.attendance.findMany({
+        orderBy: {
+          signStatus: 'desc',
+        },
         where: {
           attendance_date: {
-            gte:dayjs(signInDate).startOf('day').toDate(),
-            lte:dayjs(signInDate).endOf('day').toDate(),
+            gte: dayjs(signInDate).startOf('day').toDate(),
+            lte: dayjs(signInDate).endOf('day').toDate(),
           },
-          Employee:{
-            name:name,
-            gender:gender,
-            org:{
-              id:org_id
+          Employee: {
+            name: name,
+            gender: gender,
+            org: {
+              id: org_id,
             },
             projectToEmployee: whereCondition,
-            position_code_dict:{
-              code:position_code
-            }
-          }
+            position_code_dict: {
+              code: position_code,
+            },
+          },
         },
         include: {
           Employee: true,
         },
       });
-   const records=   (recordList||[]).map(ele=>{
+      const records = (recordList || []).map(ele => {
         let Employee = Object.assign({}, ele.Employee);
         delete ele.Employee;
         return {
           ...ele,
           ...Employee,
-        }
-      })
-      return responseMessage<CreateEmployeeDto>({records:records});
+        };
+      });
+      return responseMessage<CreateEmployeeDto>({ records: records });
     } catch (err) {
       return responseMessage(err, '查询失败', -1);
     }
@@ -213,11 +341,11 @@ async thereIsOne(session: CommonType.SessionInfo) {
         by: ['attendance_date'], // 按日期分组
         where: {
           Employee: {
-            projectToEmployee:{
+            projectToEmployee: {
               some: {
-                project_id: project_id
-              }
-            }
+                project_id: project_id,
+              },
+            },
           },
           attendance_date: {
             gte: dayjs(start_date).startOf('day').toDate(), // 开始日期
@@ -235,14 +363,14 @@ async thereIsOne(session: CommonType.SessionInfo) {
         by: ['attendance_date'], // 按日期分组
         where: {
           signStatus: {
-            in:['1','2','3']
+            in: ['1', '2', '3'],
           },
           Employee: {
-            projectToEmployee:{
+            projectToEmployee: {
               some: {
-                project_id: project_id
-              }
-            }
+                project_id: project_id,
+              },
+            },
           },
           attendance_date: {
             gte: dayjs(start_date).startOf('day').toDate(), // 开始日期
@@ -308,11 +436,11 @@ async thereIsOne(session: CommonType.SessionInfo) {
         Employee: {
           select: {
             price: true,
-            org:{
+            org: {
               select: {
-                id:true
-              }
-            }
+                id: true,
+              },
+            },
           },
 
         },
@@ -328,11 +456,11 @@ async thereIsOne(session: CommonType.SessionInfo) {
     let accumulated_wages: number = 0; // 当月的累计工资
     if (records.length) {
       let orgId = records[0].Employee.org.id;
-      price = records[0].Employee.price?records[0].Employee.price.toNumber() : 0;
+      price = records[0].Employee.price ? records[0].Employee.price.toNumber() : 0;
       const org = await this.prisma.organization.findUnique({
         where: {
           id: orgId,
-        }
+        },
       });
       // 获取本公司的正常天工作时长
       // 获取本公司加班工资倍数
@@ -343,9 +471,9 @@ async thereIsOne(session: CommonType.SessionInfo) {
       siginDay = records.length;
       // 本月累计加班时长
       records.forEach(ele => {
-        if(ele.check_in_time>1) {
-          let checkTime = ele.check_in_time*100-100;
-        overtime += checkTime/100;
+        if (ele.check_in_time > 1) {
+          let checkTime = ele.check_in_time * 100 - 100;
+          overtime += checkTime / 100;
         }
 
       });
@@ -375,15 +503,15 @@ async thereIsOne(session: CommonType.SessionInfo) {
     return responseMessage<any>(response);
   }
 
-async  update( data: UpdateAttendanceDto[]) {
+  async update(data: UpdateAttendanceDto[]) {
     try {
       const results = [];
       for (const singleData of data) {
         const record = await this.prisma.attendance.update({
-          where:{
+          where: {
             employee_id_attendance_date: {
               employee_id: singleData.employee_id,
-              attendance_date: dayjs(singleData.signInDate||new Date()).endOf('day').toDate()  ,
+              attendance_date: dayjs(singleData.signInDate || new Date()).endOf('day').toDate(),
             },
           },
           data: {
