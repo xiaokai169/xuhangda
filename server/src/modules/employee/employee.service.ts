@@ -351,7 +351,37 @@ export class EmployeeService {
       return responseMessage(null, '查询失败', -1);
     }
   }
+  async findSalary(dateStr: string) {
+    try {
+      let where = {};
+      const thatMonth = dayjs(dateStr).subtract(1, 'month').format('YYYY-MM');
+      let startDate = dayjs(thatMonth).startOf('month').toDate();
+      let endDate = dayjs(thatMonth).endOf('month').toDate();
+      where['is_del'] = '1';
+      // 获取今天的日期
+      const records = await this.prisma.employee.findMany({
+        where: where,
+        orderBy: {
+          createdAt: 'desc',
+        },
+          include: {
+            attendance:{
+              where: {
+                attendance_date:{
+                  gte: startDate,
+                  lt: endDate
 
+                }
+              }
+            }
+          }
+
+      });
+      return responseMessage<CommonType.PageResponse<ResponseEmployeetDto>>(records);
+    } catch (error) {
+      return responseMessage(null, '查询失败', -1);
+    }
+  }
 
   async findOne(id: string) {
     try {

@@ -32,6 +32,7 @@ import { PurchaseModule } from './modules/purchase/purchase.module';
 import winstonLogger from './config/winston.config';
 import {ScheduleModule} from '@nestjs/schedule'
 import { FinanceMangeModule } from './modules/finance-mange/finance-mange.module';
+import { SalarySheetModule } from './modules/salary-sheet/salary-sheet.module';
 @Module({
   imports: [
     OrganazationModule,
@@ -61,6 +62,7 @@ import { FinanceMangeModule } from './modules/finance-mange/finance-mange.module
     PurchaseModule,
     ScheduleModule.forRoot(),
     FinanceMangeModule,
+    SalarySheetModule,
   ],
   controllers: [],
 })

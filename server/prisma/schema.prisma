@@ -321,25 +321,12 @@ model attachment {
   company_id String?
 }
 
-model SalarySheet {
-  id           String         @id @default(uuid())
-  project      Project        @relation(fields: [projectId], references: [id])
-  projectId    String         @map("project_id")
-  salaryMonth  DateTime       @map("salary_month")
-  preparedAt   DateTime       @map("prepared_at")
-  records      SalaryRecord[] @relation("SheetRecords") // 添加关系名称
-  SalaryRecord SalaryRecord[]
-
-  @@map("salary_sheets")
-}
-
 model SalaryRecord {
-  id           String      @id @default(uuid())
-  sheet        SalarySheet @relation("SheetRecords", fields: [sheetId], references: [id]) // 对应关系名称
-  sheetId      String      @map("sheet_id")
+  id           String @id @default(uuid())
+  sheetId      String @map("sheet_id")
   // 员工基本信息
-  employeeName String      @map("employee_name") // 姓名
-  idNumber     String      @map("id_number") // 身份证编码
+  employeeName String @map("employee_name") // 姓名
+  idNumber     String @map("id_number") // 身份证编码
   phone        String // 联系方式
 
   // 工作周期
@@ -359,7 +346,6 @@ model SalaryRecord {
 
   // 代扣项目（关联表）
   deductions    Deduction[]
-  SalarySheet   SalarySheet? @relation(fields: [salarySheetId], references: [id])
   salarySheetId String?
 
   // 数据校验规则
@@ -394,6 +380,7 @@ model Employee {
   remarks                 String?
   is_del                  String              @default("1")
   bank_card               String?             @db.VarChar(50)
+  contract_code           String?             @db.VarChar(50)
   opening_bank            String?             @db.VarChar(100)
   // orgId
   org_id                  String              @db.VarChar(50)
@@ -411,6 +398,22 @@ model Employee {
   projectToEmployee       projectToEmployee[]
   createdAt               DateTime            @default(now())
   updatedAt               DateTime            @updatedAt
+  SalarySheet             SalarySheet[]
+}
+
+model SalarySheet {
+  id          String   @id @default(uuid())
+  salaryMonth DateTime @map("salary_month")
+  preparedAt  DateTime @map("prepared_at")
+  shouldPay   Decimal
+  actualPay   Decimal
+  employee_id String
+  emloyees    Employee @relation(fields: [employee_id], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([salaryMonth, employee_id], name: "salary_sheet_unique_employee_month")
+  @@map("salary_sheets")
 }
 
 model Project {
@@ -438,7 +441,6 @@ model Project {
   organization        Organization        @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projectToEmployee   projectToEmployee[]
   Project_log         Project_log[]
-  SalarySheet         SalarySheet[]
 }
 
 model Project_log {
@@ -457,11 +459,12 @@ model Project_log {
 }
 
 model projectToEmployee {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   project_id  String
-  projects    Project  @relation(fields: [project_id], references: [id])
+  projects    Project @relation(fields: [project_id], references: [id])
   employee_id String
-  emloyees    Employee @relation(fields: [employee_id], references: [id])
+
+  emloyees Employee @relation(fields: [employee_id], references: [id])
 
   @@unique([project_id, employee_id], map: "projectId_employee_id")
 }
