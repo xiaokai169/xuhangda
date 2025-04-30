@@ -29,6 +29,7 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   administrative_personnel: () => import("@/views/administrative/personnel/index.vue"),
   "administrative_post-manage": () => import("@/views/administrative/post-manage/index.vue"),
   "attendance-manage_attendance": () => import("@/views/attendance-manage/attendance/index.vue"),
+  "attendance-manage_salary-sheet": () => import("@/views/attendance-manage/salary-sheet/index.vue"),
   "company-page": () => import("@/views/company-page/index.vue"),
   features_captcha: () => import("@/views/features/captcha/index.vue"),
   features_colorthief: () => import("@/views/features/colorthief/index.vue"),

@@ -402,15 +402,17 @@ model Employee {
 }
 
 model SalarySheet {
-  id          String   @id @default(uuid())
-  salaryMonth DateTime @map("salary_month")
-  preparedAt  DateTime @map("prepared_at")
-  shouldPay   Decimal
-  actualPay   Decimal
-  employee_id String
-  emloyees    Employee @relation(fields: [employee_id], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(uuid())
+  salaryMonth     String   @map("salary_month")
+  withhold        Decimal? @db.Decimal(10, 2)
+  paymentOnBehalf Decimal? @db.Decimal(10, 2)
+  obtain          Decimal? @db.Decimal(10, 2)
+  shouldPay       Decimal  @db.Decimal(10, 2)
+  actualPay       Decimal  @db.Decimal(10, 2)
+  employee_id     String
+  emloyees        Employee @relation(fields: [employee_id], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@unique([salaryMonth, employee_id], name: "salary_sheet_unique_employee_month")
   @@map("salary_sheets")

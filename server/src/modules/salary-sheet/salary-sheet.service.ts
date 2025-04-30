@@ -4,35 +4,127 @@ import { UpdateSalarySheetDto } from './dto/update-salary-sheet.dto';
 import { PrismaService } from '@/modules/prisma/prisma.service';
 import { EmployeeService } from '@/modules/employee/employee.service';
 import dayjs from 'dayjs';
+import { responseMessage } from '@/utils';
+import xlsxObj from '@/utils/xlsxFile';
+import { CreateProjectLogDto } from '@/modules/project-log/dto/create-project-log.dto';
 
 @Injectable()
 export class SalarySheetService {
   constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService) {
 
   }
-  create(createSalarySheetDto: CreateSalarySheetDto) {
-    return 'This action adds a new salarySheet';
-  }
 
-  findAll() {
-    return `This action returns all salarySheet`;
-  }
-  async createSalary(){
-    const result = await this.EmployeeService.findSalary(String(dayjs('2025-05-01').format('YYYY-MM-DD'))); 
-    if(result.code == 200) {
-      result.data.forEach((ele:any)=>{
-        if(!ele.total) {
-          ele.total = 0;
-        }
-        ele.attendance.forEach((e:any)=>{
-          if(e.check_in_time!=null) {
-            ele.total+=e.check_in_time;
-          }
-        })
-      })
-      console.log(result.data);
+  async create(sheet: CreateSalarySheetDto) {
+    console.log(sheet);
+    try {
+      const result = await this.prisma.salarySheet.create({
+        data: {
+          employee_id: sheet.employee_id,
+          shouldPay: sheet.shouldPay,
+          actualPay: sheet.actualPay,
+          salaryMonth: sheet.salaryMonth,
+        },
+      });
+      return result;
+    } catch (error) {
+      if (error.code === 'P2002') {
+        // 检查触发的唯一约束字段
+        return '同一员工在同一个月已存在薪资记录，请勿重复添加';
+      }
     }
   }
+
+  async findAll(date: string) {
+    const result = await this.prisma.salarySheet.findMany({
+      where: {
+        salaryMonth: date,
+      },
+      include: {
+        emloyees: {
+          include: {
+            position_code_dict: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    const arr = result.map(ele => {
+      let emloyees = Object.assign({}, ele.emloyees);
+      delete ele.emloyees;
+      return {
+        positionName: emloyees.position_code_dict.name,
+        ...emloyees,
+        ...ele,
+
+      };
+    });
+    return responseMessage<CreateSalarySheetDto[]>({ records: arr });
+  }
+
+  async exportFile(date: string) {
+    const result = await this.prisma.salarySheet.findMany({
+      where: {
+        salaryMonth: date,
+      },
+      include: {
+        emloyees: {
+          include: {
+            position_code_dict: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    const arr = result.map(ele => {
+      let emloyees = Object.assign({}, ele.emloyees);
+      delete ele.emloyees;
+      return {
+        positionName: emloyees.position_code_dict.name,
+        ...emloyees,
+        ...ele,
+
+      };
+    });
+    return xlsxObj.salaryRecord(arr,date);
+  }
+
+  async createSalary(dateStr: string) {
+    const result = await this.EmployeeService.findSalary(String(dayjs('2025-05-01').format('YYYY-MM-DD')));
+    if (result.code == 200) {
+     try {
+       result.data.forEach((ele: any) => {
+         if (!ele.total) {
+           ele.total = 0;
+         }
+         ele.attendance.forEach((e: any) => {
+           if (e.check_in_time != null) {
+             ele.total += e.check_in_time;
+           }
+         });
+         // salaryMonth DateTime @map("salary_month")
+         // shouldPay   Decimal
+         // actualPay   Decimal
+         // employee_id String
+         this.create({
+           employee_id: ele.id,
+           shouldPay: ele.total,
+           actualPay: ele.total,
+           salaryMonth: dayjs(dateStr).format('YYYY-MM'),
+         });
+
+       });
+     }catch(error) {
+       console.log(error);
+     }
+    }
+  }
+
   findOne(id: number) {
     return `This action returns a #${id} salarySheet`;
   }

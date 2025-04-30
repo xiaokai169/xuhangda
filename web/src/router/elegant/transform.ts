@@ -175,6 +175,7 @@ const routeMap: RouteMap = {
   "administrative_post-manage": "/administrative/post-manage",
   "attendance-manage": "/attendance-manage",
   "attendance-manage_attendance": "/attendance-manage/attendance",
+  "attendance-manage_salary-sheet": "/attendance-manage/salary-sheet",
   "company-page": "/company-page",
   "features": "/features",
   "features_captcha": "/features/captcha",

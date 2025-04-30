@@ -125,7 +125,7 @@ async function attendanceRecord(param: Param) {
   headerRow.values = [
     '编号', '姓名', '身份证编码', '联系方式', '工种',
     ...Array.from({ length: 31 }, (_, i) => i + 1),
-    '出勤天数', '确认人', '备注'
+    '出勤天数', '确认人', '备注',
   ];
   headerRow.eachCell(cell => Object.assign(cell, headerStyle));
   /* 添加示例数据（实际应从数据库获取） */
@@ -149,10 +149,10 @@ async function attendanceRecord(param: Param) {
   const firstRow = worksheet.getRow(1);
 
   // 设置第一行所有单元格的字体大小
-  firstRow.eachCell({ includeEmpty: true }, function (cell) {
+  firstRow.eachCell({ includeEmpty: true }, function(cell) {
     cell.font = {
       ...cell.font,
-      size: 18
+      size: 18,
     };
   });
   /* 添加合计行 */
@@ -176,6 +176,180 @@ async function attendanceRecord(param: Param) {
   return await workbook.xlsx.writeBuffer();
 }
 
+function setStyleHerder(arr, w) {
+  arr.forEach(cell => {
+    w.mergeCells(cell.cells);
+    const title = w.getCell(cell.code);
+    title.value = cell.str;
+    if (cell.font) {
+      title.font = cell.font;
+    }
+    if (cell.alignment) {
+      title.alignment = cell.alignment;
+    }
+  });
+}
+
+async function salaryRecord(salaries, date: string) {
+  try {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('工资表');
+// /* 定义列结构 */
+    worksheet.columns = [
+      { header: '编号', key: 'index', width: 6 },
+      { header: '姓名', key: 'name', width: 10 },
+      { header: '身份证编码', key: 'idNumber', width: 30 },
+      { header: '联系方式', key: 'phone', width: 20 },
+      { header: '工种', key: 'positionName', width: 12 },
+      { header: '进场日期', key: 'entryDate', width: 12 },
+      { header: '退厂日期', key: 'exitDate', width: 12 },
+      { header: '应发工资', key: 'shouldPay', width:10 },
+      // { header: '扣款项目', key: 'type', width: 8 },
+      { header: '代扣', key: 'withhold', width: 10 },
+      { header: '代缴', key: 'paymentOnBehalf', width: 10 },
+      { header: '借支', key: 'obtain', width: 10 },
+      { header: '实发工资', key: 'actualPay', width: 10 },
+      { header: '银行卡号', key: 'bank_card', width: 25 },
+      { header: '劳务合同编码', key: 'contract_code', width: 20 },
+      { header: '确认人', key: 'type', width: 12 },
+    ];
+    setStyleHerder([
+      // 主标题
+      {
+        cells: 'A1:O1',
+        code: 'A1',
+        str: `陕西镇安抽水蓄能电站农民工工资支付申请表${dayjs(date).format('YYYY年MM月')}`,
+        font: { bold: true, size: 16 },
+        alignment: { vertical: 'middle', horizontal: 'center' },
+      },
+      // 二级标题
+      {
+        cells: 'A2:O2',
+        code: 'A2',
+        str: `支付周期：${dayjs(date).startOf('day').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('day').format('YYYY年MM月DD日')}`,
+        font: { bold: true, size: 12 },
+        alignment: { vertical: 'middle', horizontal: 'center' },
+      },
+      // 三级标题
+      {
+        cells: 'A3:F3',
+        code: 'A3',
+        str: `合同名称：陕西镇安抽水蓄能电站土建及金属安装工程`,
+        font: { bold: true, size: 12 },
+      },
+      { cells: 'M3:O3', code: 'M3', str: `建设单位：陕西镇安抽水蓄能有限公司`, font: { bold: true, size: 12 } },
+      {
+        cells: 'A4:F4',
+        code: 'A4',
+        str: '施工单位：中国水利水电第三工程局有限公司陕西镇安抽水蓄能电站C1标项目部',
+        font: { bold: true, size: 12 },
+      },
+      { cells: 'M4:O4', code: 'M4', str: '分包部位：库周排水廊道、二区面板', font: { bold: true, size: 12 } },
+      {
+        cells: 'A5:F5',
+        code: 'A5',
+        str: `制表时间：${dayjs().format('YYYY年MM月DD日')}`,
+        font: { bold: true, size: 11 },
+      },
+      { cells: 'M5:O5', code: 'M5', str: `单位：元`, font: { bold: true, size: 11 } },
+    ], worksheet);
+    let arr = [{ code: 'A', str: '编号' }, { code: 'B', str: '姓名' }, { code: 'C', str: '身份证编码' }, {
+      code: 'D',
+      str: '联系方式',
+    }, { code: 'E', str: '工种' }, { code: 'F', str: '进场日期' }, { code: 'G', str: '退厂日期' }, {
+      code: 'H',
+      str: '应发工资',
+    }, { code: 'L', str: '实发工资' }, { code: 'M', str: '银行卡号' }, { code: 'N', str: '劳务合同编号' }, {
+      code: 'O',
+      str: '确认人',
+    }];
+    // [
+    // '编号', '姓名', '身份证编码', '联系方式', '工种',
+    //   '进场日期', '退厂日期','应发工资','扣款项目','', '','实发工资','银行卡号','劳务合同编号','确认人'
+    // ]
+    arr.forEach(cell => {
+      worksheet.mergeCells(`${cell.code}6:${cell.code}7`);
+      const c1 = worksheet.getCell(`${cell.code}6`);
+      c1.font = { bold: true, size: 11 };
+      c1.alignment = { vertical: 'middle', horizontal: 'center' };
+      c1.value = cell.str
+    });
+    worksheet.mergeCells(`I6:K6`);
+    const c1 = worksheet.getCell(`I6`);
+    c1.value = '扣款项目';
+    c1.font = { bold: true, size: 11 };
+    c1.alignment = { vertical: 'middle', horizontal: 'center' };
+    const cellVals = [{ code: 'I7', str: '代扣' }, { code: 'J7', str: '代缴' }, { code: 'K7', str: '借支' }];
+    cellVals.forEach(cell => {
+      const c1 = worksheet.getCell(`${cell.code}`);
+      c1.alignment = { vertical: 'middle', horizontal: 'center' };
+      c1.font = { bold: true, size: 11 };
+      c1.value = cell.str;
+    });
+    /* 设置全局样式 */
+    const headerStyle = {
+      font: { bold: true, size: 12 },
+      alignment: { vertical: 'middle', horizontal: 'center' },
+
+    };
+    const currentRow = worksheet.getRow(1);
+    currentRow.height = 40;
+    /* 添加表头样式 */
+    const headerRow = worksheet.getRow(6);
+    // headerRow.values = [
+    //   '编号', '姓名', '身份证编码', '联系方式', '工种',
+    //   '进场日期', '退厂日期','应发工资','扣款项目','', '','实发工资','银行卡号','劳务合同编号','确认人'
+    // ];
+    // headerRow.eachCell(cell => Object.assign(cell, headerStyle));
+    /* 添加示例数据（实际应从数据库获取） */
+    const sampleData = salaries;
+    // 处理数据行
+    sampleData.forEach((rowData,index) => {
+      const row = worksheet.addRow({
+        index: index+1,
+        ...rowData,
+        actualPay:Number(rowData.actualPay),
+        shouldPay:Number(rowData.shouldPay),
+      });
+
+      // 设置数据行样式
+      row.eachCell(cell => {
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        // @ts-ignore
+        cell.border = headerStyle.border;
+      });
+    });
+    const firstRow = worksheet.getRow(1);
+
+    // 设置第一行所有单元格的字体大小
+    firstRow.eachCell({ includeEmpty: true }, function(cell) {
+      cell.font = {
+        ...cell.font,
+        size: 18,
+      };
+    });
+    /* 添加合计行 */
+    // @ts-ignore
+    const totalRow = worksheet.addRow([
+      '分包单位申请金额小计 （盖章）', '', '', '', '',
+    ]);
+    worksheet.mergeCells(`A${totalRow.number}:E${totalRow.number}`);
+
+    totalRow.font = { bold: true };
+    totalRow.eachCell(cell => cell.alignment = { vertical: 'middle', horizontal: 'center' });
+
+
+    const footerRow2 = worksheet.addRow([]);
+    worksheet.mergeCells(`A${footerRow2.number}:O${footerRow2.number}`);
+    footerRow2.getCell(1).value = '单位（盖章）：                         工区负责人审核：                         日期：';
+    setRangeBorder(worksheet, `A1:O${sampleData.length + 9}`);
+    const buffer: any = await workbook.xlsx.writeBuffer();
+    return buffer;
+  } catch (err) {
+    console.log(err);
+  }
+}
+
 export default {
-  attendanceRecord,
+  attendanceRecord, salaryRecord,
 };

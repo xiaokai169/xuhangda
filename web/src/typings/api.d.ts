@@ -409,7 +409,7 @@ declare namespace Api {
       age?: string;
       idNumber?: string;
       org_id?: string;
-      project_id?:string;
+      project_id?: string;
       address?: string;
       phone?: string;
       price?: number | null;
@@ -491,6 +491,23 @@ declare namespace Api {
       phone: string;
       signStatus: string;
     };
+
+    type SalaryType = Common.CommonRecord<{
+      name: string;
+      idNumber: string;
+      phone: string;
+      positionName: string;
+      entryDate: string;
+      exitDate: string;
+      shouldPay: string;
+      actualPay: string;
+      withhold?: string | null;
+      paymentOnBehalf?: string | null;
+      obtain?: string | null;
+      bank_card?: string;
+      opening_bank?: string;
+      contract_code: string;
+    }>;
   }
   /** @description: 智能行政 */
   namespace Administrative {

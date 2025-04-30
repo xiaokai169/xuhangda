@@ -145,6 +145,15 @@ export const generatedRoutes: GeneratedRoute[] = [
           title: 'attendance-manage_attendance',
           i18nKey: 'route.attendance-manage_attendance'
         }
+      },
+      {
+        name: 'attendance-manage_salary-sheet',
+        path: '/attendance-manage/salary-sheet',
+        component: 'view.attendance-manage_salary-sheet',
+        meta: {
+          title: 'attendance-manage_salary-sheet',
+          i18nKey: 'route.attendance-manage_salary-sheet'
+        }
       }
     ]
   },

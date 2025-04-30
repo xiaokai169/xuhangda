@@ -73,13 +73,11 @@ export class AttendanceController {
   async exportAttendanceRecordsMonth(@Res() res: Response,@Param('dateStr') dateStr?: string) {
       // 模拟从数据库查询数据（替换为实际数据库查询）
       const buffer:any= await this.attendanceService.exportAttendanceRecordsMonth(dateStr);
-    console.log(buffer.length);
     let date = dateStr?dayjs(dateStr).format('YYYY年MM月'):dayjs().format('YYYY年MM月');
-    console.log(date);
-    let str = 'attachment; filename=考勤记录.xlsx';
+    let str = `attachment; filename=${date}考勤记录.xlsx`;
       res.set({
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': 'attachment; filename=workers.xlsx',
+        'Content-Disposition': str,
         'Content-Length': buffer.length
       });
       res.end(buffer);

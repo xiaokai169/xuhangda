@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import BlogLog from './modules/blog-log.vue';
+// import BlogLog from './modules/blog-log.vue';
 import HeaderBanner from './modules/header-banner.vue';
-import ProjectNews from './modules/project-news.vue';
+// import ProjectNews from './modules/project-news.vue';
 import StatisticChart from './modules/statistic-card.vue';
 </script>
 
@@ -11,7 +11,8 @@ import StatisticChart from './modules/statistic-card.vue';
     <HeaderBanner />
     <!-- 统计卡片 -->
     <StatisticChart />
-    <ARow :gutter="[16, 16]">
+    <!--
+ <ARow :gutter="[16, 16]">
       <ACol :span="24" :lg="14">
         <BlogLog />
       </ACol>
@@ -19,5 +20,6 @@ import StatisticChart from './modules/statistic-card.vue';
         <ProjectNews />
       </ACol>
     </ARow>
+-->
   </ASpace>
 </template>
