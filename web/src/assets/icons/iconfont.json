@@ -1,0 +1,93 @@
+{
+  "id": "4913199",
+  "name": "旭航达",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "11891841",
+      "name": "unknownfile",
+      "font_class": "unknownfile",
+      "unicode": "e677",
+      "unicode_decimal": 58999
+    },
+    {
+      "icon_id": "1453455",
+      "name": "pdf",
+      "font_class": "pdf",
+      "unicode": "e60b",
+      "unicode_decimal": 58891
+    },
+    {
+      "icon_id": "1453456",
+      "name": "ppt",
+      "font_class": "ppt",
+      "unicode": "e60c",
+      "unicode_decimal": 58892
+    },
+    {
+      "icon_id": "4318807",
+      "name": "mp3",
+      "font_class": "mp",
+      "unicode": "e6c2",
+      "unicode_decimal": 59074
+    },
+    {
+      "icon_id": "4628497",
+      "name": "WORD",
+      "font_class": "WORD",
+      "unicode": "e640",
+      "unicode_decimal": 58944
+    },
+    {
+      "icon_id": "6808518",
+      "name": "Excel",
+      "font_class": "Excel",
+      "unicode": "edde",
+      "unicode_decimal": 60894
+    },
+    {
+      "icon_id": "7684653",
+      "name": "txt",
+      "font_class": "txt",
+      "unicode": "e66c",
+      "unicode_decimal": 58988
+    },
+    {
+      "icon_id": "11641881",
+      "name": "视频",
+      "font_class": "shipin",
+      "unicode": "e622",
+      "unicode_decimal": 58914
+    },
+    {
+      "icon_id": "12904101",
+      "name": "JSON",
+      "font_class": "JSON",
+      "unicode": "e613",
+      "unicode_decimal": 58899
+    },
+    {
+      "icon_id": "12904102",
+      "name": "JS",
+      "font_class": "JS",
+      "unicode": "e614",
+      "unicode_decimal": 58900
+    },
+    {
+      "icon_id": "24534620",
+      "name": "空文件夹",
+      "font_class": "kongwenjianjia",
+      "unicode": "e652",
+      "unicode_decimal": 58962
+    },
+    {
+      "icon_id": "35532407",
+      "name": "空文件夹",
+      "font_class": "kongwenjianjia1",
+      "unicode": "e615",
+      "unicode_decimal": 58901
+    }
+  ]
+}

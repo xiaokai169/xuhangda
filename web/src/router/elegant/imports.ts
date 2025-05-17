@@ -45,6 +45,7 @@ export const views: Record<LastLevelRouteKey, RouteComponent | (() => Promise<Ro
   "features_vue-directive": () => import("@/views/features/vue-directive/index.vue"),
   "features_vue-office": () => import("@/views/features/vue-office/index.vue"),
   features_waterfall: () => import("@/views/features/waterfall/index.vue"),
+  "file-manage_file-list": () => import("@/views/file-manage/file-list/index.vue"),
   home: () => import("@/views/home/index.vue"),
   "project-manage_project": () => import("@/views/project-manage/project/index.vue"),
   "project-manage_project_modules_employee-modal": () => import("@/views/project-manage/project/modules/employee-modal/index.vue"),

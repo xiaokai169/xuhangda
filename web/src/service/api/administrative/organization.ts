@@ -24,7 +24,7 @@ export const getOrganazationList = (params?: Api.Administrative.OrganizationSear
  * @description: 查询组织详情
  */
 export const getOrganazationDetail = (params: Pick<Api.Common.CommonRecord, 'id'>) =>
-  request<Api.Administrative.Organization>({ url: baseURL, params });
+  request<Api.Administrative.Organization>({ url: `${baseURL}/${params.id}` });
 
 /**
  * @param {Api.Administrative.SaveOrganization} body

@@ -20,6 +20,7 @@ import { ApiBody, ApiConsumes, ApiOkResponse, ApiOperation } from '@nestjs/swagg
 import { FileUploadDto, SingleFileResponseDto } from '@/modules/file-upload/dto';
 import { ResponseEmployeetDto } from '@/modules/employee/dto/resource-employee.dto';
 import { User } from '@/common/decorators/user.decorator';
+import { ParamsPurchaseDto } from '@/modules/purchase/dto/params-purchase.dto';
 
 @Controller('purchases')
 export class PurchaseController {
@@ -33,8 +34,8 @@ export class PurchaseController {
 
   // 获取所有采购记录
   @Get()
-  findAll() {
-    return this.purchaseService.findAll();
+  findAll(@Query() params:ParamsPurchaseDto) {
+    return this.purchaseService.findAll(params);
   }
   @Get('/excel')
   async exportWorkers(@Query() params:ParamsEmployeeDto,@Res() res: Response) {

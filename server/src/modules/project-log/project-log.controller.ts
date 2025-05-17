@@ -36,4 +36,5 @@ export class ProjectLogController {
   remove(@Param('id') id: string) {
     return this.projectLogService.remove(+id);
   }
+
 }

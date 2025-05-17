@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // import BlogLog from './modules/blog-log.vue';
+
 import HeaderBanner from './modules/header-banner.vue';
 // import ProjectNews from './modules/project-news.vue';
 import StatisticChart from './modules/statistic-card.vue';

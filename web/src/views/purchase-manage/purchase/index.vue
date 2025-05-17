@@ -51,6 +51,12 @@ const {
   },
   columns: () => [
     {
+      key: 'project_name',
+      dataIndex: 'project_name',
+      title: '项目',
+      align: 'center',
+    },
+    {
       key: 'name',
       dataIndex: 'name',
       title: '采购名称',
@@ -117,13 +123,10 @@ const {
 const { drawerVisible, operateType, handleAdd, handleEdit, checkedRowKeys, onDeleted } = useTableOperate(data, getData);
 const exportFn = () => {
   purchaseExprot(searchParams).then(res => {
-    console.log(res);
-    console.log('Data type:', res.data.constructor.name);
-    download(res);
+    download(res, '采购表');
   });
 };
 const importFn = async (file: any) => {
-  console.log('导入');
   if (!file.file) return;
   const formData = new FormData();
   formData.append('file', file.file);

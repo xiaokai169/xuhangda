@@ -2,29 +2,57 @@
 import { assign, random } from 'lodash-es';
 import { onMounted, reactive, ref } from 'vue';
 
+import { getProjectList, getProjectStatisList } from '@/service/api';
+import { useAuthStore } from '@/store/modules/auth';
+
 import ChartCard from './chart-card.vue';
 
 defineOptions({
   name: 'SalesVolume',
 });
+const authStore = useAuthStore();
 
 // 数据加载状态
 const loading = ref(false);
 
 const state = reactive({
   total: 0,
-  daily: 0,
-  week: 0,
-  completionRate: 0,
+  totalPrice: 0,
+  totalTime: 0,
+  personProce: 0,
+  expenditureForProcurement: 0,
 });
-
+const projectNum = ref<any>(0);
+const getProjectListNum = () => {
+  getProjectList({ org_id: authStore.userInfo.orgId }).then((res: any) => {
+    projectNum.value = res.data.records.length || 0;
+  });
+};
+getProjectListNum();
+const totalPrice = ref<number>(0);
+const personProce = ref<number>(0);
+const expenditureForProcurement = ref<number>(0);
+const totalTime = ref<number>(0);
+const projectAll = () => {
+  getProjectStatisList().then((res: any) => {
+    (res.data.records || []).forEach((ele: any) => {
+      expenditureForProcurement.value += Number(ele.expenditureForProcurement);
+      totalPrice.value += Number(ele.expenditureForProcurement) + Number(ele.naturalWages) + Number(ele.overtimeWage);
+      personProce.value += Number(ele.naturalWages) + Number(ele.overtimeWage);
+      totalTime.value += Number(ele.totalTime);
+    });
+  });
+};
+projectAll();
 // 更新数据
 const updateState = () => {
+  getProjectListNum();
   assign(state, {
-    total: random(100000, 100000000),
-    daily: random(-100, 100),
-    week: random(-100, 100),
-    completionRate: random(1, 100),
+    total: projectNum.value,
+    totalPrice: totalPrice.value,
+    totalTime: totalTime.value,
+    personProce: personProce.value,
+    expenditureForProcurement: expenditureForProcurement.value,
   });
 };
 
@@ -43,7 +71,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <ChartCard title="总销售额" :total="state.total" :loading="loading" prefix="¥">
+  <ChartCard title="项目数量" :total="projectNum" :loading="loading">
     <template #extra>
       <ATooltip title="重新加载">
         <div class="cursor-pointer" @click="reloadComponent">
@@ -52,28 +80,21 @@ onMounted(() => {
       </ATooltip>
     </template>
     <template #footer>
-      <CountTo
-        prefix="前年同期业绩完成率："
-        suffix="%"
-        :end-value="state.completionRate"
-        class="text-12px text-black dark:text-white"
-      />
+      <CountTo prefix="人员总工时：" :end-value="state.totalTime" class="text-12px text-black dark:text-white" />
     </template>
     <div class="h-[60px]">
       <ASpace>
-        <CountTo prefix="日同比：" :end-value="state.daily" suffix="%" class="text-12px text-black dark:text-white" />
-        <SvgIcon
-          :icon="state.daily >= 0 ? 'ri:arrow-up-fill' : 'ri:arrow-down-fill'"
-          :style="{
-            color: state.daily >= 0 ? '#3f8600' : '#cf1322',
-          }"
+        <CountTo prefix="项目总支出：" :end-value="state.totalPrice" class="text-12px text-black dark:text-white" />
+
+        <CountTo
+          prefix="人员工资支出："
+          :end-value="state.personProce"
+          class="m-l-12px text-12px text-black dark:text-white"
         />
-        <CountTo prefix="周同比：" :end-value="state.week" suffix="%" class="text-12px text-black dark:text-white" />
-        <SvgIcon
-          :icon="state.week >= 0 ? 'ri:arrow-up-fill' : 'ri:arrow-down-fill'"
-          :style="{
-            color: state.week >= 0 ? '#3f8600' : '#cf1322',
-          }"
+        <CountTo
+          prefix="采购支出："
+          :end-value="state.expenditureForProcurement"
+          class="m-l-12px text-12px text-black dark:text-white"
         />
       </ASpace>
       <ADivider />

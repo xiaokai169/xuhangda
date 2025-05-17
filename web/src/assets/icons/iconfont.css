@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 4913199 */
+  src: url('iconfont.woff2?t=1746524983856') format('woff2'),
+       url('iconfont.woff?t=1746524983856') format('woff'),
+       url('iconfont.ttf?t=1746524983856') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-unknownfile:before {
+  content: "\e677";
+}
+
+.icon-pdf:before {
+  content: "\e60b";
+}
+
+.icon-ppt:before {
+  content: "\e60c";
+}
+
+.icon-mp:before {
+  content: "\e6c2";
+}
+
+.icon-WORD:before {
+  content: "\e640";
+}
+
+.icon-Excel:before {
+  content: "\edde";
+}
+
+.icon-txt:before {
+  content: "\e66c";
+}
+
+.icon-shipin:before {
+  content: "\e622";
+}
+
+.icon-JSON:before {
+  content: "\e613";
+}
+
+.icon-JS:before {
+  content: "\e614";
+}
+
+.icon-kongwenjianjia:before {
+  content: "\e652";
+}
+
+.icon-kongwenjianjia1:before {
+  content: "\e615";
+}
+

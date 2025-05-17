@@ -48,6 +48,8 @@ declare module "@elegant-router/types" {
     "features_vue-directive": "/features/vue-directive";
     "features_vue-office": "/features/vue-office";
     "features_waterfall": "/features/waterfall";
+    "file-manage": "/file-manage";
+    "file-manage_file-list": "/file-manage/file-list";
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
     "login": "/login";
@@ -107,6 +109,7 @@ declare module "@elegant-router/types" {
     | "attendance-manage"
     | "company-page"
     | "features"
+    | "file-manage"
     | "home"
     | "iframe-page"
     | "login"
@@ -161,6 +164,7 @@ declare module "@elegant-router/types" {
     | "features_vue-directive"
     | "features_vue-office"
     | "features_waterfall"
+    | "file-manage_file-list"
     | "home"
     | "project-manage_project"
     | "project-manage_project_modules_employee-modal"

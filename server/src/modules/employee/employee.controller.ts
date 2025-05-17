@@ -60,7 +60,6 @@ export class EmployeeController {
   @Get('/excel')
   async exportWorkers(@Query() params:ParamsEmployeeDto,@Res() res: Response) {
     // 模拟从数据库查询数据（替换为实际数据库查询）
-
     const buffer:any= await this.employeeService.exportWorkersToExcel(params);
     res.set({
       'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

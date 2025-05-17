@@ -5,11 +5,11 @@ import { CreatePurchaseDto } from './dto/create-purchase.dto';
 import { UpdatePurchaseDto } from './dto/update-purchase.dto';
 import { responseMessage } from '@/utils';
 import { PurchaseResponseDto } from './dto/purchase-response.dto';
-import { ParamsEmployeeDto } from '@/modules/employee/dto/params-employee.dto';
 import * as ExcelJS from 'exceljs';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
 import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
+import { ParamsPurchaseDto } from '@/modules/purchase/dto/params-purchase.dto';
 
 @Injectable()
 export class PurchaseService {
@@ -24,8 +24,33 @@ export class PurchaseService {
   }
 
   // 查询所有采购记录
-  async findAll() {
-  const records=await  this.prisma.purchase.findMany();
+  async findAll(params?:ParamsPurchaseDto) {
+  const records=await  this.prisma.purchase.findMany({
+    where: {
+      name:{
+        contains:params?params.name||'':'',
+      },
+
+    },
+    include:{
+      project:{
+        select:{
+          project_name:true
+        }
+      }
+    },
+    orderBy:{
+      purchase_date:'desc'
+    }
+  });
+   records.forEach(record => {
+      if(record.project&&record.project.project_name){
+        if(!record['project_name']){
+          record['project_name'] = ''
+        }
+        record['project_name'] = record.project.project_name
+      }
+    })
     return responseMessage<any>(({
       records,
     }))
@@ -219,10 +244,10 @@ export class PurchaseService {
     if (!flag) {
       return responseMessage(null, 'id不存在', -1);
     }
-    const {name,amount,manufacturer,purchase_date,quantity,remarks} = updatePurchaseDto;
+    const {name,amount,manufacturer,purchase_date,quantity,remarks,projectId} = updatePurchaseDto;
     const result =await this.prisma.purchase.update({
       where: { id },
-      data:{name,amount,manufacturer,purchase_date,quantity,remarks},
+      data:{name,amount,manufacturer,purchase_date:dayjs(purchase_date).toDate(),quantity,remarks,projectId},
     });
     return responseMessage<PurchaseResponseDto>(result)
   }

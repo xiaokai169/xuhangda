@@ -33,6 +33,8 @@ import winstonLogger from './config/winston.config';
 import {ScheduleModule} from '@nestjs/schedule'
 import { FinanceMangeModule } from './modules/finance-mange/finance-mange.module';
 import { SalarySheetModule } from './modules/salary-sheet/salary-sheet.module';
+import { FileSystemModule } from './modules/file-system/file-system.module';
+import { ProjectStatistsModule } from './modules/project-statists/project-statists.module';
 @Module({
   imports: [
     OrganazationModule,
@@ -63,6 +65,8 @@ import { SalarySheetModule } from './modules/salary-sheet/salary-sheet.module';
     ScheduleModule.forRoot(),
     FinanceMangeModule,
     SalarySheetModule,
+    FileSystemModule,
+    ProjectStatistsModule,
   ],
   controllers: [],
 })

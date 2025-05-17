@@ -396,6 +396,9 @@ declare namespace Api {
       assessmentScore: string;
       exitDate: string;
       entryDate: string;
+      contract_code?: string;
+      opening_bank?: string;
+      bank_card?: string;
       org?: { name: string };
       project?: { name: string };
       employee_status_dict?: { name: string };
@@ -419,6 +422,9 @@ declare namespace Api {
       position_code?: string;
       employee_status?: string;
       employee_category?: string;
+      contract_code?: string;
+      opening_bank?: string;
+      bank_card?: string;
       entry_date?: string;
       exit_date?: string;
       remarks?: string;
@@ -453,6 +459,7 @@ declare namespace Api {
     };
     type PurchaseList = {
       name: string;
+      project_name?: string;
       purchase_date: string;
       manufacturer: string;
       quantity: string;

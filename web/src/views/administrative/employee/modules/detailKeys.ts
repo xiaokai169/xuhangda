@@ -75,6 +75,18 @@ const obj: any = {
     lg: 24,
     labelCol: { lg: 2 },
   },
+  bank_card: {
+    type: 'text',
+    title: '银行卡号',
+  },
+  opening_bank: {
+    type: 'text',
+    title: '开户行地址',
+  },
+  contract_code: {
+    type: 'text',
+    title: '劳动合同编号',
+  },
   entryDate: {
     type: 'date',
     title: '进场时间',

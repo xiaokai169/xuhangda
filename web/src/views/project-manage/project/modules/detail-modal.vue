@@ -2,10 +2,8 @@
 import { SimpleScrollbar } from '@sa/materials';
 import dayjs from 'dayjs';
 import { ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 
-import { useAntdForm } from '@/hooks/common/form';
-import { getAttendanceDetail, getAttendancetList, getEmployeetList, getProjectDetail } from '@/service/api';
+import { getAttendanceDetail, getEmployeetList } from '@/service/api';
 
 import DayAttendance from './day-attendance-modal.vue';
 
@@ -89,11 +87,12 @@ watch(visible, () => {
         </ACol>
       </ARow>
       <ARow class="m-b-24px">
-        <ACol :lg="12" :xs="24" class="flex">
+        <ACol :lg="12" :xs="12" class="flex">
           <p>项目状态：</p>
           <p>{{ rowData.status_dict.name }}</p>
         </ACol>
       </ARow>
+
       <ACalendar>
         <template #dateCellRender="{ current }">
           <div

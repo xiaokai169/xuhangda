@@ -106,8 +106,6 @@ export class ProjectLogService {
   async update(id: number, updateProjectLogDto: UpdateProjectLogDto) {
     try {
       const { projectId, date, content, recorder, attachments, weather } = updateProjectLogDto;
-      console.log(attachments);
-      console.log(updateProjectLogDto);
       const result = await this.prisma.project_log.update({
         where: { id },
         data: {
@@ -123,4 +121,5 @@ export class ProjectLogService {
   remove(id: number) {
     return `This action removes a #${id} projectLog`;
   }
+
 }

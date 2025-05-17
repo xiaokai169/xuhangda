@@ -298,6 +298,7 @@ model FixedAsset {
 model Purchase {
   id            String        @id @default(uuid())
   org_id        String?
+  projectId     String?
   name          String        @db.VarChar(50) // 采购名称
   unit          String?       @db.VarChar(50) // 采购名称
   purchase_date DateTime // 采购日期
@@ -309,6 +310,7 @@ model Purchase {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @default(now())
   org           Organization? @relation(fields: [org_id], references: [id])
+  project       Project?      @relation(fields: [projectId], references: [id])
   // @@unique(["purchase_date","name","price","amount"])
 }
 
@@ -419,30 +421,45 @@ model SalarySheet {
 }
 
 model Project {
-  id                  String              @id @default(uuid())
-  project_name        String              @unique(map: "project_project_name") @db.VarChar(100)
-  start_date          String?             @db.VarChar(30)
-  end_date            String?             @db.VarChar(30)
+  id                  String               @id @default(uuid())
+  project_name        String               @unique(map: "project_project_name") @db.VarChar(100)
+  start_date          String?              @db.VarChar(30)
+  end_date            String?              @db.VarChar(30)
   org_id              String
-  project_status      String              @db.VarChar(10)
-  is_del              String              @db.VarChar(5)
-  leader_id           String?             @db.VarChar(30)
-  project_description String?             @db.VarChar(200)
-  priority            String              @db.VarChar(10)
-  budget              Decimal?            @db.Decimal(10, 2)
-  actual_cost         Decimal?            @db.Decimal(10, 2)
-  progress            String?             @db.VarChar
-  customer            String?             @db.VarChar(30)
+  project_status      String               @db.VarChar(10)
+  is_del              String               @db.VarChar(5)
+  leader_id           String?              @db.VarChar(30)
+  project_description String?              @db.VarChar(200)
+  priority            String               @db.VarChar(10)
+  budget              Decimal?             @db.Decimal(10, 2)
+  actual_cost         Decimal?             @db.Decimal(10, 2)
+  progress            String?              @db.VarChar
+  customer            String?              @db.VarChar(30)
   contract_id         String?
-  remarks             String?             @db.VarChar(200)
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @default(now())
+  remarks             String?              @db.VarChar(200)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @default(now())
   Employee_id         String?
-  status_dict         Dictionary          @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
-  priority_dict       Dictionary          @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
-  organization        Organization        @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  status_dict         Dictionary           @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
+  priority_dict       Dictionary           @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
+  organization        Organization         @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projectToEmployee   projectToEmployee[]
   Project_log         Project_log[]
+  Purchase            Purchase[]
+  project_statistics  project_statistics[]
+}
+
+model project_statistics {
+  id                        String   @id @default(uuid())
+  projectId                 String   @unique
+  employeeNum               Int
+  totalTime                 Decimal? @db.Decimal(10, 2)
+  overtimeWage              Decimal? @db.Decimal(10, 2)
+  naturalWages              Decimal? @db.Decimal(10, 2)
+  expenditureForProcurement Decimal? @db.Decimal(10, 2)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  project                   Project  @relation(fields: [projectId], references: [id])
 }
 
 model Project_log {

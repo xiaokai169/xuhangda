@@ -18,7 +18,7 @@ export function setupLoading() {
     'right-0 bottom-0 animate-delay-1500',
   ];
 
-  const logoWithClass = systemLogo.replace('<svg', `<svg class="size-128px text-primary"`);
+  const logoWithClass = systemLogo.replace('<svg', `<svg class="size-128px text-primary " style="border-raduis:50%"`);
 
   const dot = loadingClasses
     .map(item => {
@@ -30,11 +30,11 @@ export function setupLoading() {
 <div class="fixed-center flex-col" style="${primaryColor}">
   ${logoWithClass}
   <div class="w-56px h-56px my-36px">
-    <div class="relative h-full animate-spin">
+    <div class="relative h-full animate-spin" >
       ${dot}
     </div>
   </div>
-  <h2 class="text-28px font-500 text-#646464">Vue3 Admin</h2>
+  <h2 class="text-28px font-500 text-#646464">陕西旭航达建设工程有限公司</h2>
 </div>`;
 
   const app = document.getElementById('app');

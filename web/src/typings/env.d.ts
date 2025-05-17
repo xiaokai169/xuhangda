@@ -27,6 +27,7 @@ declare namespace Env {
     readonly VITE_ICON_LOCAL_PREFIX: 'local-icon';
     /** backend service base url */
     readonly VITE_SERVICE_BASE_URL: string;
+    readonly VITE_SERVICE_PROXY_URL: string;
     /**
      * success code of backend service
      *

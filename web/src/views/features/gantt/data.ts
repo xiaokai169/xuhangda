@@ -3,7 +3,7 @@ import type { Task } from 'dhtmlx-gantt';
 export const ganttTasks: Task[] = [
   {
     id: 1,
-    text: 'Vue3 Admin 开发周期',
+    text: '陕西旭航达建设工程有限公司',
     type: 'project',
     progress: 0,
     open: true,

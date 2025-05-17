@@ -1,6 +1,5 @@
 <script setup lang="tsx">
-import { Button, Input, Modal, Radio, Tag } from 'ant-design-vue';
-import { Group } from 'ant-design-vue/es/radio';
+import { Button, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import { eq } from 'lodash-es';
 import { ref } from 'vue';
@@ -11,18 +10,13 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import {
-  createAttendance,
-  ExportAttendanceRecordsMonth,
-  getAttendancetList,
-  getDict,
-  getOrganazationList,
-} from '@/service/api';
+import { ExportAttendanceRecordsMonth, getAttendancetList, getDict, getOrganazationList } from '@/service/api';
 import { download } from '@/utils/index';
 
 import DetailModal from './modules/detail-modal.vue';
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
+import XlsxModal from './modules/xlsx-modal.vue';
 defineOptions({
   name: 'Attendance',
 });
@@ -243,34 +237,35 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
   });
 const { drawerVisible, operateType } = useTableOperate(data, getData);
 const detailFlag = ref<boolean | undefined>(false);
+const xlsxVisible = ref<boolean | undefined>(false);
 const selectList = ref<any>([]);
 const operationFn = (item: any) => {
   detailFlag.value = true;
   selectList.value = [item];
 };
-const signClick = (lists: any, signStatus: string, date?: string | undefined) => {
-  loading.value = true;
-  const arr: any = lists.map((item: any) => {
-    return {
-      employee_id: item.id,
-      signStatus: signStatus === '4' ? '1' : signStatus,
-      org_id: item.org.id,
-      project_id: item.projectToEmployee[0].project_id,
-      overtime_hours: signStatus === '4' ? item.overtime_hours : 0,
-      signInDate: date,
-    };
-  });
-  createAttendance(arr)
-    .then(res => {
-      if (!res.error) {
-        window.$message?.success($t(`${dictObj[signStatus].text}`));
-        getDataByPage();
-      }
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-};
+// const signClick = (lists: any, signStatus: string, date?: string | undefined) => {
+//   loading.value = true;
+//   const arr: any = lists.map((item: any) => {
+//     return {
+//       employee_id: item.id,
+//       signStatus: signStatus === '4' ? '1' : signStatus,
+//       org_id: item.org.id,
+//       project_id: item.projectToEmployee[0].project_id,
+//       overtime_hours: signStatus === '4' ? item.overtime_hours : 0,
+//       signInDate: date,
+//     };
+//   });
+//   createAttendance(arr)
+//     .then(res => {
+//       if (!res.error) {
+//         window.$message?.success($t(`${dictObj[signStatus].text}`));
+//         getDataByPage();
+//       }
+//     })
+//     .finally(() => {
+//       loading.value = false;
+//     });
+// };
 const signClickAll = () => {
   if (!employeesList.length) {
     window.$message?.warning('请先勾选需要操作的人员');
@@ -280,8 +275,8 @@ const signClickAll = () => {
   detailFlag.value = true;
 };
 const exportAttenFn = () => {
-  ExportAttendanceRecordsMonth().then(res => {
-    download(res, `${dayjs().format('YYYY年MM月')}考勤记录`);
+  ExportAttendanceRecordsMonth({ dateStr: dayjs(searchParams.signInDate).format('YYYY-MM-DD') }).then(res => {
+    download(res, `${dayjs(searchParams.signInDate).format('YYYY年MM月')}考勤记录`);
   });
 };
 const editingData = ref();
@@ -311,7 +306,8 @@ const showDeatail = (item: any) => {
     <template #extra>
       <div v-if="showBtn()">
         <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn">考勤导出</Button>
-        <Button type="primary" ghost @click="signClickAll">批量操作</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量操作</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="xlsxVisible = true">按月展示</Button>
       </div>
     </template>
     <!-- 表格 -->
@@ -327,6 +323,7 @@ const showDeatail = (item: any) => {
       :row-selection="rowSelection"
       class="h-full"
     />
+    <XlsxModal v-model:visible="xlsxVisible" :search-params="searchParams" />
     <!-- 操作弹窗 -->
     <OperateModal
       v-model:visible="drawerVisible"

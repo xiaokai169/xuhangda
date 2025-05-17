@@ -1,4 +1,10 @@
 const obj: any = {
+  projectId: {
+    type: 'select',
+    title: '项目',
+    code: 'id',
+    dictList: [],
+  },
   name: {
     type: 'text',
     title: '采购物品名称',

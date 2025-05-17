@@ -53,9 +53,9 @@ export class SiteProjectService {
   }
 
   async create(body: CreateSiteProjectDto, user) {
-    let employeeList = body.employeeList||[];
+    let employeeList = body.employeeList || [];
     if (employeeList.length) {
-      employeeList = employeeList.map(item=>({employee_id:item.id}))
+      employeeList = employeeList.map(item => ({ employee_id: item.id }));
     }
     try {
       const {
@@ -180,7 +180,8 @@ export class SiteProjectService {
               name: true,
             },
           },
-
+          projectToEmployee:true,
+          project_statistics: true
         },
         orderBy: [
           { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
@@ -240,15 +241,15 @@ export class SiteProjectService {
                   name: true,
                   phone: true,
                   price: true,
-                  position_code_dict:{
-                    select:{
-                      name:true
-                    }
+                  position_code_dict: {
+                    select: {
+                      name: true,
+                    },
                   },
-                }
+                },
               },
             },
-          }
+          },
         },
 
       });
@@ -276,9 +277,9 @@ export class SiteProjectService {
       contract_id,
       remarks,
     } = body;
-    let employeeList = body.employeeList||[];
+    let employeeList = body.employeeList || [];
     if (employeeList.length) {
-      employeeList = employeeList.map(item=>({employee_id:item.id}))
+      employeeList = employeeList.map(item => ({ employee_id: item.id }));
     }
     try {
       const result = await this.prisma.project.update({

@@ -91,6 +91,17 @@ const toLog = (item: any) => {
 
   isShowLog.value = true;
 };
+const getTotalFn = (item: any, flag?: number) => {
+  if (!flag) {
+    return Number(item.expenditureForProcurement) + Number(item.naturalWages) + Number(item.overtimeWage);
+  }
+  if (flag === 1) {
+    return Number(item.expenditureForProcurement);
+  }
+  if (flag === 2) {
+    return Number(item.naturalWages) + Number(item.overtimeWage);
+  }
+};
 </script>
 
 <template>
@@ -121,8 +132,18 @@ const toLog = (item: any) => {
           <p class="text-12px text-[#22c55e]" @click="toLog(item)">日志</p>
         </template>
         <ADropdown :trigger="['contextmenu']">
-          <div v-if="item.type != 'add'" @click="toDetail(item)">
-            <h4>项目名称：{{ item.project_name }}</h4>
+          <div v-if="item.type != 'add'">
+            <h4 class="text-#22c55e" @click="toDetail(item)">项目名称：{{ item.project_name }}</h4>
+            <div class="flex justify-between">
+              <h4>投入人员：{{ item.projectToEmployee.length || 0 }}人</h4>
+              <h4>投入工时：{{ item.project_statistics[0].totalTime || 0 }}小时</h4>
+            </div>
+            <div class="flex justify-between">
+              <h4>总共支出：{{ getTotalFn(item.project_statistics[0]) || 0 }}元</h4>
+              <h4>采购支出：{{ getTotalFn(item.project_statistics[0], 1) || 0 }}元</h4>
+            </div>
+            <h4>人员支出：{{ getTotalFn(item.project_statistics[0], 2) || 0 }}元</h4>
+
             <div class="m-b-12px m-t-6px flex">
               <p class="w-70px">起止日期：</p>
               <p class="flex-1">{{ item.start_date }} ~ {{ item.end_date }}</p>

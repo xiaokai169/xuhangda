@@ -5,10 +5,14 @@ import dayjs from 'dayjs';
 import { computed, ref, watch } from 'vue';
 
 import { getAttendanceAll } from '@/service/api';
+import { useAuthStore } from '@/store/modules/auth';
 
 defineOptions({
   name: 'OperateModal',
 });
+const authStore = useAuthStore();
+const workingHours = ref<any>(authStore.userInfo?.organization?.working_hours || 8);
+
 const dateList = ref<any>([]);
 // 是否请求中
 const loading = ref(true);
@@ -96,7 +100,6 @@ async function handleInitModel(day: any) {
     });
 }
 const changeDay = (e: any) => {
-  console.log();
   handleInitModel(dayjs(e).format('YYYY-MM'));
 };
 // const sendFn = (file: any) => {
@@ -138,9 +141,9 @@ watch(visible, () => {
           <Tag v-if="getListData(current).status == '4'" :bordered="false" color="orange">请假</Tag>
           <Tag v-if="getListData(current).status == '6'" :bordered="false" color="red">缺卡</Tag>
         </div>
-        <div v-if="getListData(current).overtime_hours > 1">
+        <div v-if="getListData(current).overtime_hours - workingHours > 1">
           <Tag :bordered="false" color="processing">
-            加班:{{ (getListData(current).overtime_hours * 100 - 100) / 10 }}小时
+            加班:{{ getListData(current).overtime_hours - workingHours }}小时
           </Tag>
         </div>
         <div v-if="getListData(current).remarks">

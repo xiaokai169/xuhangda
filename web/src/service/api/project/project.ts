@@ -18,7 +18,10 @@ export const getProjectList = (params?: Api.Project.ParamsProject) =>
     url: baseURL,
     params,
   });
-
+export const getProjectListStatistics = (id: any) =>
+  request<any>({
+    url: `${baseURL}/project-statists/${id}`,
+  });
 /**
  * @param {Api.Company.CreateCompany} body
  * @description: 创建项目

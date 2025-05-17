@@ -28,7 +28,7 @@ async function bootstrap() {
 
   // 替换日志器
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
-
+  app.use('/upload', express.static(join(__dirname, '../upload')));
   // 设置信任代理
   app.set('trust proxy', true);
 

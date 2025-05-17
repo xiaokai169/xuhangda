@@ -16,16 +16,13 @@ defineOptions({
       <SalesVolume />
     </ACol>
     <ACol :sm="24" :md="12" :xl="6">
-      <!-- 访问量 -->
       <PageView />
     </ACol>
-    <ACol :sm="24" :md="12" :xl="6">
-      <!-- 支付笔数 -->
+    <!-- <ACol :sm="24" :md="12" :xl="6">
       <PaymentNumber />
     </ACol>
     <ACol :sm="24" :md="12" :xl="6">
-      <!-- 项目进度 -->
       <ProjectSchedule />
-    </ACol>
+    </ACol> -->
   </ARow>
 </template>

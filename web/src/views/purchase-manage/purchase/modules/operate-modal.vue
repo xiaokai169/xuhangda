@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { SimpleScrollbar } from '@sa/materials';
 import dayjs from 'dayjs';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 
 import { I18nMenu } from '@/constants/i18n';
 import { OPERATION_TYPE } from '@/enum';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
-import { createPurchases, deletePurchases, updatePurchases } from '@/service/api';
+import { createPurchases, deletePurchases, getProjectList, updatePurchases } from '@/service/api';
+import { useAuthStore } from '@/store/modules/auth';
 
 import detailKeys from './detailKeys';
 defineOptions({
@@ -44,6 +45,7 @@ const modalTitle = computed(() => I18nMenu(`${props.operateType}Menu`));
 const model: any = reactive(createDefaultModel());
 function createDefaultModel(): any {
   return {
+    projectId: '',
     name: '',
     purchase_date: '',
     quantity: '',
@@ -64,6 +66,7 @@ const rules: Record<any, App.Global.FormRule> = {
 // 初始化
 async function handleInitModel() {
   Object.assign(model, createDefaultModel());
+  console.log(props.operateType);
 
   if (props.operateType === OPERATION_TYPE.EDIT && props.rowData) {
     Object.assign(model, {
@@ -85,8 +88,6 @@ async function handleSubmit() {
     // 判断是否新增
     const isAdd = props.operateType === OPERATION_TYPE.ADD;
     // 获取参数
-    console.log(dayjs(model.purchase_date).format('YYYY-MM-DD'));
-
     const params = {
       ...model,
       purchase_date: dayjs(model.purchase_date).format('YYYY-MM-DD'),
@@ -104,11 +105,18 @@ async function handleSubmit() {
       });
   });
 }
-
+// 获取项目列表
+const authStore = useAuthStore();
+const getProjectFn = () => {
+  getProjectList({ org_id: authStore.userInfo.orgId }).then((res: any) => {
+    detailKeys.projectId.dictList = res.data.records || [];
+  });
+};
+getProjectFn();
 watch(visible, () => {
   if (visible.value) {
-    handleInitModel();
     resetFields();
+    handleInitModel();
   }
 });
 </script>
@@ -128,7 +136,12 @@ watch(visible, () => {
         <ARow>
           <ACol v-for="(val, key) in detailKeys" :key="key" :lg="val.lg || 12" :xs="val.xs || 24">
             <AFormItem v-if="val.type == 'select'" :label="val.title" :name="key">
-              <DictSelect v-model:value="model[key]" :code="val.code || ''" :list-data="val.dictList || []" />
+              <DictSelect
+                v-model:value="model[key]"
+                :value-str="val.code || ''"
+                label-str="project_name"
+                :list-data="val.dictList || []"
+              />
             </AFormItem>
             <AFormItem v-if="val.type == 'date'" :label="val.title" :name="key">
               <ADatePicker v-model:value="model[key]" class="w-100%" />
@@ -158,6 +171,7 @@ watch(visible, () => {
   padding-left: 12px;
   width: 140px;
 }
+
 .sroll-wrapper {
   height: calc(30vh);
 }

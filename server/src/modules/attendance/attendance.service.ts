@@ -144,68 +144,90 @@ export class AttendanceService {
     }
   }
 
-  async exportAttendanceRecordsMonth(dateStr?: string) {
-    let date = dateStr||dayjs().format('YYYY-MM-DD');
+  async exportAttendanceRecordsMonth(queryParams?: any) {
+    let date = queryParams.dateStr || dayjs().format('YYYY-MM-DD');
     try {
       const startOfMonth = dayjs(date).startOf('month').format('YYYY-MM-DD');
       const endOfMonth = dayjs(date).endOf('month').format('YYYY-MM-DD');
-      const resource = await this.prisma.employee.findMany({
-        include: {
-          attendance: {
-            where: {
-              attendance_date: {
-                gte: dayjs(startOfMonth).endOf('day').toDate(),
-                lte: dayjs(endOfMonth).endOf('day').toDate(),
-              },
+      const whereConditions:any = {};
+
+// 动态添加 name 条件（仅在有值时）
+      if (queryParams.name) {
+        whereConditions.name = {
+          contains: queryParams.name,
+        };
+      }
+
+// 动态添加 gender 条件（仅当非空）
+      if (queryParams.gender !== undefined && queryParams.gender !== '') {
+        whereConditions.gender = queryParams.gender;
+      }
+
+// 动态添加 position_code 条件
+      if (queryParams.position_code !== undefined && queryParams.position_code !== '') {
+        whereConditions.position_code = queryParams.position_code;
+      }
+
+// 同理处理关联模型的条件
+      const include = {
+        attendance: {
+          where: {
+            attendance_date: {
+              gte: dayjs(startOfMonth).endOf('day').toDate(),
+              lte: dayjs(endOfMonth).endOf('day').toDate(),
             },
           },
-          org: {
-            select:{
-              name:true
-            }
-          },
-          position_code_dict: {
-            select:{
-              name:true
-            }
-          }
         },
+        org:{
+          select: {name:true}
+        },
+        position_code_dict:{
+          select: { name: true },
+        }
+      };
+
+// 仅当 org_id 存在时添加 org 条件
+      if (queryParams.org_id) {
+        include.org['where'] = {
+          id: queryParams.org_id,
+        }
+      }
+
+// 仅当需要时添加 position_code_dict
+      include.position_code_dict = {
+        select: { name: true },
+      };
+      console.log('whereConditions',whereConditions);
+      const resource = await this.prisma.employee.findMany({
+        where: whereConditions,
+        include
       });
       date = dayjs(date).format('YYYY-MM');
-      function getAttendanceFn(i,item){
-        let attendance =  item.attendance.find(e=>e.attendance_date&&dayjs(`${date}-${i+1}`).isSame(dayjs(e.attendance_date),'day')&&['1','2','3','4'].includes(e.signStatus));
-        return attendance? (attendance.check_in_time||''):''
-      }
-      let arr:any = resource.map((item,index)=>{
-        return {
-               id: index+1,
-               name: item.name,
-               idNumber: item.idNumber,
-               contact: item.phone,
-               type: item.position_code_dict.name,
-               ...Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`day${i + 1}`,getAttendanceFn(i,item)])),
-               confirmer: ''
-        }
-      })
-      let orgName = resource[0].org.name;
-      return await  xlsxExcel.attendanceRecord(
-        {
-          title:`${dayjs(date).format('YYYY')}年${dayjs(date).format('MM')}月份考勤表`,
-          subTitle:`支付周期：${dayjs(date).startOf('month').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('month').format('YYYY年MM月DD日')}`,
-          company:'施工单位：中交二公司陕西佛坪抽水蓄能电站泄洪排沙洞进出水口',
-          fen:`分包单位：${orgName}`,data:arr})
 
-      // let employeList = resource.map((item) => {
-      //   let employee = Object.assign({}, item.Employee);
-      //   delete item.Employee;
-      //   return {
-      //     ...item,
-      //     employeeName:employee.name,
-      //     idNumber: employee.idNumber,
-      //     phone: employee.phone,
-      //     gz_name:employee.position_code_dict.name,
-      //   }
-      // })
+      function getAttendanceFn(i, item) {
+        let attendance = item.attendance.find(e => e.attendance_date && dayjs(`${date}-${i + 1}`).isSame(dayjs(e.attendance_date), 'day') && ['1', '2', '3', '4'].includes(e.signStatus));
+        return attendance ? (attendance.check_in_time || '') : '';
+      }
+
+      let arr: any = resource.map((item, index) => {
+        return {
+          id: index + 1,
+          name: item.name,
+          idNumber: item.idNumber,
+          contact: item.phone,
+          type: item.position_code_dict.name,
+          ...Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`day${i + 1}`, getAttendanceFn(i, item)])),
+          confirmer: '',
+        };
+      });
+      let orgName = resource[0].org.name;
+      return await xlsxExcel.attendanceRecord(
+        {
+          title: `${dayjs(date).format('YYYY')}年${dayjs(date).format('MM')}月份考勤表`,
+          subTitle: `支付周期：${dayjs(date).startOf('month').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('month').format('YYYY年MM月DD日')}`,
+          company: '施工单位：中交二公司陕西佛坪抽水蓄能电站泄洪排沙洞进出水口',
+          fen: `分包单位：${orgName}`, data: arr,
+        });
     } catch (err) {
       console.log(err);
       return responseMessage(err, '创建失败', -1);
@@ -299,7 +321,9 @@ export class AttendanceService {
             lte: dayjs(signInDate).endOf('day').toDate(),
           },
           Employee: {
-            name: name,
+            name: {
+              contains: name,
+            },
             gender: gender,
             org: {
               id: org_id,
@@ -409,7 +433,6 @@ export class AttendanceService {
   }
 
   async findOne(id: string, day: string) {
-    console.log(day, '------------------------------------------');
     if (!day) {
       return responseMessage(null, '日期不能为空', -1);
     }
@@ -471,13 +494,12 @@ export class AttendanceService {
       siginDay = records.length;
       // 本月累计加班时长
       records.forEach(ele => {
-        if (ele.check_in_time > 1) {
-          let checkTime = ele.check_in_time * 100 - 100;
-          overtime += checkTime / 100;
+        let checkTime = ele.check_in_time - working_hours;
+        if (checkTime > 1) {
+          overtime += checkTime;
         }
 
       });
-      console.log(overtime_multiple);
       if (!overtime_multiple) {
         return false;
       }

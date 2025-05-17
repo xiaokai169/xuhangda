@@ -304,6 +304,26 @@ export const generatedRoutes: GeneratedRoute[] = [
     ]
   },
   {
+    name: 'file-manage',
+    path: '/file-manage',
+    component: 'layout.base',
+    meta: {
+      title: 'file-manage',
+      i18nKey: 'route.file-manage'
+    },
+    children: [
+      {
+        name: 'file-manage_file-list',
+        path: '/file-manage/file-list',
+        component: 'view.file-manage_file-list',
+        meta: {
+          title: 'file-manage_file-list',
+          i18nKey: 'route.file-manage_file-list'
+        }
+      }
+    ]
+  },
+  {
     name: 'home',
     path: '/home',
     component: 'layout.base$view.home',

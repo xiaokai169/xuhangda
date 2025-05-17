@@ -43,7 +43,11 @@ class ListObj {
   handleFocus() {}
   // eslint-disable-next-line class-methods-use-this
   filterOption(input: string, option: any) {
-    return option.name.includes(input);
+    return option[labelStr.value || 'name'].includes(input);
+  }
+  // eslint-disable-next-line class-methods-use-this
+  typeChange(e: any) {
+    console.log(e);
   }
 }
 const list = reactive<any>(new ListObj());

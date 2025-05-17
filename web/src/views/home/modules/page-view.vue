@@ -2,6 +2,7 @@
 import { last, random, subtract, sum, times } from 'lodash-es';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { getEmployeetList } from '@/service/api';
 import { useThemeStore } from '@/store/modules/theme';
 
 import ChartCard from './chart-card.vue';
@@ -37,7 +38,13 @@ const reloadComponent = () => {
 const lastData = computed(() => last(dataSource.value) || 0);
 // 获取数组倒数第二个元素
 const penultimateData = computed(() => dataSource.value[dataLength - 2]);
+// const leaveList = ref<any>([]);
+// getEmployeetList().then(res => {
+//   console.log(res);
+//   (res.data?.records||[]).forEach(ele=>{
 
+//   })
+// });
 onMounted(() => {
   reloadComponent();
 });
@@ -51,7 +58,7 @@ watch(
 </script>
 
 <template>
-  <ChartCard :key="componentKey" title="近十日访问量" :total="sum(dataSource)" :loading="loading">
+  <ChartCard :key="componentKey" title="请假数量" :total="sum(dataSource)" :loading="loading">
     <TinyArea :data-source="dataSource" :height="60" :color="themeStore.themeColor" />
     <template #extra>
       <ATooltip title="重新加载">

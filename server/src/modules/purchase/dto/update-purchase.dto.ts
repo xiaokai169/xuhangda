@@ -10,4 +10,5 @@ export class UpdatePurchaseDto extends PartialType(CreatePurchaseDto) {
   @IsString()
   @IsOptional()
   purchase_status?: string;
+  projectId?: string;
 }

@@ -36,13 +36,14 @@ const emit = defineEmits<Emits>();
 
 const { formRef, validate, resetFields } = useAntdForm();
 
-const model = defineModel<Api.Purchase.ParamsPurchase>('model', {
-  required: true,
-});
+const model = defineModel<Api.Purchase.ParamsPurchase>('model', {});
 
 async function reset() {
   await resetFields();
   createdAt.value = undefined;
+  if (model.value) {
+    model.value.name = '';
+  }
   emit('reset');
 }
 

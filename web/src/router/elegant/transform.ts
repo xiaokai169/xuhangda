@@ -192,6 +192,8 @@ const routeMap: RouteMap = {
   "features_vue-directive": "/features/vue-directive",
   "features_vue-office": "/features/vue-office",
   "features_waterfall": "/features/waterfall",
+  "file-manage": "/file-manage",
+  "file-manage_file-list": "/file-manage/file-list",
   "home": "/home",
   "iframe-page": "/iframe-page/:url",
   "login": "/login",

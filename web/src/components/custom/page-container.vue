@@ -1,6 +1,12 @@
 <script setup lang="tsx">
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-
+const props = defineProps<{
+  loading?: boolean;
+}>();
+const loadingFlag = computed(() => {
+  return props.loading || false;
+});
 const route = useRoute();
 </script>
 
@@ -11,6 +17,7 @@ const route = useRoute();
     <ACard
       :title="$t(`route.${String(route.name)}`)"
       :bordered="false"
+      :loading="loadingFlag"
       :body-style="{ flex: 1, overflow: 'hidden' }"
       class="flex-col-stretch sm:flex-1-hidden card-wrapper"
     >
