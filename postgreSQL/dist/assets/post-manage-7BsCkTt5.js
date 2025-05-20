@@ -1,0 +1,1 @@
+import{v as s}from"./index-DGRXTG23.js";const e="/administrative/post-manage",d=t=>s({url:e,params:t}),r=t=>s({url:e,method:"post",data:t}),u=({id:t,...o})=>s({url:`${e}/${t}`,method:"put",data:o}),c=({id:t})=>s({url:`${e}/${t}`,method:"delete"});export{r as c,c as d,d as g,u};
