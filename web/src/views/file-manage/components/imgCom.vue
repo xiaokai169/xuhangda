@@ -79,7 +79,7 @@ defineOptions({
   width: 100px;
   height: 100px;
   margin: 0 auto;
-  fill: currentColor;
+  fill: #018342e0;
   /* 继承父级颜色 */
   overflow: hidden;
 }
