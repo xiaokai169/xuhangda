@@ -1,1 +1,0 @@
-import{v as e}from"./index-dX2vIGcR.js";const o="/site-project",r=t=>e({url:o,params:t}),c=t=>e({url:o,method:"post",data:t}),d=({id:t,...s})=>e({url:`${o}/${t}`,method:"patch",data:s}),l=t=>e({url:`${o}/${t}`,method:"get"}),u=t=>e({url:`${o}/${t}`,method:"delete"});export{l as a,c,u as d,r as g,d as u};
