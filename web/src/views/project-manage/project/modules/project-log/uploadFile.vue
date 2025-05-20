@@ -45,7 +45,7 @@ const uploadList = ref<any>([]);
 function customUpload(options: any) {
   const formData = new FormData();
   formData.append('file', options.file);
-  uploadSingleFile(options.file, formData, (e: any) => {
+  uploadSingleFile(formData, options.file, (e: any) => {
     console.log(options.file, 'options.file');
 
     fileList.value?.forEach(ele => {

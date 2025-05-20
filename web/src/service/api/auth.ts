@@ -28,7 +28,7 @@ export const fetchLogout = () =>
 export const getLocales = () => request({ url: '/auth/getLocales' });
 
 /** @description: 上传图片 */
-export const uploadSingleFile = (file: any, params: FormData, onProgress: any) =>
+export const uploadSingleFile = (params: FormData, file: any, onProgress: any) =>
   request({
     url: '/upload/single-file',
     method: 'post',
@@ -38,6 +38,6 @@ export const uploadSingleFile = (file: any, params: FormData, onProgress: any) =
     },
     onUploadProgress: (e: any) => {
       // 3. 更新进度（百分比）
-      onProgress({ percent: (e.loaded / e.total) * 100 }, file);
+      onProgress && onProgress({ percent: (e.loaded / e.total) * 100 }, file);
     },
   });
