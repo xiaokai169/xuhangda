@@ -1,0 +1,1 @@
+import{v as t}from"./index-dX2vIGcR.js";const o="/system/role-manage",l=e=>t({url:o,params:e}),r=e=>t({url:o,method:"post",data:e}),d=({id:e,...s})=>t({url:`${o}/${e}`,method:"put",data:s}),u=({id:e})=>t({url:`${o}/${e}`,method:"delete"});export{r as c,u as d,l as g,d as u};

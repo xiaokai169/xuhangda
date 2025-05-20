@@ -1,0 +1,1 @@
+import{v as e}from"./index-dX2vIGcR.js";const s="/system/dictionary-type",o=t=>e({url:s,params:t}),d=t=>e({url:s,method:"post",data:t}),p=({id:t,...a})=>e({url:`${s}/${t}`,method:"patch",data:a}),r=({id:t})=>e({url:`${s}/${t}`,method:"delete"});export{d as c,r as d,o as g,p as u};
