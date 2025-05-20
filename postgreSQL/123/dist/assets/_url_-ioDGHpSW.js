@@ -1,0 +1,1 @@
+import{d as s,o as a,H as r,I as o}from"./vendor-DjsMuU8p.js";const l={class:"h-full"},t=["src"],_=s({name:"iframe-page",__name:"[url]",props:{url:{}},setup(c){return(e,n)=>(a(),r("div",l,[o("iframe",{id:"iframePage",class:"size-full",src:e.url},null,8,t)]))}});export{_ as default};
