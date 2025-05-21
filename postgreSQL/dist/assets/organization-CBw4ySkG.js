@@ -1,1 +1,0 @@
-import{v as t}from"./index-DGRXTG23.js";const o="/administrative/organazation",r=a=>t({url:o,params:a}),s=a=>t({url:o,method:"post",data:a}),d=({id:a,...e})=>t({url:`${o}/${a}`,method:"put",data:e}),i=({id:a})=>t({url:`${o}/${a}`,method:"delete"});export{s as c,i as d,r as g,d as u};
