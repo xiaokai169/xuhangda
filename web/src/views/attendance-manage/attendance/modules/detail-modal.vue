@@ -14,7 +14,7 @@ const loading = ref(true);
 // 父组件传递的值
 type Props = {
   rowData?: any; // 编辑数据
-  date: string;
+  date: any;
 };
 const props = defineProps<Props>();
 const emit = defineEmits(['submitted']);

@@ -35,6 +35,7 @@ import { FinanceMangeModule } from './modules/finance-mange/finance-mange.module
 import { SalarySheetModule } from './modules/salary-sheet/salary-sheet.module';
 import { FileSystemModule } from './modules/file-system/file-system.module';
 import { ProjectStatistsModule } from './modules/project-statists/project-statists.module';
+import { FileToolModule } from './modules/file-tool/file-tool.module';
 @Module({
   imports: [
     OrganazationModule,
@@ -67,6 +68,7 @@ import { ProjectStatistsModule } from './modules/project-statists/project-statis
     SalarySheetModule,
     FileSystemModule,
     ProjectStatistsModule,
+    FileToolModule
   ],
   controllers: [],
 })

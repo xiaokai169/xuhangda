@@ -6,8 +6,9 @@ import { OperationLogModule } from '@/modules/system-manage/operation-log/operat
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module';
 import {EmployeeModule} from '@/modules/employee/employee.module'
 import {MessageModule} from '@/modules/administrative/message/message.module';
+import {  FileToolModule } from '@/modules/file-tool/file-tool.module'
 @Module({
-  imports: [PrismaModule, OperationLogModule,DictionaryModule,EmployeeModule,MessageModule],
+  imports: [PrismaModule, OperationLogModule,DictionaryModule,EmployeeModule,MessageModule,FileToolModule],
   controllers: [AttendanceController],
   providers: [AttendanceService],
 })

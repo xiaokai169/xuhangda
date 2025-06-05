@@ -407,6 +407,7 @@ declare namespace Api {
       projectToEmployee?: Array<{ project_name: string }>;
     };
     type ParamsEmployee = {
+      signInDate: string;
       name?: string;
       gender?: string;
       age?: string;

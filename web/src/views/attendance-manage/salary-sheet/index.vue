@@ -6,7 +6,7 @@ import { ref } from 'vue';
 import { useTable, useTableScroll } from '@/hooks/common/table';
 import { getSalaryExportFile, getSalaryList } from '@/service/api';
 import { download } from '@/utils/index';
-
+import ExportFile from './modules/ExportFile.vue'
 import HeaderSearch from './modules/header-search.vue';
 defineOptions({
   name: 'Attendance',
@@ -101,12 +101,13 @@ const { columns, data, getDataByPage, loading, searchParams, updateSearchParams,
   ],
 });
 const loadingBtn = ref<any>(false);
+const exportFlag = ref<any>(false);
 const exportAttenFn = () => {
-  loadingBtn.value = true;
-  getSalaryExportFile({ date: searchParams.date }).then(res => {
-    loadingBtn.value = false;
-    download(res, `${dayjs().format('YYYY年MM月')}考勤记录`);
-  });
+  exportFlag.value = true;
+  // getSalaryExportFile({ date: searchParams.date }).then(res => {
+  //   loadingBtn.value = false;
+  //   download(res, `${dayjs().format('YYYY年MM月')}考勤记录`);
+  // });
 };
 </script>
 
@@ -138,5 +139,7 @@ const exportAttenFn = () => {
       :pagination="false"
       class="h-full"
     />
+    <ExportFile v-model:visible="exportFlag" :search-params="searchParams"></ExportFile>
+
   </PageContainer>
 </template>

@@ -69,5 +69,5 @@ export const ExportAttendanceRecordsMonth = (params?: any) =>
   request({
     url: `${baseURL}/ExportAttendanceRecordsMonth`,
     params,
-    responseType: 'blob',
+    // responseType: 'blob',
   });

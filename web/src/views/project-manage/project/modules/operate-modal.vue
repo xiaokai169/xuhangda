@@ -216,9 +216,9 @@ const columns: any = [
     fixed: 'right',
     customRender: ({ record }) => (
       <div class="flex-center gap-8px">
-        <Button type="primary" ghost size="small" onClick={() => goTo(record)}>
+        {/* <Button type="primary" ghost size="small" onClick={() => goTo(record)}>
           考勤
-        </Button>
+        </Button> */}
         <Popconfirm title="是否删除？" onConfirm={() => handleDelete(record.id)}>
           <Button danger size="small">
             删除
@@ -235,6 +235,7 @@ watch(visible, () => {
   if (visible.value) {
     handleInitModel();
     resetFields();
+    selectList.value = []
   }
 });
 

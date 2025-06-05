@@ -89,6 +89,7 @@ const Editor = (item: any) => {
     :title="modalTitle"
     width="80%"
     :confirm-loading="loading"
+    :footer="null"
     @cancel="closeModal"
     @ok="handleSubmit"
   >

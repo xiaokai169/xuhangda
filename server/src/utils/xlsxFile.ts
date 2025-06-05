@@ -1,5 +1,6 @@
 import * as ExcelJS from 'exceljs';
 import dayjs from 'dayjs';
+import * as fs from 'fs';
 
 interface Data {
   [key: string]: string;
@@ -10,6 +11,8 @@ interface Param {
   subTitle: string;
   company: string;
   fen: string;
+  filePath?: string;
+  tableDate?: string;
   data: Data[];
 }
 
@@ -52,6 +55,18 @@ function setRangeBorder(
   }
 }
 
+const checkDirAndCreate = (filePath: string): void => {
+  const pathArr = filePath.split('/');
+  let checkPath = '.';
+  let item: string;
+  for (item of pathArr) {
+    checkPath += `/${item}`;
+    if (!fs.existsSync(checkPath)) {
+      fs.mkdirSync(checkPath);
+    }
+  }
+};
+
 async function attendanceRecord(param: Param) {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('考勤表');
@@ -83,8 +98,7 @@ async function attendanceRecord(param: Param) {
   subTitleCell.value = param.subTitle || '';
 
   // 三级标题
-  worksheet.mergeCells('A3:k3');
-  worksheet.mergeCells('L3:Y3');
+  worksheet.mergeCells('A3:Y3');
   worksheet.mergeCells('Z3:AM3');
   const c1 = worksheet.getCell('A3');
   const c2 = worksheet.getCell('Z3');
@@ -113,7 +127,7 @@ async function attendanceRecord(param: Param) {
   const c4 = worksheet.getCell('A4');
   const c4_1 = worksheet.getCell('Z4');
   const c4_2 = worksheet.getCell('AF4');
-  c4.value = `制表时间：${dayjs().format('YYYY-MM-DD')}`;
+  c4.value = `制表时间：${param.tableDate ? dayjs(param.tableDate).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')}`;
   c4.font = { bold: true, size: 12 };
   c4_1.value = '单位：天';
   c4_1.font = { bold: true, size: 12 };
@@ -173,7 +187,8 @@ async function attendanceRecord(param: Param) {
   worksheet.mergeCells(`A${footerRow2.number}:AH${footerRow2.number}`);
   footerRow2.getCell(1).value = '单位（盖章）：                         工区负责人审核：                         日期：';
   setRangeBorder(worksheet, `A1:AM${sampleData.length + 7}`);
-  return await workbook.xlsx.writeBuffer();
+  const buffer: any = await workbook.xlsx.writeBuffer();
+  return buffer;
 }
 
 function setStyleHerder(arr, w) {
@@ -190,7 +205,14 @@ function setStyleHerder(arr, w) {
   });
 }
 
-async function salaryRecord(salaries, date: string) {
+async function salaryRecord(salaries, params: {
+  date: string,
+  title?: string,
+  contractName?: string;
+  orgName?: string;
+  tabDate?: string;
+  subName?: string
+}) {
   try {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('工资表');
@@ -203,7 +225,7 @@ async function salaryRecord(salaries, date: string) {
       { header: '工种', key: 'positionName', width: 12 },
       { header: '进场日期', key: 'entryDate', width: 12 },
       { header: '退厂日期', key: 'exitDate', width: 12 },
-      { header: '应发工资', key: 'shouldPay', width:10 },
+      { header: '应发工资', key: 'shouldPay', width: 10 },
       // { header: '扣款项目', key: 'type', width: 8 },
       { header: '代扣', key: 'withhold', width: 10 },
       { header: '代缴', key: 'paymentOnBehalf', width: 10 },
@@ -218,7 +240,7 @@ async function salaryRecord(salaries, date: string) {
       {
         cells: 'A1:O1',
         code: 'A1',
-        str: `陕西镇安抽水蓄能电站农民工工资支付申请表${dayjs(date).format('YYYY年MM月')}`,
+        str: `${params.title || '陕西镇安抽水蓄能电站农民工工资支付申请表'}${dayjs(params.date).format('YYYY年MM月')}`,
         font: { bold: true, size: 16 },
         alignment: { vertical: 'middle', horizontal: 'center' },
       },
@@ -226,7 +248,7 @@ async function salaryRecord(salaries, date: string) {
       {
         cells: 'A2:O2',
         code: 'A2',
-        str: `支付周期：${dayjs(date).startOf('day').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('day').format('YYYY年MM月DD日')}`,
+        str: `支付周期：${dayjs(params.date).startOf('day').format('YYYY年MM月DD日')} - ${dayjs(params.date).endOf('day').format('YYYY年MM月DD日')}`,
         font: { bold: true, size: 12 },
         alignment: { vertical: 'middle', horizontal: 'center' },
       },
@@ -234,21 +256,26 @@ async function salaryRecord(salaries, date: string) {
       {
         cells: 'A3:F3',
         code: 'A3',
-        str: `合同名称：陕西镇安抽水蓄能电站土建及金属安装工程`,
+        str: `合同名称：${params.contractName || '陕西镇安抽水蓄能电站土建及金属安装工程'}`,
         font: { bold: true, size: 12 },
       },
       { cells: 'M3:O3', code: 'M3', str: `建设单位：陕西镇安抽水蓄能有限公司`, font: { bold: true, size: 12 } },
       {
         cells: 'A4:F4',
         code: 'A4',
-        str: '施工单位：中国水利水电第三工程局有限公司陕西镇安抽水蓄能电站C1标项目部',
+        str: `施工单位：${params.orgName || '中国水利水电第三工程局有限公司陕西镇安抽水蓄能电站C1标项目部'}`,
         font: { bold: true, size: 12 },
       },
-      { cells: 'M4:O4', code: 'M4', str: '分包部位：库周排水廊道、二区面板', font: { bold: true, size: 12 } },
+      {
+        cells: 'M4:O4',
+        code: 'M4',
+        str: `分包部位：${params.subName || '库周排水廊道、二区面板'}`,
+        font: { bold: true, size: 12 },
+      },
       {
         cells: 'A5:F5',
         code: 'A5',
-        str: `制表时间：${dayjs().format('YYYY年MM月DD日')}`,
+        str: `制表时间：${params.tabDate ? dayjs(params.tabDate).format('YYYY年MM月DD日') : dayjs().format('YYYY年MM月DD日')}`,
         font: { bold: true, size: 11 },
       },
       { cells: 'M5:O5', code: 'M5', str: `单位：元`, font: { bold: true, size: 11 } },
@@ -272,7 +299,7 @@ async function salaryRecord(salaries, date: string) {
       const c1 = worksheet.getCell(`${cell.code}6`);
       c1.font = { bold: true, size: 11 };
       c1.alignment = { vertical: 'middle', horizontal: 'center' };
-      c1.value = cell.str
+      c1.value = cell.str;
     });
     worksheet.mergeCells(`I6:K6`);
     const c1 = worksheet.getCell(`I6`);
@@ -304,12 +331,12 @@ async function salaryRecord(salaries, date: string) {
     /* 添加示例数据（实际应从数据库获取） */
     const sampleData = salaries;
     // 处理数据行
-    sampleData.forEach((rowData,index) => {
+    sampleData.forEach((rowData, index) => {
       const row = worksheet.addRow({
-        index: index+1,
+        index: index + 1,
         ...rowData,
-        actualPay:Number(rowData.actualPay),
-        shouldPay:Number(rowData.shouldPay),
+        actualPay: Number(rowData.actualPay),
+        shouldPay: Number(rowData.shouldPay),
       });
 
       // 设置数据行样式

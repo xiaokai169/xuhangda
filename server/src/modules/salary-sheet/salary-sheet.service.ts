@@ -7,10 +7,11 @@ import dayjs from 'dayjs';
 import { responseMessage } from '@/utils';
 import xlsxObj from '@/utils/xlsxFile';
 import { CreateProjectLogDto } from '@/modules/project-log/dto/create-project-log.dto';
+import { FileToolService } from '@/modules/file-tool/file-tool.service';
 
 @Injectable()
 export class SalarySheetService {
-  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService) {
+  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService, private fileToolService: FileToolService) {
 
   }
 
@@ -64,10 +65,10 @@ export class SalarySheetService {
     return responseMessage<CreateSalarySheetDto[]>({ records: arr });
   }
 
-  async exportFile(date: string) {
+  async exportFile(params: any) {
     const result = await this.prisma.salarySheet.findMany({
       where: {
-        salaryMonth: date,
+        salaryMonth: params.date,
       },
       include: {
         emloyees: {
@@ -91,7 +92,13 @@ export class SalarySheetService {
 
       };
     });
-    return xlsxObj.salaryRecord(arr,date);
+    const resFile:any =await xlsxObj.salaryRecord(arr,params);
+    const orginPath = await this.fileToolService.saveGeneratedFile({
+      fileName: `工资表${params.date}.xlsx`,
+      fileType: 'salary-sheet',
+      buffer: resFile,
+    });
+    return responseMessage({url:orginPath.url}, '创建成功', 200);
   }
 
   async createSalary(dateStr: string) {

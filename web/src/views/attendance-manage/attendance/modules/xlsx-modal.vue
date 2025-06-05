@@ -12,7 +12,8 @@ defineOptions({
   name: 'OperateModal',
 });
 const props = defineProps<{
-  searchParams: any;
+  searchParams?: any;
+  blobDate?: any;
 }>();
 // 抽屉显示状态
 const visible = defineModel<boolean>('visible', {
@@ -43,80 +44,82 @@ const createObject = (keys: string[], values: any[]) =>
     },
     {} as Record<string, any>,
   );
+const setData = async (response: any) => {
+  const blob = response.data;
+  // 2. 将 ArrayBuffer 转换为 Uint8Array
+  const arrayBuffer = await blob.arrayBuffer();
+  const uint8Array = new Uint8Array(arrayBuffer);
+
+  // 3. 使用 XLSX 解析
+  workbook.value = XLSX.read(uint8Array, { type: 'array' });
+
+  // 4. 处理第一个工作表
+  firstSheetName.value = workbook.value.SheetNames[0];
+  const worksheet = workbook.value.Sheets[firstSheetName.value];
+
+  // 5. 转换为 JSON 格式
+  const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+  // 6. 提取表头和数据
+  // headers.value = jsonData[0];
+  // tableData.value = jsonData.slice(1);
+  // 获取header
+  const headerColumns: any = jsonData[4];
+
+  const bodyList = jsonData.slice(5, -2);
+  columnsData.value = headerColumns.map((ele: any, i: number) => {
+    let obj: any = {
+      title: '',
+      dataIndex: '',
+      key: '',
+      fixed: false,
+    };
+    if (typeof ele === 'number') {
+      obj = {
+        title: `${ele}日`,
+        dataIndex: `day${ele}`,
+        key: `day${ele}`,
+        fixed: false,
+      };
+    } else {
+      obj = {
+        title: ele,
+        dataIndex: `text${i + 1}`,
+        key: `text${i + 1}`,
+        fixed: i + 1 > 10 ? 'right' : 'left',
+        width: { text1: 60, text2: 120, text3: 180, text4: 120 }[`text${i + 1}`],
+      };
+    }
+
+    obj.align = 'center';
+    return obj;
+  });
+
+  columnsData.value = columnsData.value.slice(0, -2);
+  const keys = columnsData.value.map((ele: any) => ele.dataIndex);
+
+  tableData.value = bodyList.map((ele: any) => {
+    // ele.map
+    return createObject(keys, ele);
+  });
+}
 // 获取远程 Excel 数据
 const fetchRemoteData = async () => {
   try {
     loading.value = true;
     error.value = '';
-
+    if (props.blobDate) {
+      setData(props.blobDate)
+      return false;
+    }
     // 1. 发起请求获取 ArrayBuffer
     const response: any = await ExportAttendanceRecordsMonth({
       ...props.searchParams,
       dateStr: dayjs(selectMonth.value).format('YYYY-MM-DD'),
     });
-    const blob = response.data;
-    // 2. 将 ArrayBuffer 转换为 Uint8Array
-    const arrayBuffer = await blob.arrayBuffer();
-    const uint8Array = new Uint8Array(arrayBuffer);
 
-    // 3. 使用 XLSX 解析
-    workbook.value = XLSX.read(uint8Array, { type: 'array' });
 
-    // 4. 处理第一个工作表
-    firstSheetName.value = workbook.value.SheetNames[0];
-    const worksheet = workbook.value.Sheets[firstSheetName.value];
-
-    // 5. 转换为 JSON 格式
-    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-    // 6. 提取表头和数据
-    // headers.value = jsonData[0];
-    // tableData.value = jsonData.slice(1);
-    // 获取header
-    const headerColumns: any = jsonData[4];
-
-    const bodyList = jsonData.slice(5, -2);
-    columnsData.value = headerColumns.map((ele: any, i: number) => {
-      let obj: any = {
-        title: '',
-        dataIndex: '',
-        key: '',
-        fixed: false,
-      };
-      if (typeof ele === 'number') {
-        obj = {
-          title: `${ele}日`,
-          dataIndex: `day${ele}`,
-          key: `day${ele}`,
-          fixed: false,
-        };
-      } else {
-        obj = {
-          title: ele,
-          dataIndex: `text${i + 1}`,
-          key: `text${i + 1}`,
-          fixed: i + 1 > 10 ? 'right' : 'left',
-          width: { text1: 60, text2: 120, text3: 180, text4: 120 }[`text${i + 1}`],
-        };
-      }
-
-      obj.align = 'center';
-      return obj;
-    });
-
-    columnsData.value = columnsData.value.slice(0, -2);
-    const keys = columnsData.value.map((ele: any) => ele.dataIndex);
-
-    tableData.value = bodyList.map((ele: any) => {
-      // ele.map
-      return createObject(keys, ele);
-    });
-
-    //   const dateColumns = Array.from({ length: 31 }, (_, i) => ({
-    //   title: `5月${i + 1}日`,
-    //   dataIndex: `day${i + 1}`,
-    //   key: `day${i + 1}`,
-    // }));
+    setData(response)
   } catch (err) {
     error.value = `加载失败: ${err.message}`;
   } finally {
@@ -145,13 +148,8 @@ const changeFn = () => {
     <div>
       <AButton type="primary" ghost class="m-r-12px" @click="exportAttenFn">下载</AButton>
       <ADatePicker v-model:value="selectMonth" picker="month" @change="changeFn" />
-      <ATable
-        v-if="tableData.length"
-        ref="tableWrapperRef"
-        :scroll="{ x: 4000, y: 560 }"
-        :data-source="tableData"
-        :columns="columnsData"
-      />
+      <ATable v-if="tableData.length" ref="tableWrapperRef" :scroll="{ x: 4000, y: 560 }" :data-source="tableData"
+        :columns="columnsData" />
 
       <div v-if="loading" class="loading">加载中...</div>
       <div v-if="error" class="error">{{ error }}</div>

@@ -23,5 +23,4 @@ export const getSalaryExportFile = (params?: any) =>
   request({
     url: `${baseURL}/export_file`,
     params,
-    responseType: 'blob',
   });

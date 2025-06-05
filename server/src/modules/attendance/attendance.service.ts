@@ -5,6 +5,7 @@ import { PrismaService } from '@/modules/prisma/prisma.service';
 import { DictionaryService } from '@/modules/system-manage/dictionary/dictionary.service';
 import { EmployeeService } from '@/modules/employee/employee.service';
 import { MessageService } from '@/modules/administrative/message/message.service';
+import { FileToolService } from '@/modules/file-tool/file-tool.service';
 import { responseMessage } from '@/utils';
 import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
 import dayjs from 'dayjs';
@@ -22,7 +23,7 @@ function getTodayDateString() {
 
 @Injectable()
 export class AttendanceService {
-  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService, private MessageService: MessageService) {
+  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService, private MessageService: MessageService, private fileToolService: FileToolService) {
 
   }
 
@@ -149,7 +150,7 @@ export class AttendanceService {
     try {
       const startOfMonth = dayjs(date).startOf('month').format('YYYY-MM-DD');
       const endOfMonth = dayjs(date).endOf('month').format('YYYY-MM-DD');
-      const whereConditions:any = {};
+      const whereConditions: any = {};
 
 // 动态添加 name 条件（仅在有值时）
       if (queryParams.name) {
@@ -178,29 +179,28 @@ export class AttendanceService {
             },
           },
         },
-        org:{
-          select: {name:true}
-        },
-        position_code_dict:{
+        org: {
           select: { name: true },
-        }
+        },
+        position_code_dict: {
+          select: { name: true },
+        },
       };
 
 // 仅当 org_id 存在时添加 org 条件
       if (queryParams.org_id) {
         include.org['where'] = {
           id: queryParams.org_id,
-        }
+        };
       }
 
 // 仅当需要时添加 position_code_dict
       include.position_code_dict = {
         select: { name: true },
       };
-      console.log('whereConditions',whereConditions);
       const resource = await this.prisma.employee.findMany({
         where: whereConditions,
-        include
+        include,
       });
       date = dayjs(date).format('YYYY-MM');
 
@@ -221,15 +221,22 @@ export class AttendanceService {
         };
       });
       let orgName = resource[0].org.name;
-      return await xlsxExcel.attendanceRecord(
+      const resFile = await xlsxExcel.attendanceRecord(
         {
           title: `${dayjs(date).format('YYYY')}年${dayjs(date).format('MM')}月份考勤表`,
           subTitle: `支付周期：${dayjs(date).startOf('month').format('YYYY年MM月DD日')} - ${dayjs(date).endOf('month').format('YYYY年MM月DD日')}`,
-          company: '施工单位：中交二公司陕西佛坪抽水蓄能电站泄洪排沙洞进出水口',
-          fen: `分包单位：${orgName}`, data: arr,
+          company: `施工单位：${queryParams.orgName || ''}`,
+          fen: `分包单位：${queryParams.subpackage || orgName}`,
+          filePath: './upload/',
+          data: arr,
         });
+      const orginPath = await this.fileToolService.saveGeneratedFile({
+        fileName: `${dayjs(date).format('YYYY')}年${dayjs(date).format('MM')}月份考勤表.xlsx`,
+        fileType: 'excel',
+        buffer: resFile,
+      });
+      return responseMessage({url:orginPath.url}, '创建成功', 200);
     } catch (err) {
-      console.log(err);
       return responseMessage(err, '创建失败', -1);
     }
   }
@@ -551,6 +558,10 @@ export class AttendanceService {
     } finally {
       await this.prisma.$disconnect();
     }
+  }
+
+  getFileAttendanceRecords() {
+
   }
 
   remove(id: number) {

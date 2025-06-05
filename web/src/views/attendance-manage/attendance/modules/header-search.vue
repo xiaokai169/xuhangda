@@ -40,7 +40,8 @@ const getProjectListFn = async () => {
   const { error, data } = await getProjectList();
   model.value.project_id = project_id;
   loadingFlag.value = false;
-  signInDate.value = dayjs(dateStr as string);
+
+  signInDate.value = dayjs(dateStr);
 
   if (!error) {
     projectList.value = data.records || [];
