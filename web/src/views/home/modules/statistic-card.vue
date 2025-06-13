@@ -16,7 +16,7 @@ defineOptions({
       <SalesVolume />
     </ACol>
     <ACol :sm="24" :md="12" :xl="6">
-      <PageView />
+      <!-- <PageView /> -->
     </ACol>
     <!-- <ACol :sm="24" :md="12" :xl="6">
       <PaymentNumber />
