@@ -8,6 +8,8 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { WinstonModule } from 'nest-winston';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path'; // 用于拼接绝对路径
 
 import { LoggerMiddleware } from '@/middleware/logger.middleware'; // 全局日志中间件
 import { MessageModule } from '@/modules/administrative/message/message.module'; // 智能行政 - 消息公告
@@ -68,7 +70,18 @@ import { FileToolModule } from './modules/file-tool/file-tool.module';
     SalarySheetModule,
     FileSystemModule,
     ProjectStatistsModule,
-    FileToolModule
+    FileToolModule,
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'upload'), // 静态文件根目录（绝对路径）
+      // 可选配置（根据需求添加）
+      serveRoot: '/', // 静态文件的访问根路径（默认 '/'，即直接通过 / 访问）
+      exclude: ['/api*'], // 排除 API 路由（避免静态文件覆盖 API）
+      serveStaticOptions: {
+        index: 'index.html', // 默认索引文件（可选，默认 'index.html'）
+        maxAge: '30d', // 浏览器缓存时间（可选）
+        // 其他 serve-static 支持的选项（如 etag、fallthrough 等）
+      },
+    }),
   ],
   controllers: [],
 })

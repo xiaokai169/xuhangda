@@ -185,6 +185,10 @@ const {
       align: 'center',
       title: '进场时间',
       customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD'),
+       sorter: (a, b) => {
+      // 使用 dayjs 比较两个日期
+      return dayjs(a.entryDate).unix() - dayjs(b.entryDate).unix();
+    },
     },
     {
       key: 'exitDate',
@@ -192,6 +196,7 @@ const {
       align: 'center',
       title: '退厂时间',
       customRender: ({ text }) => (text ? dayjs(text).format('YYYY-MM-DD') : '-'),
+
     },
     // {
     //   key: 'createdAt',
