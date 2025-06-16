@@ -41,7 +41,7 @@ export class FileUploadController {
     const hostname = req.headers['x-forwarded-host'] || req.hostname;
     const port = req.headers['x-forwarded-port'] || req.socket.localPort;
     const protocol = req.headers['x-forwarded-proto'] || req.protocol;
-    file.path = `${protocol}://${hostname}:${port}/static${file.path.replace(/\\/g, '/').replace(/upload/g, '')}`;
+    file.path = `${protocol}://${hostname}:${port}/${file.path.replace(/\\/g, '/')}`;
     return responseMessage(file);
   }
 }
