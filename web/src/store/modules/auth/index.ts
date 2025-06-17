@@ -110,11 +110,9 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   /** @description: 获取登录用户信息 */
   async function getUserInfo() {
     const { data: info, error } = await fetchGetUserInfo();
-  if(!info.avatar.includes('http')){
-    info.avatar = `${window.location.origin}${info.avatar}`
-
-  }
-    console.log(info);
+    if (info?.avatar && !info?.avatar.includes('http')) {
+      info.avatar = `${window.location.origin}${info?.avatar}`
+    }
     if (!error) {
       // 更新仓库用户信息
       Object.assign(userInfo, info);

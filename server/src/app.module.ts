@@ -73,7 +73,7 @@ import { FileToolModule } from './modules/file-tool/file-tool.module';
     FileToolModule,
     ServeStaticModule.forRoot({
       rootPath: join(__dirname,'..', 'upload'), // 关键：指向项目根目录下的 uploads
-      serveRoot: '/uploads', // 可选：指定访问前缀（如无特殊需求可省略，默认根路径）
+      serveRoot: '/upload', // 可选：指定访问前缀（如无特殊需求可省略，默认根路径）
     }),
   ],
   controllers: [],
