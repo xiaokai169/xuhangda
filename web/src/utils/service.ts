@@ -68,6 +68,8 @@ function createProxyPattern(key?: App.Service.OtherBaseURLKey) {
   if (!key) {
     return '/proxy-default';
   }
-
+  if (key === 'upload') {
+    return '/upload'
+  }
   return `/proxy-${key}`;
 }

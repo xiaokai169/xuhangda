@@ -72,15 +72,8 @@ import { FileToolModule } from './modules/file-tool/file-tool.module';
     ProjectStatistsModule,
     FileToolModule,
     ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'upload'), // 静态文件根目录（绝对路径）
-      // 可选配置（根据需求添加）
-      serveRoot: '/', // 静态文件的访问根路径（默认 '/'，即直接通过 / 访问）
-      exclude: ['/api*'], // 排除 API 路由（避免静态文件覆盖 API）
-      serveStaticOptions: {
-        index: 'index.html', // 默认索引文件（可选，默认 'index.html'）
-        maxAge: '30d', // 浏览器缓存时间（可选）
-        // 其他 serve-static 支持的选项（如 etag、fallthrough 等）
-      },
+      rootPath: join(__dirname,'..', 'upload'), // 关键：指向项目根目录下的 uploads
+      serveRoot: '/uploads', // 可选：指定访问前缀（如无特殊需求可省略，默认根路径）
     }),
   ],
   controllers: [],

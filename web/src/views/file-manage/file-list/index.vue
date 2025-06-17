@@ -150,7 +150,13 @@ const enterFn = (item: any, index?: any): any => {
   }
   if (item.mimeType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
     visible.value = true;
-    xlsxSrc.value = `${import.meta.env.VITE_SERVICE_PROXY_URL}\\${item.fullPath}`;
+    if(!item.fullPath.includes('http')) {
+      xlsxSrc.value = `${window.location.origin}\\${item.fullPath}`;
+
+    }else {
+      xlsxSrc.value =item.fullPath;
+
+    }
   }
 };
 </script>

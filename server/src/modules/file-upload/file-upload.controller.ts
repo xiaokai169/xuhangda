@@ -38,10 +38,7 @@ export class FileUploadController {
   })
   uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req: Request): CommonType.Response<Express.Multer.File> {
     // 获取客户端域名端口
-    const hostname = req.headers['x-forwarded-host'] || req.hostname;
-    const port = req.headers['x-forwarded-port'] || req.socket.localPort;
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol;
-    file.path = `${protocol}://${hostname}:${port}/${file.path.replace(/\\/g, '/')}`;
+    file.path = `/${file.path.replace(/\\/g, '/')}`;
     return responseMessage(file);
   }
 }

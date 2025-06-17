@@ -10,6 +10,7 @@ export default defineConfig(configEnv => {
   const viteEnv = loadEnv(configEnv.mode, process.cwd()) as unknown as Env.ImportMeta;
 
   const buildTime = getBuildTime();
+console.log(createViteProxy(viteEnv, configEnv.command === 'serve'));
 
   return {
     base: viteEnv.VITE_BASE_URL,

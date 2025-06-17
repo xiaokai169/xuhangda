@@ -24,13 +24,15 @@ export function createViteProxy(env: Env.ImportMeta, isDev: boolean) {
 }
 
 function createProxyItem(item: App.Service.ServiceConfigItem) {
+
   const proxy: Record<string, ProxyOptions> = {};
 
   proxy[item.proxyPattern] = {
     target: item.baseURL,
     changeOrigin: true,
-    rewrite: path => path.replace(new RegExp(`^${item.proxyPattern}`), '')
   };
-
+  if (item.proxyPattern != "/upload") {
+    proxy[item.proxyPattern]['rewrite'] = path => path.replace(new RegExp(`^${item.proxyPattern}`), '')
+  }
   return proxy;
 }

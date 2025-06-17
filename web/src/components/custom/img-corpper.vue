@@ -29,6 +29,9 @@ const handleCut = async croppedData => {
   formData.append('file', croppedData.blob);
   loading.value = true;
   const { error, data } = await uploadSingleFile(formData);
+  if(!data.path.includes('http')){
+    data.path = `${window.location.origin}${data.path}`
+  }
   if (!error) {
     emit('update:modelValue', data.path);
   }
