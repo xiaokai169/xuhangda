@@ -38,7 +38,7 @@ export class FileUploadController {
   })
   uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req: Request): CommonType.Response<Express.Multer.File> {
     // 获取客户端域名端口
-    file.path = `../${file.path.replace(/\\/g, '/')}`;
+    file.path = `/${file.path.replace(/\\/g, '/')}`;
     return responseMessage(file);
   }
 }
