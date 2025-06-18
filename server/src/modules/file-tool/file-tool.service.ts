@@ -13,6 +13,7 @@ import { FileSanitizer } from './utils/file-sanitizer.util';
 import * as fs from 'fs';
 import * as fsp from 'fs/promises';
 import { FileOptions } from './interfaces/file-options.interface';
+import { responseMessage } from '@/utils';
 
 @Injectable()
 export class FileToolService {
@@ -56,7 +57,24 @@ export class FileToolService {
       throw new InternalServerErrorException('Error accessing file');
     }
   }
-
+  async createFolder(filePath: string, folderName:string): Promise<CommonType.Response<any>> {
+    try {
+      const targetPath = filePath + folderName;
+      const fullPath = path.resolve(process.cwd(), targetPath);
+      if (!fs.existsSync(fullPath)) {
+        fs.mkdirSync(fullPath, { recursive: true }); // recursive: true 支持嵌套目录
+      }
+      await fsp.mkdir(this.storageRoot, { recursive: true });
+      return responseMessage('', '创建成功', 200);
+    }catch(error) {
+      if (error.code === 'ENOENT') {
+        return responseMessage('', '创建失败', -1);
+      }else {
+        console.log(error);
+        return responseMessage('', '创建失败', -1);
+      }
+    }
+  }
   /**
    * 验证文件路径安全性（优化：使用绝对路径校验）
    */

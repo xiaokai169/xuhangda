@@ -13,16 +13,62 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   UseInterceptors,
-  UploadedFile,
+  UploadedFile, Req, ParseFilePipe, MaxFileSizeValidator, FileTypeValidator,
 } from '@nestjs/common';
 import { FileToolService } from './file-tool.service';
 import { AuthGuard } from '@nestjs/passport';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { createReadStream } from 'fs';
 import { FileOptions } from './interfaces/file-options.interface';
 import { User } from '../auth/user.decorator';
 import * as path from 'node:path';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiOkResponse } from '@nestjs/swagger';
+import { FileUploadDto, SingleFileResponseDto } from '@/modules/file-upload/dto';
+import { responseMessage } from '@/utils';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
+import { existsSync, mkdirSync,readdirSync } from 'fs';
+// 1. 配置存储引擎
+const UPLOAD_DIR = './upload/custom'; // 统一存储目录
+const MAX_SIZE = 10 * 1024 * 1024; // 10MB限制
+const decodeChineseFileName = (fileName: string) => {
+  return Buffer.from(fileName, 'latin1').toString('utf8');
+};
+
+const storage = diskStorage({
+  destination: (req, file, cb) => {
+    if (!existsSync(UPLOAD_DIR)) {
+      mkdirSync(UPLOAD_DIR, { recursive: true });
+    }
+    cb(null, UPLOAD_DIR);
+  },
+  filename: (req, file, cb) => {
+    // 解码中文文件名
+    const originalName = decodeChineseFileName(file.originalname);
+    const ext = extname(originalName);
+    const baseName = originalName.slice(0, -ext.length);
+
+    // 获取目录中已存在的同名文件
+    const existingFiles = readdirSync(UPLOAD_DIR).filter(f =>
+      f.startsWith(baseName) && f.endsWith(ext)
+    );
+
+    // 查找最大序号
+    let maxNum = 0;
+    existingFiles.forEach(f => {
+      const match = f.match(/$(\d+)$/);
+      if (match) maxNum = Math.max(maxNum, parseInt(match[1]));
+    });
+
+    // 生成新文件名（自动递增）
+    const newFileName = existingFiles.length > 0
+      ? `${baseName}(${maxNum + 1})${ext}`
+      : `${baseName}${ext}`;
+
+    cb(null, newFileName);
+  }
+});
 
 @Controller('files')
 export class FileToolController {
@@ -104,7 +150,38 @@ export class FileToolController {
 
     return { url: this.fileToolService.getFileUrl(validatedPath) };
   }
-
+  /**
+   * 1.创建文件夹
+   *
+   * **/
+  @Get('createFolder')
+  // @UseGuards(AuthGuard('jwt'))
+   createFolder(@Query('filePath') filePath: string,@Query('folderName') folderName: string) {
+    return this.fileToolService.createFolder(filePath,folderName)
+  }
+  @Post('upload-file')
+  @UseInterceptors(FileInterceptor('file', { storage })) // 注入存储引擎
+  @ApiConsumes('multipart/form-data')
+  @ApiOkResponse({ type: SingleFileResponseDto })
+  @ApiBody({ description: '单个文件上传', type: FileUploadDto })
+  async uploadFile(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: Request
+  ): Promise<CommonType.Response<SingleFileResponseDto>> {
+    // 3. 动态生成访问URL
+    file.originalname = Buffer.from(file.originalname, 'latin1').toString('utf8');
+    file.filename = Buffer.from(file.filename, 'latin1').toString('utf8');
+    const fileUrl = `/${file.filename}`;
+    console.log(file);
+    // 4. 返回标准化响应
+    return responseMessage({
+      originalname: file.originalname,
+      filename: file.originalname,
+      size: file.size,
+      mimetype: file.mimetype,
+      url: fileUrl // 包含完整访问路径
+    });
+  }
   /**
    * 检查用户是否是文件所有者（优化：更严格的路径匹配）
    */
@@ -114,4 +191,5 @@ export class FileToolController {
     const pathSegments = path.normalize(filePath).split(path.sep);
     return pathSegments.includes(userSegment);
   }
+
 }

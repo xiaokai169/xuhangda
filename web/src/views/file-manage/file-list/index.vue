@@ -7,6 +7,7 @@ import { getFilesList } from '@/service/api';
 
 import ImgCom from '../components/imgCom.vue';
 import XlsxCom from '../components/XlsxCom.vue';
+import uploadPage from '../components/uploadPage.vue';
 
 const downloadFile = (url, fileName = '') => {
   axios({
@@ -56,8 +57,8 @@ const XlsxComRef = ref<any>();
 const breadList = ref<any>([
   {
     name: '根目录',
-    path: './upload',
-    fullPath: './upload',
+    path: './upload/custom',
+    fullPath: './upload/custom',
     type: 'directory',
   },
 ]);
@@ -67,6 +68,8 @@ const visible = ref<boolean>(false);
 const imgs = ['jpeg', 'png', 'gif', 'jpg', 'webp'];
 const contextmenuFn = (item: any) => {
   isRight = true;
+  console.log(item);
+
   if (item.type === 'directory') {
     menuList.value = [
       {
@@ -126,7 +129,7 @@ const rightClickFn = (item: any) => {
 };
 const getFileFn = (str?: string) => {
   loading.value = true;
-  getFilesList(str || './upload').then(res => {
+  getFilesList(str || './upload/custom').then(res => {
     listDate.value = res.data || [];
     loading.value = false;
   });
@@ -159,10 +162,20 @@ const enterFn = (item: any, index?: any): any => {
     }
   }
 };
+const createdFolder = ()=>{
+  console.log();
+
+}
+const isShowUp = ref<any>(false)
+const uploadFile = ()=>{
+  isShowUp.value = true;
+}
 </script>
 
 <template>
   <PageContainer :loading="loading">
+  <AButton class="m-b-12px" type="primary" @click="uploadFile" >上传</AButton>
+  <AButton class="m-b-12px m-l-12px" type="primary" @click="createdFolder" >新建文件夹</AButton>
     <ABreadcrumb>
       <ABreadcrumbItem v-for="(item, index) in breadList" :key="item.path" @click="enterFn(item, index)">
         {{ item.name }}
@@ -196,6 +209,7 @@ const enterFn = (item: any, index?: any): any => {
       </template>
     </ADropdown>
     <XlsxCom ref="XlsxComRef" v-model:visible="visible" v-model:modelValue="xlsxSrc"></XlsxCom>
+    <uploadPage ref="XlsxComRef" v-model:uploadFlag="isShowUp" :id="that_path"></uploadPage>
   </PageContainer>
 </template>
 
