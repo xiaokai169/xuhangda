@@ -57,24 +57,49 @@ export class FileToolService {
       throw new InternalServerErrorException('Error accessing file');
     }
   }
-  async createFolder(filePath: string, folderName:string): Promise<CommonType.Response<any>> {
+
+  async deleteFile(filePath: string): Promise<CommonType.Response<any>> {
     try {
-      const targetPath = filePath + folderName;
-      const fullPath = path.resolve(process.cwd(), targetPath);
-      if (!fs.existsSync(fullPath)) {
-        fs.mkdirSync(fullPath, { recursive: true }); // recursive: true 支持嵌套目录
+      const stat =  fs.statSync(filePath);
+      console.log(filePath);
+      if (stat.isDirectory()) {
+        const items =  fs.readdirSync(filePath);
+        await Promise.all(
+          items.map(item =>
+            this.deleteFile(path.join(filePath, item))
+          )
+        );
+         fs.rmdirSync(filePath); // 删除空目录
+      } else {
+         fs.unlinkSync(filePath); // 删除文件
       }
-      await fsp.mkdir(this.storageRoot, { recursive: true });
+      return responseMessage('成功', '删除成功', 200);
+    } catch (error) {
+      return responseMessage('未知错误', '删除失败:未知错误', -1);
+    }
+  }
+
+  async createFolder(filePath: string, folderName: string): Promise<CommonType.Response<any>> {
+    try {
+
+      const targetPath = path.join(filePath || './upload/custom', folderName);
+
+      const fullPath = path.resolve(process.cwd(), targetPath);
+      fs.mkdirSync(fullPath); // recursive: true 支持嵌套目录
+
       return responseMessage('', '创建成功', 200);
-    }catch(error) {
-      if (error.code === 'ENOENT') {
-        return responseMessage('', '创建失败', -1);
-      }else {
-        console.log(error);
-        return responseMessage('', '创建失败', -1);
+    } catch (error) {
+      if (error.code === 'EACCES') {
+        return responseMessage('权限不足，请检查目录写入权限', '创建失败', -1);
+      } else if (error.code === 'EEXIST') {
+        return responseMessage('目录已存在', '创建失败:目录已存在', -1);
+      } else {
+        console.error(`创建目录失败: ${error.message}`);
+        return responseMessage('未知错误', '创建失败:未知错误', -1);
       }
     }
   }
+
   /**
    * 验证文件路径安全性（优化：使用绝对路径校验）
    */

@@ -10,10 +10,14 @@ export const createdFolder = (path: string, folderName: string) =>
   request<any>({
     url: `${baseURL}/createFolder?filePath=${path}&folderName=${folderName}`,
   });
-export const uploadFiles = (file: any, onUploadProgress?: any) =>
+export const uploadFiles = (file: any,path:string, onUploadProgress?: any) =>
   request<any>({
     timeout: 300000,
-    url: `${baseURL}/upload-file`, method: 'post', data: file, onUploadProgress: onUploadProgress, headers: {
+    url: `${baseURL}/upload-file?path=${path}`, method: 'post', data: file, onUploadProgress: onUploadProgress, headers: {
       "Content-Type": 'multipart/form-data'
     }
+  });
+export const deleteFileApi = (filePath: any) =>
+  request<any>({
+    url: `${baseURL}?filePath=${filePath}`, method: 'delete'
   });

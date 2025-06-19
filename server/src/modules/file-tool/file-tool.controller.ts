@@ -13,7 +13,7 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   UseInterceptors,
-  UploadedFile, Req, ParseFilePipe, MaxFileSizeValidator, FileTypeValidator,
+  UploadedFile, Req, ParseFilePipe, MaxFileSizeValidator, FileTypeValidator, Delete,
 } from '@nestjs/common';
 import { FileToolService } from './file-tool.service';
 import { AuthGuard } from '@nestjs/passport';
@@ -38,10 +38,14 @@ const decodeChineseFileName = (fileName: string) => {
 
 const storage = diskStorage({
   destination: (req, file, cb) => {
-    if (!existsSync(UPLOAD_DIR)) {
-      mkdirSync(UPLOAD_DIR, { recursive: true });
+    if(req.query.path) {
+      file.path = <string>req.query.path;
     }
-    cb(null, UPLOAD_DIR);
+    console.log(req.query);
+    if (!existsSync(file.path||UPLOAD_DIR)) {
+      mkdirSync(file.path||UPLOAD_DIR, { recursive: true });
+    }
+    cb(null, file.path||UPLOAD_DIR);
   },
   filename: (req, file, cb) => {
     // 解码中文文件名
@@ -50,7 +54,7 @@ const storage = diskStorage({
     const baseName = originalName.slice(0, -ext.length);
 
     // 获取目录中已存在的同名文件
-    const existingFiles = readdirSync(UPLOAD_DIR).filter(f =>
+    const existingFiles = readdirSync(file.path||UPLOAD_DIR).filter(f =>
       f.startsWith(baseName) && f.endsWith(ext)
     );
 
@@ -65,7 +69,6 @@ const storage = diskStorage({
     const newFileName = existingFiles.length > 0
       ? `${baseName}(${maxNum + 1})${ext}`
       : `${baseName}${ext}`;
-
     cb(null, newFileName);
   }
 });
@@ -151,6 +154,17 @@ export class FileToolController {
     return { url: this.fileToolService.getFileUrl(validatedPath) };
   }
   /**
+   * 获取文件URL
+   */
+  @Delete()
+  @UseGuards(AuthGuard('jwt'))
+   deleteFile(
+    @Query('filePath') filePath: string,
+  ) {
+    console.log(filePath);
+    return this.fileToolService.deleteFile(filePath);
+  }
+  /**
    * 1.创建文件夹
    *
    * **/
@@ -172,7 +186,6 @@ export class FileToolController {
     file.originalname = Buffer.from(file.originalname, 'latin1').toString('utf8');
     file.filename = Buffer.from(file.filename, 'latin1').toString('utf8');
     const fileUrl = `/${file.filename}`;
-    console.log(file);
     // 4. 返回标准化响应
     return responseMessage({
       originalname: file.originalname,

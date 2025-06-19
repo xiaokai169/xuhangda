@@ -117,7 +117,7 @@ let eventSource = ref<any>(null);
 const modal1Visible = defineModel<boolean>('uploadFlag', {
   default: false
 });
-
+const emit = defineEmits(['sendSuccess'])
 // 拖拽状态
 const isDragActive = ref(false);
 
@@ -201,10 +201,13 @@ const directUpload = async (file: File, newFile: UploadFile) => {
 
   formData.append('path', props.id);
   newFile.status = 'uploading';
-  await uploadFiles(formData, (e: any) => {
+ const {error} = await uploadFiles(formData,props.id, (e: any) => {
     newFile.uploadedSize = e.loaded;
     newFile.progress = Math.round((e.loaded / e.total!) * 100);
   });
+  if(!error) {
+    emit('sendSuccess')
+  }
 };
 
 
@@ -470,7 +473,7 @@ onUnmounted(() => {
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  max-height: 60vh;
+  max-height: 40vh;
   overflow-y: auto;
 }
 
