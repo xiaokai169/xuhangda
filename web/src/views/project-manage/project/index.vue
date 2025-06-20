@@ -131,9 +131,9 @@ const getTotalFn = (item: any, flag?: number) => {
         <template v-if="item.type != 'add'" #extra>
           <p class="text-12px text-[#22c55e]" @click="toLog(item)">日志</p>
         </template>
-        <ADropdown :trigger="['contextmenu']">
           <div v-if="item.type != 'add'">
             <h4 class="text-#22c55e" @click="toDetail(item)">项目名称：{{ item.project_name }}</h4>
+
             <div class="flex justify-between">
               <h4>投入人员：{{ item.projectToEmployee.length || 0 }}人</h4>
               <h4>投入工时：{{ item.project_statistics[0].totalTime || 0 }}小时</h4>
@@ -161,20 +161,22 @@ const getTotalFn = (item: any, flag?: number) => {
               <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
               未开始
             </p>
+            <AButton @click="handleAdd('edit', item)" type="primary" class="m-r-12px">编辑</AButton>
+             <APopconfirm title="是否删除?" ok-text="确定" cancel-text="取消" @confirm="handleAdd('del', item)">
+                <AButton type="primary">删除</AButton>
+              </APopconfirm>
           </div>
           <div v-else class="h-100% flex items-center justify-center">
             <PlusOutlined class="text-48px text-#666" @click="handleAdd('add')" />
           </div>
-          <template #overlay>
+          <!-- <template #overlay>
             <AMenu>
-              <!-- <AMenuItem key="1" @click="handleAdd('detail', item)">查看</AMenuItem> -->
               <AMenuItem key="2" @click="handleAdd('edit', item)">编辑</AMenuItem>
               <APopconfirm title="是否删除?" ok-text="确定" cancel-text="取消" @confirm="handleAdd('del', item)">
                 <AMenuItem key="3">删除</AMenuItem>
               </APopconfirm>
             </AMenu>
-          </template>
-        </ADropdown>
+          </template> -->
       </ACard>
     </div>
     <!-- 表格 -->

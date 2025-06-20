@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 // 创建时间
 import { I18N_COMMON } from '@/enum/i18n';
@@ -26,9 +26,10 @@ type Props = {
   orgList: any;
   id?: string;
   dateStr?: string;
+  status?: string;
 };
 const props = defineProps<Props>();
-const { id: project_id, dateStr } = props;
+const { id: project_id, dateStr, status } = props;
 
 interface Emits {
   (e: 'reset'): void;
@@ -61,47 +62,35 @@ async function reset() {
   emit('reset');
 }
 
+const signStatus = ref<any>(status)
 async function search() {
+  model.value.status = signStatus.value
   model.value.signInDate = dayjs(signInDate.value).format('YYYY-MM-DD');
   await validate();
   emit('search');
 }
+
 </script>
 
 <template>
   <ACard v-if="!loadingFlag" :title="$t(I18N_COMMON.SEARCH)" :bordered="false" class="card-wrapper">
-    <AForm
-      ref="formRef"
-      :model="model"
-      :label-col="{
-        span: 5,
-        md: 7,
-      }"
-    >
+    <AForm ref="formRef" :model="model" :label-col="{
+      span: 5,
+      md: 7,
+    }">
       <ARow :gutter="[16, 16]" wrap>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="公司名称" name="title" class="m-0">
-            <ATreeSelect
-              v-model:value="model.org_id"
-              show-search
-              :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
-              placeholder="请选择"
-              allow-clear
-              tree-default-expand-all
-              :tree-data="orgList || []"
-              tree-node-filter-prop="name"
-              :field-names="{ label: 'name', value: 'id' }"
-            ></ATreeSelect>
+            <ATreeSelect v-model:value="model.org_id" show-search
+              :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择" allow-clear
+              tree-default-expand-all :tree-data="orgList || []" tree-node-filter-prop="name"
+              :field-names="{ label: 'name', value: 'id' }"></ATreeSelect>
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="项目名称" name="project_id" class="m-0">
-            <DictSelect
-              v-model:value="model.project_id"
-              :list-data="projectList"
-              label-str="project_name"
-              value-str="id"
-            />
+            <DictSelect v-model:value="model.project_id" :list-data="projectList" label-str="project_name"
+              value-str="id" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
@@ -123,6 +112,11 @@ async function search() {
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="签到日期" class="m-0">
             <ADatePicker v-model:value="signInDate" :allow-clear="false" class="w-100%" @change="search" />
+          </AFormItem>
+        </ACol>
+        <ACol :span="24" :md="12" :lg="6">
+          <AFormItem label="签到状态" name="status" class="m-0">
+            <DictSelect v-model:value="signStatus" code="QD" />
           </AFormItem>
         </ACol>
         <div class="flex-1">

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { ref } from 'vue';
 
 import { getFilesList, createdFolder,deleteFileApi } from '@/service/api';
-import { Modal, Input, message, Popconfirm, Button } from 'ant-design-vue';
+import { Modal, Input, message } from 'ant-design-vue';
 import ImgCom from '../components/imgCom.vue';
 import XlsxCom from '../components/XlsxCom.vue';
 import uploadPage from '../components/uploadPage.vue';
@@ -37,13 +37,7 @@ const downloadFile = (url, fileName = '') => {
 const handleDelete = (path:string,name:string)=>{
 
 }
-const deleteFile = (path:string,name:string)=>{
-    <Popconfirm title="是否删除" onConfirm={() => handleDelete(path,name)}>
-      <Button danger size="small">
-        是
-      </Button>
-    </Popconfirm>
-}
+
 const loading = ref<boolean>(false);
 let that_path = '';
 const arr = [
@@ -150,8 +144,7 @@ const contextmenuFn = (item: any) => {
             okText: '是',
             cancelText: '否',
             async onOk(e) {
-            const {error} = await deleteFileApi(item.fullPath)
-            console.log(error);
+            const {error} = await deleteFileApi('./'+item.fullPath)
 
             if(!error) {
               message.success('删除成功')

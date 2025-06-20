@@ -34,7 +34,6 @@ constructor(private readonly siteProjectService: SiteProjectService) {}
   @ApiOkResponse({ type: ResponseSiteProjectDto })
   @ApiOperation({ summary: '获取列表' })
   findAll(@Query() params:ParamsSiteProjectDto, @Request() req) {
-    console.log(1111);
     return this.siteProjectService.findAll(params,req.user);
   }
 

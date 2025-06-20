@@ -10,7 +10,7 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import {  getAttendancetList, getDict, getOrganazationList } from '@/service/api';
+import { getAttendancetList, getDict, getOrganazationList } from '@/service/api';
 
 import DetailModal from './modules/detail-modal.vue';
 import HeaderSearch from './modules/header-search.vue';
@@ -31,13 +31,18 @@ const props = defineProps({
     required: false,
     default: undefined,
   },
+  status: {
+    type: String,
+    required: false,
+    default: undefined,
+  },
   project_id: {
     type: String,
     required: false,
     default: undefined,
   },
 });
-const { id: project_id, dateStr } = props;
+const { id: project_id, dateStr, status } = props;
 
 const dictObj: any = {
   '1': {
@@ -105,13 +110,13 @@ const showBtn = () => {
   return isBeforeToday || searchParams.signInDate === dayjs().format('YYYY-MM-DD');
 };
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
-
 const { columns, data, getData, getDataByPage, loading, searchParams, updateSearchParams, resetSearchParams } =
   useTable({
     apiFn: getAttendancetList,
     apiParams: {
       current: 1,
       size: 1000,
+      status: props.status,
       project_id: project_id || '',
       signInDate: (dateStr as string) || new Date(),
     },
@@ -226,7 +231,7 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
             ) : null}
             {hasAuth(MENU.EDIT) && showBtn() ? (
               <Button type="primary" ghost size="small" loading={loading.value} onClick={() => operationFn(record)}>
-                操作
+                签到
               </Button>
             ) : null}
           </div>
@@ -237,7 +242,6 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
 const { drawerVisible, operateType } = useTableOperate(data, getData);
 const detailFlag = ref<boolean | undefined>(false);
 const exportFlag = ref<boolean | undefined>(false);
-const xlsxVisible = ref<boolean | undefined>(false);
 const selectList = ref<any>([]);
 const operationFn = (item: any) => {
   detailFlag.value = true;
@@ -275,7 +279,7 @@ const signClickAll = () => {
   detailFlag.value = true;
 };
 const exportAttenFn = () => {
-  exportFlag.value =true;
+  exportFlag.value = true;
   // ExportAttendanceRecordsMonth({ dateStr: dayjs(searchParams.signInDate).format('YYYY-MM-DD') }).then(res => {
   //   download(res, `${dayjs(searchParams.signInDate).format('YYYY年MM月')}考勤记录`);
   // });
@@ -293,56 +297,28 @@ const showDeatail = (item: any) => {
   <PageContainer>
     <!-- 顶部搜索 -->
     <template #header>
-      <HeaderSearch
-        :id="project_id"
-        v-model:model="searchParams"
-        :org-list="orgList"
-        :date-str="dateStr"
-        :update-search-params="updateSearchParams"
-        @reset="resetSearchParams"
-        @search="getDataByPage"
-      />
+      <HeaderSearch :id="project_id" v-model:model="searchParams" :org-list="orgList" :date-str="dateStr"
+        :status="status" :update-search-params="updateSearchParams" @reset="resetSearchParams"
+        @search="getDataByPage" />
     </template>
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn">考勤导出</Button>
-        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量操作</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn">考勤预览</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量签到</Button>
         <!-- <Button type="primary" ghost class="m-r-12px" @click="xlsxVisible = true">按月展示</Button> -->
       </div>
     </template>
     <!-- 表格 -->
-    <ATable
-      ref="tableWrapperRef"
-      :columns="columns"
-      :data-source="data"
-      size="small"
-      :scroll="scrollConfig"
-      :loading="loading"
-      row-key="id"
-      :pagination="false"
-      :row-selection="rowSelection"
-      class="h-full"
-    />
+    <ATable ref="tableWrapperRef" :columns="columns" :data-source="data" size="small" :scroll="scrollConfig"
+      :loading="loading" row-key="id" :pagination="false" :row-selection="rowSelection" class="h-full" />
     <!-- <XlsxModal v-model:visible="xlsxVisible" :search-params="searchParams" /> -->
     <!-- 操作弹窗 -->
-    <OperateModal
-      v-model:visible="drawerVisible"
-      :operate-type="operateType"
-      :row-data="editingData"
-      :org-list="orgList"
-      :dict-list="dictList"
-      :data-source="data"
-      :price="price"
-      @submitted="getDataByPage"
-    />
+    <OperateModal v-model:visible="drawerVisible" :operate-type="operateType" :row-data="editingData"
+      :org-list="orgList" :dict-list="dictList" :data-source="data" :price="price" @submitted="getDataByPage" />
     <!-- 操作弹窗 -->
-    <DetailModal
-      v-model:visible="detailFlag"
-      :row-data="selectList"
-      :date="searchParams.signInDate"
-      @submitted="getDataByPage"
-    />
+    <DetailModal v-model:visible="detailFlag" :row-data="selectList" :date="searchParams.signInDate"
+      @submitted="getDataByPage" />
     <ExportFile v-model:visible="exportFlag" :search-params="searchParams"></ExportFile>
   </PageContainer>
 </template>

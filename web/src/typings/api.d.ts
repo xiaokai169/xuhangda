@@ -409,6 +409,7 @@ declare namespace Api {
     type ParamsEmployee = {
       signInDate: string;
       name?: string;
+      status?: string;
       gender?: string;
       age?: string;
       idNumber?: string;

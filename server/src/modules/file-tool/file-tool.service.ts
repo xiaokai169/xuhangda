@@ -60,18 +60,18 @@ export class FileToolService {
 
   async deleteFile(filePath: string): Promise<CommonType.Response<any>> {
     try {
-      const stat =  fs.statSync(filePath);
-      console.log(filePath);
+      const fullPath = path.resolve(process.cwd(), filePath);
+      const stat =  fs.statSync(fullPath);
       if (stat.isDirectory()) {
-        const items =  fs.readdirSync(filePath);
+        const items =  fs.readdirSync(fullPath);
         await Promise.all(
           items.map(item =>
-            this.deleteFile(path.join(filePath, item))
+            this.deleteFile(path.join(fullPath, item))
           )
         );
-         fs.rmdirSync(filePath); // 删除空目录
+         fs.rmdirSync(fullPath); // 删除空目录
       } else {
-         fs.unlinkSync(filePath); // 删除文件
+         fs.unlinkSync(fullPath); // 删除文件
       }
       return responseMessage('成功', '删除成功', 200);
     } catch (error) {
@@ -82,7 +82,7 @@ export class FileToolService {
   async createFolder(filePath: string, folderName: string): Promise<CommonType.Response<any>> {
     try {
 
-      const targetPath = path.join(filePath || './upload/custom', folderName);
+      const targetPath = path.join(filePath || './upload/custom/', folderName);
 
       const fullPath = path.resolve(process.cwd(), targetPath);
       fs.mkdirSync(fullPath); // recursive: true 支持嵌套目录

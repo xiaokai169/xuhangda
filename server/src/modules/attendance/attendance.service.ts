@@ -38,8 +38,7 @@ export class AttendanceService {
   }
 
   async checkAndUpdateMissingSignIn() {
-    const today = dayjs().startOf('day').toDate();
-
+    const today = dayjs().subtract(1, 'day').startOf('day').toDate();
     // 查询今天没有签到记录的员工考勤信息
     const missingSignInAttendances = await this.prisma.attendance.findMany({
       where: {
@@ -53,7 +52,6 @@ export class AttendanceService {
         },
       },
     });
-
     // 将未签到的记录状态更新为缺卡
     for (const attendance of missingSignInAttendances) {
       await this.prisma.attendance.update({
@@ -235,7 +233,7 @@ export class AttendanceService {
         fileType: 'excel',
         buffer: resFile,
       });
-      return responseMessage({url:orginPath.url}, '创建成功', 200);
+      return responseMessage({ url: orginPath.url }, '创建成功', 200);
     } catch (err) {
       return responseMessage(err, '创建失败', -1);
     }
@@ -305,7 +303,7 @@ export class AttendanceService {
 
   async findAll(params: any) {
     // 根据项目id  以及项目的起止日期查询 该项目下的所有员工的考勤信息
-    const { signInDate, name, gender, org_id, position_code, project_id } = params;
+    const { signInDate, name, gender, org_id, position_code, project_id, status } = params;
     if (!signInDate) {
       return responseMessage(null, '请传入签到日期', -1);
     }
@@ -318,11 +316,25 @@ export class AttendanceService {
           },
         };
       }
+      const convertStr = (str: any): string => {
+        if (str) {
+          return {
+            'QD_001': '1',
+            'QD_002': '2',
+            'QD_003': '3',
+            'QD_004': '4',
+            'QD_005': '5',
+            'QD_006': '6',
+          }[str];
+        }
+
+      };
       const recordList = await this.prisma.attendance.findMany({
         orderBy: {
           signStatus: 'desc',
         },
         where: {
+          signStatus: status ? convertStr(status) : null,
           attendance_date: {
             gte: dayjs(signInDate).startOf('day').toDate(),
             lte: dayjs(signInDate).endOf('day').toDate(),
@@ -388,7 +400,6 @@ export class AttendanceService {
           _all: true, // 统计总记录数（可选）
         },
       });
-      console.log(dailyAttendance);
       // 查询每天的出勤人数
       const dailyPresentAttendance = await this.prisma.attendance.groupBy({
         by: ['attendance_date'], // 按日期分组
@@ -431,7 +442,8 @@ export class AttendanceService {
           rate: `${attendanceRate.toFixed(0)}`, // 保留两位小数
         };
       });
-      return responseMessage<CreateEmployeeDto>(records);
+      console.log(records, '------------------');
+      return responseMessage(records);
     } catch (err) {
       console.log(err);
       return responseMessage(err, '查询失败', -1);
@@ -528,7 +540,6 @@ export class AttendanceService {
       list: records,
 
     };
-    console.log(response);
     return responseMessage<any>(response);
   }
 
@@ -536,17 +547,25 @@ export class AttendanceService {
     try {
       const results = [];
       for (const singleData of data) {
-        const record = await this.prisma.attendance.update({
+        const record = this.prisma.attendance.upsert({
           where: {
             employee_id_attendance_date: {
               employee_id: singleData.employee_id,
-              attendance_date: dayjs(singleData.signInDate || new Date()).endOf('day').toDate(),
+              attendance_date: singleData.signInDate,
             },
           },
-          data: {
+          update: {
             signStatus: singleData.signStatus,
             check_in_time: singleData.check_in_time,
             remarks: singleData.remarks,
+          },
+          create: { // 不存在时自动创建
+            signStatus: singleData.signStatus,
+            check_in_time: singleData?.check_in_time || 0,
+            attendance_date: singleData.signInDate,
+            Employee: {
+              connect: { id: singleData.employee_id },
+            },
           },
         });
         results.push(record);
