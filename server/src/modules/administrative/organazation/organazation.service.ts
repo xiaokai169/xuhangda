@@ -58,7 +58,6 @@ export class OrganazationService {
         id,
       },
     });
-    console.log(result);
     return responseMessage<Organization>(result);
   }
 

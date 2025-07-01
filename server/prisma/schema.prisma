@@ -215,7 +215,7 @@ model Attendance {
   updatedAt       DateTime  @default(now()) // 更新时间
   Employee        Employee  @relation(fields: [employee_id], references: [id])
 
-  @@unique([employee_id, attendance_date])
+  @@unique([employee_id, attendance_date], name: "employee_id_attendance_date")
 }
 
 model ConstructionLog {

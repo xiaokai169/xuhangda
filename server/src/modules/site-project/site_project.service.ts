@@ -180,8 +180,8 @@ export class SiteProjectService {
               name: true,
             },
           },
-          projectToEmployee:true,
-          project_statistics: true
+          projectToEmployee: true,
+          project_statistics: true,
         },
         orderBy: [
           { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
@@ -258,6 +258,58 @@ export class SiteProjectService {
       return responseMessage(null, '查询失败', -1);
     }
 
+  }
+
+  async detailStatus(params: { id: string; startDate?: string; endDate?: string; signStatus?: string }) {
+    const { id, startDate, endDate, signStatus = '2' } = params;
+
+    // 1. 直接聚合计算加班总时长（避免内存循环）
+    const aggregateResult = await this.prisma.attendance.aggregate({
+      _sum: { check_in_time: true },
+      where: {
+        signStatus,
+        attendance_date: {
+          gte: dayjs(startDate).startOf('day').toDate() || undefined,
+          lte: dayjs(endDate).endOf('day').toDate() || undefined,
+        },
+        Employee: {
+          projectToEmployee: { some: { project_id: id } }, // 关联到当前项目
+        },
+      },
+    });
+    console.log(aggregateResult,'---------------------------');
+    // 2. 查询项目及关联员工考勤明细（扁平化查询）
+    const projectWithAttendance = await this.prisma.project.findUnique({
+      where: { id },
+      select: {
+        project_name: true,
+        projectToEmployee: {
+          select: {
+            emloyees: {
+              select: {
+                id: true,
+                name: true,
+                attendance: {
+                  where: {
+                    signStatus,
+                    attendance_date: {
+                      gte: dayjs(startDate).startOf('day').toDate() || undefined,
+                      lte: dayjs(endDate).endOf('day').toDate() || undefined,
+                    },
+                  },
+                  select: { check_in_time: true, attendance_date: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return responseMessage({
+      totalOvertime: aggregateResult._sum.check_in_time || 0,
+      details: projectWithAttendance,
+    });
   }
 
   async update(id: string, body: UpdateSiteProjectDto) {

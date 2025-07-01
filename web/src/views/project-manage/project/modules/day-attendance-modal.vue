@@ -29,7 +29,8 @@ const modalTitle = '考勤详情';
 </script>
 
 <template>
-  <AModal v-model:open="visible" wrap-class-name="full-modal" :title="modalTitle" width="100%">
+
+  <AModal v-model:open="visible" wrap-class-name="full-modal" :title="modalTitle" width="100%"   :footer="null">
     <Attendance v-if="visible" :id="props.id" class="h-100%" :date-str="props.dateStr" :status="props.status"></Attendance>
   </AModal>
 </template>

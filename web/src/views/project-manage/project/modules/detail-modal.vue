@@ -1,9 +1,9 @@
 <script setup lang="tsx">
 import { SimpleScrollbar } from '@sa/materials';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import { ref, watch } from 'vue';
 
-import { getAttendanceDetail, getEmployeetList } from '@/service/api';
+import { getAttendanceDetail, getEmployeetList,detailStatus } from '@/service/api';
 
 import DayAttendance from './day-attendance-modal.vue';
 
@@ -30,13 +30,17 @@ const modalTitle = '项目考勤详情';
 
 const selectList = ref<any>([]);
 const totalDateList = ref<any>({});
+const projectStatis = ref<any>({})
 // 初始化
 async function handleInitModel() {
   const { id, start_date, end_date } = props.rowData;
+  rangeDate.value = [dayjs(start_date),dayjs(end_date)]
+  console.log(rangeDate.value);
+
   getEmployeetList({ project_id: id, current: 1, size: 1000 }).then(res => {
     selectList.value = res.data?.records || [];
   });
-console.log('------------------------');
+  getProjectDetailFn(start_date,end_date)
 
   getAttendanceDetail({ project_id: id, start_date, end_date }).then(res => {
     const arr = res.data || [];
@@ -44,8 +48,17 @@ console.log('------------------------');
     arr.forEach((ele: any) => {
       totalDateList.value[dayjs(ele.date).format('YYYY-MM-DD')] = ele;
     });
-    console.log(totalDateList.value);
   });
+}
+const getProjectDetailFn = (start_date:any,end_date:any)=>{
+  if(props.rowData.id) {
+    detailStatus({id:props.rowData.id, startDate:start_date, endDate:end_date }).then(res=>{
+      console.log(res);
+
+    projectStatis.value = res.data||{}
+  })
+
+  }
 }
 const dayAttendanceFlag = ref<boolean>(false);
 // 考勤日的点击事件
@@ -74,6 +87,31 @@ const isDateInRange = (row:any) => {
   // 检查当前日期是否在范围内
   return now.isAfter(start) && now.isBefore(end)&&now.isBefore(thatDate);
 };
+//  日期筛选
+const rangeDate = ref<any>()
+const changeFn= ()=>{
+  console.log(rangeDate.value);
+getProjectDetailFn(dayjs(rangeDate.value[0]).format('YYYY-MM-DD'),dayjs(rangeDate.value[1]).format('YYYY-MM-DD'))
+}
+//  日期查询
+const searchMonth = ref<any>()
+
+const getMonths = (value: Dayjs) => {
+  const localeData = value.localeData();
+  const months = [];
+  for (let i = 0; i < 12; i++) {
+    months.push(localeData.monthsShort(value.month(i)));
+  }
+  return months;
+};
+const getYears = (value: Dayjs) => {
+  const year = value.year();
+  const years = [];
+  for (let i = year - 10; i < year + 10; i += 1) {
+    years.push(i);
+  }
+  return years;
+};
 watch(visible, () => {
   if (visible.value) {
     handleInitModel();
@@ -89,6 +127,7 @@ watch(visible, () => {
     width="100%"
     :confirm-loading="loading"
     @cancel="closeModal"
+    :footer="null"
   >
     <SimpleScrollbar class="sroll-wrapper">
       <ARow class="m-b-12px m-t-24px">
@@ -106,9 +145,64 @@ watch(visible, () => {
           <p>项目状态：</p>
           <p>{{ rowData.status_dict.name }}</p>
         </ACol>
+        <ACol :lg="12" :xs="12" class="flex">
+          <p>项目消耗工时：</p>
+          <p>{{ projectStatis.totalOvertime||0 }}</p>
+        </ACol>
       </ARow>
 
+
       <ACalendar>
+      <template #headerRender="{value: current,onChange}">
+      <div class="flex justify-between">
+        <div class="m-r-12px">
+          筛选：<a-range-picker v-model:value="rangeDate" @change="changeFn" />
+        </div>
+         <div>
+        <a-row>
+           <a-col class="m-r-12px">
+              <a-select
+                :dropdown-match-select-width="false"
+                class="my-year-select"
+                :value="String(current.year())"
+                @change="
+                  newYear => {
+                    onChange(current.year(+newYear));
+                  }
+                "
+              >
+                <a-select-option
+                  v-for="val in getYears(current)"
+                  :key="String(val)"
+                  class="year-item"
+                >
+                  {{ val }}
+                </a-select-option>
+              </a-select>
+            </a-col>
+            <a-col>
+              <a-select
+                :dropdown-match-select-width="false"
+                :value="String(current.month())"
+                @change="
+                  selectedMonth => {
+                    onChange(current.month(parseInt(String(selectedMonth), 10)));
+                  }
+                "
+              >
+                <a-select-option
+                  v-for="(val, index) in getMonths(current)"
+                  :key="String(index)"
+                  class="month-item"
+                >
+                  {{ val }}
+                </a-select-option>
+              </a-select>
+            </a-col>
+        </a-row>
+        </div>
+      </div>
+      </template>
         <template #dateCellRender="{ current }">
           <div
             v-if="Object.keys(totalDateList).includes(dayjs(current).format('YYYY-MM-DD'))"

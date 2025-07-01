@@ -151,7 +151,6 @@ export class ProjectStatistsService {
           ...obj,
         },
       });
-      console.log(createResult);
       // return responseMessage<any>(createResult);
     } catch (error) {
       return responseMessage(null, '查询失败', -1);

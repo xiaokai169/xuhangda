@@ -340,7 +340,6 @@ export class EmployeeService {
         },
       });
       const total = await this.prisma.employee.count({ where });
-      console.log(records);
       return responseMessage<CommonType.PageResponse<ResponseEmployeetDto>>({
         records,
         total,

@@ -47,10 +47,21 @@ export const updateProject = ({ id, ...body }: Api.Company.EditCompany) =>
  * @param {Api.Company.CreateCompany} body
  * @description: 更新项目
  */
-export const getProjectDetail = (id: string) =>
+export const getProjectDetail = (id:string,params:any) =>
   request<any>({
     url: `${baseURL}/${id}`,
     method: 'get',
+    params
+  });
+  /**
+ * @param {Api.Company.CreateCompany} body
+ * @description: 更新项目
+ */
+export const detailStatus = (params:any) =>
+  request<any>({
+    url: `${baseURL}/detailStatus`,
+    method: 'get',
+    params
   });
 /**
  * @param {Api.Common.ColumnId} body

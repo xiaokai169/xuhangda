@@ -71,8 +71,8 @@ export class AttendanceService {
         const results = await Promise.allSettled(
           employee.data.records.map(async (item) => {
             try {
-              let attendance_date = dayjs().endOf('day').toDate();
-              if (date) attendance_date = dayjs(new Date(date)).endOf('day').toDate();
+              let attendance_date = dayjs().startOf('day').toDate();
+              if (date) attendance_date = dayjs(date).startOf('day').toDate();
               const res = await this.prisma.attendance.create({
                 data: {
                   signStatus: '99',
@@ -271,11 +271,21 @@ export class AttendanceService {
       const today = getTodayDateString();
       const results = [];
       for (const singleData of data) {
+        // 获取目标日期的起始和结束时刻
+        const targetDate = dayjs(singleData.signInDate).isValid()
+          ? dayjs(singleData.signInDate)
+          : dayjs(today);
+        const startOfDay = targetDate.startOf('day').toDate(); // 当天0点
+        const endOfDay = targetDate.endOf('day').toDate(); // 当天23:59:59.999
+
         const record = await this.prisma.attendance.upsert({
           where: {
             employee_id_attendance_date: {
               employee_id: singleData.employee_id,
-              attendance_date: dayjs(singleData.signInDate).toDate() || today,
+              attendance_date: {
+                gte: startOfDay, // 大于等于当天0点
+                lte: endOfDay,    // 小于等于当天结束
+              } as any,
             },
           },
           update: {
@@ -329,12 +339,13 @@ export class AttendanceService {
         }
 
       };
+
       const recordList = await this.prisma.attendance.findMany({
         orderBy: {
           signStatus: 'desc',
         },
         where: {
-          signStatus: status ? convertStr(status) : null,
+          signStatus: status ? convertStr(status) : undefined,
           attendance_date: {
             gte: dayjs(signInDate).startOf('day').toDate(),
             lte: dayjs(signInDate).endOf('day').toDate(),
@@ -357,6 +368,10 @@ export class AttendanceService {
           Employee: true,
         },
       });
+      if (recordList.length == 0 && !status) {
+        await this.createAttendance(dayjs(signInDate).toDate());
+        await this.findAll(params);
+      }
       const records = (recordList || []).map(ele => {
         let Employee = Object.assign({}, ele.Employee);
         delete ele.Employee;
@@ -394,6 +409,7 @@ export class AttendanceService {
             gte: dayjs(start_date).startOf('day').toDate(), // 开始日期
             lte: dayjs(end_date).endOf('day').toDate(), // 结束日期
           },
+
         },
         _count: {
           employee_id: true, // 统计每天的总人数
@@ -442,7 +458,6 @@ export class AttendanceService {
           rate: `${attendanceRate.toFixed(0)}`, // 保留两位小数
         };
       });
-      console.log(records, '------------------');
       return responseMessage(records);
     } catch (err) {
       console.log(err);
@@ -547,36 +562,40 @@ export class AttendanceService {
     try {
       const results = [];
       for (const singleData of data) {
-        const record = this.prisma.attendance.upsert({
+        // 统一转换为UTC时区的当天起始时间
+        const attendanceDate = dayjs(singleData.signInDate).startOf('day').toDate();
+
+        const record = await this.prisma.attendance.upsert({
           where: {
             employee_id_attendance_date: {
               employee_id: singleData.employee_id,
-              attendance_date: singleData.signInDate,
+              attendance_date: attendanceDate, // 使用UTC时间
             },
           },
           update: {
             signStatus: singleData.signStatus,
             check_in_time: singleData.check_in_time,
             remarks: singleData.remarks,
+            updatedAt: new Date(), // 显式更新更新时间
           },
-          create: { // 不存在时自动创建
+          create: {
             signStatus: singleData.signStatus,
             check_in_time: singleData?.check_in_time || 0,
-            attendance_date: singleData.signInDate,
-            Employee: {
-              connect: { id: singleData.employee_id },
-            },
+            attendance_date: attendanceDate, // 同样使用UTC时间
+            Employee: { connect: { id: singleData.employee_id } },
+            createdAt: new Date(),
+            updatedAt: new Date(),
           },
         });
         results.push(record);
       }
-
-      return responseMessage<CreateAttendanceDto[]>(results);
+      return responseMessage(results); // 返回实际操作结果
     } catch (err) {
-      return responseMessage(err, '创建失败', -1);
-    } finally {
-      await this.prisma.$disconnect();
+      // 打印详细错误日志
+      console.error('Prisma upsert error:', err.message);
+      return responseMessage([], `更新失败: ${err.message}`, -1);
     }
+    // 移除 finally 中的 $disconnect()
   }
 
   getFileAttendanceRecords() {
