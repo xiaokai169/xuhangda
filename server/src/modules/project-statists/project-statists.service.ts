@@ -13,7 +13,7 @@ export class ProjectStatistsService {
   async getStatisticsList() {
     const orgList = await this.prisma.organization.findMany();
     console.log(orgList);
-    orgList.forEach(async (org) => {
+    for (const org of orgList) {
       const result = await this.prisma.project.findMany({
         where: {
           org_id:org.id,
@@ -22,7 +22,7 @@ export class ProjectStatistsService {
       result.forEach((item) => {
         this.getStatis(item.id);
       });
-    });
+    }
 
   }
 
