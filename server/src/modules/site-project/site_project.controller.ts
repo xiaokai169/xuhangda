@@ -39,7 +39,6 @@ constructor(private readonly siteProjectService: SiteProjectService) {}
   @Get('detailStatus')
   @ApiOperation({ summary: '获取项目详情' })
   detailStatus(@Query() queryParams?: any) {
-    console.log(queryParams,'-------------01--------------------');
     return this.siteProjectService.detailStatus(queryParams);
   }
   @Get(':id')

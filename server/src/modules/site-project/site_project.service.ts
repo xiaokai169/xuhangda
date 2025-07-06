@@ -261,13 +261,15 @@ export class SiteProjectService {
   }
 
   async detailStatus(params: { id: string; startDate?: string; endDate?: string; signStatus?: string }) {
-    const { id, startDate, endDate, signStatus = '2' } = params;
-
+    const { id, startDate, endDate, signStatus = '1' } = params;
+    console.log(startDate,'---------111---------');
     // 1. 直接聚合计算加班总时长（避免内存循环）
     const aggregateResult = await this.prisma.attendance.aggregate({
       _sum: { check_in_time: true },
       where: {
-        signStatus,
+        signStatus:{
+          in :['1','2']
+        },
         attendance_date: {
           gte: dayjs(startDate).startOf('day').toDate() || undefined,
           lte: dayjs(endDate).endOf('day').toDate() || undefined,
@@ -291,7 +293,9 @@ export class SiteProjectService {
                 name: true,
                 attendance: {
                   where: {
-                    signStatus,
+                    signStatus:{
+                      in :['1','2']
+                    },
                     attendance_date: {
                       gte: dayjs(startDate).startOf('day').toDate() || undefined,
                       lte: dayjs(endDate).endOf('day').toDate() || undefined,
@@ -305,7 +309,14 @@ export class SiteProjectService {
         },
       },
     });
-
+    projectWithAttendance.projectToEmployee = projectWithAttendance.projectToEmployee.map(ele=>{
+      console.log(ele);
+      return {
+        id:ele.emloyees.id,
+        name:ele.emloyees.name,
+         emloyessTotal: ele.emloyees?.attendance?.reduce((acc,num:any)=>acc+num.check_in_time,0),
+      }
+    })
     return responseMessage({
       totalOvertime: aggregateResult._sum.check_in_time || 0,
       details: projectWithAttendance,
