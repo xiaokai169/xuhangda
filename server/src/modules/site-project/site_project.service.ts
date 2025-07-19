@@ -310,8 +310,8 @@ export class SiteProjectService {
       },
     });
     projectWithAttendance.projectToEmployee = projectWithAttendance.projectToEmployee.map(ele=>{
-      console.log(ele);
       return {
+        ...ele,
         id:ele.emloyees.id,
         name:ele.emloyees.name,
          emloyessTotal: ele.emloyees?.attendance?.reduce((acc,num:any)=>acc+num.check_in_time,0),
