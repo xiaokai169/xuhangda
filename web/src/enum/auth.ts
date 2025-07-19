@@ -59,3 +59,30 @@ export enum OPERATION_LOG {
   DELETE = 'system-manage:operation-log:delete',
   BATCH_DELETE = 'system-manage:operation-log:batch-delete',
 }
+/** @description: 考勤 - 考勤列表*/
+export enum ATTENDANCE {
+  DETAIL = 'attendance-manage:operation:detail',
+  QD = 'attendance-manage:operation:qd',
+}
+/** @description: 项目 - 项目列表*/
+export enum PROJECT {
+  ADD = 'project-manage:operation:add',
+  EDIT = 'project-manage:operation:edit',
+  DELETE = 'project-manage:operation:delete',
+}
+/** @description: 项目 - 项目列表*/
+export enum PURCHASE {
+  ADD = 'purchase-manage:operation:add',
+  EDIT = 'purchase-manage:operation:edit',
+  DELETE = 'purchase-manage:operation:delete',
+  EXPORT = 'purchase-manage:operation:export',
+  IMPORT = 'purchase-manage:operation:import',
+}
+/** @description: 员工 - 员工列表*/
+export enum EMPLOYEE {
+  ADD = 'employee-manage:operation:add',
+  EDIT = 'employee-manage:operation:edit',
+  DELETE = 'employee-manage:operation:delete',
+  EXPORT = 'employee-manage:operation:export',
+  IMPORT = 'employee-manage:operation:import',
+}

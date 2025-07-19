@@ -3,10 +3,12 @@ import { PlusOutlined } from '@ant-design/icons-vue';
 import { ref } from 'vue';
 
 import { delProject, getDict, getOrganazationList, getProjectList } from '@/service/api';
+import { PROJECT } from '@/enum/auth';
 
 import DetailModal from './modules/detail-modal.vue';
 import OperateModal from './modules/operate-modal.vue';
 import ProjectLog from './modules/project-log/index.vue';
+import { useAuth } from '@/hooks/business/auth';
 // 需要用到字典
 const dictList = ref<any>();
 const getDictFn = async (str: string) => {
@@ -14,6 +16,8 @@ const getDictFn = async (str: string) => {
   dictList.value = result.data || [];
 };
 getDictFn('XMYXJ');
+const { hasAuth } = useAuth();
+
 // 需要用到公司列表
 const orgList = ref<any>();
 const getOrgList = async () => {
@@ -34,9 +38,11 @@ const getList = () => {
   }).then(res => {
     listDate.value = res.data?.records || [];
     listDate.value = listDate.value.filter((ele: any) => ele.type !== 'add');
-    listDate.value.push({
-      type: 'add',
-    });
+    if(hasAuth(PROJECT.ADD)) {
+      listDate.value.push({
+        type: 'add',
+      });
+    }
   });
 };
 getList();
@@ -161,9 +167,9 @@ const getTotalFn = (item: any, flag?: number) => {
               <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
               未开始
             </p>
-            <AButton @click="handleAdd('edit', item)" type="primary" class="m-r-12px">编辑</AButton>
+            <AButton @click="handleAdd('edit', item)" type="primary" class="m-r-12px" v-if="hasAuth(PROJECT.EDIT)">编辑</AButton>
              <APopconfirm title="是否删除?" ok-text="确定" cancel-text="取消" @confirm="handleAdd('del', item)">
-                <AButton type="primary">删除</AButton>
+                <AButton type="primary" v-if="hasAuth(PROJECT.DELETE)">删除</AButton>
               </APopconfirm>
           </div>
           <div v-else class="h-100% flex items-center justify-center">

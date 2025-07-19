@@ -133,11 +133,11 @@ model User {
   city         String[]      @default([]) // 城市
   address      String? // 详细地址
   roleId       String // 关联的角色 id
-  role         Role          @relation(fields: [roleId], references: [id])
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Cascade)
   orgId        String // 关联的组织 id
-  organization Organization  @relation(fields: [orgId], references: [id])
+  organization Organization  @relation(fields: [orgId], references: [id], onDelete: Cascade)
   postId       String // 关联的岗位 id
-  post         Post          @relation(fields: [postId], references: [id])
+  post         Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
   logs         Log[] // 操作日志
   loginCount   Int           @default(0) // 登录次数
   lastIp       String? // 最后登录ip
@@ -152,7 +152,7 @@ model User {
 model Log {
   id        String   @id @default(uuid()) // 主键
   userId    String // 关联的用户 id
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   ip        String // ip
   action    String // 请求地址
   method    Method // 请求方法

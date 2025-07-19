@@ -5,7 +5,7 @@ import { eq } from 'lodash-es';
 import { ref } from 'vue';
 
 import SvgIcon from '@/components/custom/svg-icon.vue';
-import { MENU } from '@/enum/auth';
+import { EMPLOYEE } from '@/enum/auth';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
@@ -214,12 +214,12 @@ const {
       fixed: 'right',
       customRender: ({ record }) => (
         <div class="flex-center gap-8px">
-          {hasAuth(MENU.EDIT) ? (
+          {hasAuth(EMPLOYEE.EDIT) ? (
             <Button type="primary" ghost size="small" onClick={() => edit(record)}>
               {$t(I18N_COMMON.EDIT)}
             </Button>
           ) : null}
-          {hasAuth(MENU.DELETE) ? (
+          {hasAuth(EMPLOYEE.DELETE) ? (
             <Popconfirm title={$t(I18N_COMMON.CONFIRM_DELETE)} onConfirm={() => handleDelete(record.id)}>
               <Button danger size="small">
                 {$t(I18N_COMMON.DELETE)}
@@ -286,9 +286,9 @@ const edit = (record: Api.Project.ResourceProject) => {
         v-model:columns="columnChecks"
         :disabled-delete="checkedRowKeys.length === 0"
         :loading="loading"
-        import-btn
-        export-btn
-        :add-btn="hasAuth(MENU.ADD)"
+        :import-btn="hasAuth(EMPLOYEE.IMPORT)"
+        :export-btn="hasAuth(EMPLOYEE.EXPORT)"
+        :add-btn="hasAuth(EMPLOYEE.ADD)"
         @add="handleAdd"
         @refresh="getData"
         @export-fn="exportFn"

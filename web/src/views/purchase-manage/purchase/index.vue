@@ -3,7 +3,7 @@ import { Button, Popconfirm } from 'ant-design-vue';
 import dayjs from 'dayjs';
 import { ref } from 'vue';
 
-import { MENU } from '@/enum/auth';
+import { PURCHASE } from '@/enum/auth';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
@@ -102,12 +102,12 @@ const {
       fixed: 'right',
       customRender: ({ record }) => (
         <div class="flex-center gap-8px">
-          {hasAuth(MENU.EDIT) ? (
+          {hasAuth(PURCHASE.EDIT) ? (
             <Button type="primary" ghost size="small" onClick={() => edit(record)}>
               {$t(I18N_COMMON.EDIT)}
             </Button>
           ) : null}
-          {hasAuth(MENU.DELETE) ? (
+          {hasAuth(PURCHASE.DELETE) ? (
             <Popconfirm title={$t(I18N_COMMON.CONFIRM_DELETE)} onConfirm={() => handleDelete(record.id)}>
               <Button danger size="small">
                 {$t(I18N_COMMON.DELETE)}
@@ -170,9 +170,9 @@ const edit = (record: Api.Project.ResourceProject) => {
         v-model:columns="columnChecks"
         :disabled-delete="checkedRowKeys.length === 0"
         :loading="loading"
-        import-btn
-        export-btn
-        :add-btn="hasAuth(MENU.ADD)"
+        :import-btn="hasAuth(PURCHASE.IMPORT)"
+        :export-btn="hasAuth(PURCHASE.EXPORT)"
+        :add-btn="hasAuth(PURCHASE.ADD)"
         @add="handleAdd"
         @refresh="getData"
         @export-fn="exportFn"

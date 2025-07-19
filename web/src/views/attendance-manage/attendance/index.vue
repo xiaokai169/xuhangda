@@ -5,7 +5,7 @@ import { eq } from 'lodash-es';
 import { ref } from 'vue';
 
 import SvgIcon from '@/components/custom/svg-icon.vue';
-import { MENU } from '@/enum/auth';
+import { ATTENDANCE } from '@/enum/auth';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
@@ -133,6 +133,7 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         align: 'center',
         title: '性别',
         customRender: ({ text }) => (
+
           <Tag bordered={false} color={eq(text, '1') ? 'processing' : 'magenta'}>
             <SvgIcon icon={eq(text, '1') ? 'ri:men-line' : 'ri:women-line'} class="inline-block text-lg" />
           </Tag>
@@ -224,12 +225,12 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         fixed: 'right',
         customRender: ({ record }) => (
           <div class="flex-center gap-8px">
-            {hasAuth(MENU.EDIT) ? (
+            {hasAuth(ATTENDANCE.DETAIL) ? (
               <Button type="primary" ghost size="small" loading={loading.value} onClick={() => showDeatail(record)}>
                 详情
               </Button>
             ) : null}
-            {hasAuth(MENU.EDIT) && showBtn() ? (
+            {hasAuth(ATTENDANCE.QD) && showBtn() ? (
               <Button type="primary" ghost size="small" loading={loading.value} onClick={() => operationFn(record)}>
                 签到
               </Button>
@@ -304,8 +305,8 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn">考勤预览</Button>
-        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量签到</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" v-if="hasAuth(ATTENDANCE.DETAIL)">考勤预览</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="signClickAll" v-if="hasAuth(ATTENDANCE.QD)">批量签到</Button>
         <!-- <Button type="primary" ghost class="m-r-12px" @click="xlsxVisible = true">按月展示</Button> -->
       </div>
     </template>
