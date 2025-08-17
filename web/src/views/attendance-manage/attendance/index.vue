@@ -13,9 +13,10 @@ import { $t } from '@/locales';
 import { getAttendancetList, getDict, getOrganazationList } from '@/service/api';
 
 import DetailModal from './modules/detail-modal.vue';
+import ExportFile from './modules/ExportFile.vue'
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
-import ExportFile from './modules/ExportFile.vue'
+import { useAuthStore } from '@/store/modules/auth';
 defineOptions({
   name: 'Attendance',
 });
@@ -64,10 +65,15 @@ const getDictFn = async (str: string) => {
 getDictFn('XMYXJ');
 // 需要用到公司列表
 const orgList = ref<any>();
+const authStore = useAuthStore();
+const orgId = ref<any>(authStore.userInfo.orgId);
+
 const getOrgList = async () => {
   const { error, data } = await getOrganazationList();
   if (!error) {
     orgList.value = data.records;
+    searchParams.org_id = orgId;
+    orgId.value = data.records[0]?.id;
   }
 };
 getOrgList();
@@ -98,7 +104,7 @@ const rowSelection = ref({
     selectedRows: Api.Employee.ResourceEmployee[],
     changeRows: Api.Employee.ResourceEmployee[],
   ) => {
-    console.log(selected, selectedRows, changeRows);
+    // console.log(selected, selectedRows, changeRows);
   },
 });
 const showBtn = () => {
@@ -107,6 +113,8 @@ const showBtn = () => {
   }
   const today = dayjs(); // 当前时间
   const isBeforeToday = dayjs(searchParams.signInDate).isBefore(today); // 直接比较
+  //打印结果
+  console.log(isBeforeToday); // true
   return isBeforeToday || searchParams.signInDate === dayjs().format('YYYY-MM-DD');
 };
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
@@ -117,6 +125,7 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
       current: 1,
       size: 1000,
       status: props.status,
+      org_id:orgId.value,
       project_id: project_id || '',
       signInDate: (dateStr as string) || new Date(),
     },
@@ -225,12 +234,12 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         fixed: 'right',
         customRender: ({ record }) => (
           <div class="flex-center gap-8px">
-            {hasAuth(ATTENDANCE.DETAIL) ? (
+            {hasAuth(ATTENDANCE.DETAIL,record.org_id) ? (
               <Button type="primary" ghost size="small" loading={loading.value} onClick={() => showDeatail(record)}>
                 详情
               </Button>
             ) : null}
-            {hasAuth(ATTENDANCE.QD) && showBtn() ? (
+            {hasAuth(ATTENDANCE.QD,record.org_id) && showBtn() ? (
               <Button type="primary" ghost size="small" loading={loading.value} onClick={() => operationFn(record)}>
                 签到
               </Button>
@@ -305,8 +314,8 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" v-if="hasAuth(ATTENDANCE.DETAIL)">考勤预览</Button>
-        <Button type="primary" ghost class="m-r-12px" @click="signClickAll" v-if="hasAuth(ATTENDANCE.QD)">批量签到</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" >考勤预览</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量签到</Button>
         <!-- <Button type="primary" ghost class="m-r-12px" @click="xlsxVisible = true">按月展示</Button> -->
       </div>
     </template>

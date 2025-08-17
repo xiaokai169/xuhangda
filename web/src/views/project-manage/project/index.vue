@@ -167,9 +167,9 @@ const getTotalFn = (item: any, flag?: number) => {
               <span class="radio m-r-12px block h-10px w-10px border-rd-[50%] bg-#ccc"></span>
               未开始
             </p>
-            <AButton @click="handleAdd('edit', item)" type="primary" class="m-r-12px" v-if="hasAuth(PROJECT.EDIT)">编辑</AButton>
+            <AButton @click="handleAdd('edit', item)" type="primary" class="m-r-12px" v-if="hasAuth(PROJECT.EDIT,item.organization.id)">编辑</AButton>
              <APopconfirm title="是否删除?" ok-text="确定" cancel-text="取消" @confirm="handleAdd('del', item)">
-                <AButton type="primary" v-if="hasAuth(PROJECT.DELETE)">删除</AButton>
+                <AButton type="primary" v-if="hasAuth(PROJECT.DELETE,item.organization.id)">删除</AButton>
               </APopconfirm>
           </div>
           <div v-else class="h-100% flex items-center justify-center">

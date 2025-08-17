@@ -82,7 +82,7 @@ async function search() {
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="公司名称" name="title" class="m-0">
             <ATreeSelect v-model:value="model.org_id" show-search
-              :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择" allow-clear
+              :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择"
               tree-default-expand-all :tree-data="orgList || []" tree-node-filter-prop="name"
               :field-names="{ label: 'name', value: 'id' }"></ATreeSelect>
           </AFormItem>

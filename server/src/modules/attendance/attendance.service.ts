@@ -66,6 +66,8 @@ export class AttendanceService {
 
   async createAttendance(date: Date) {
     try {
+      //获取登录的用户信息
+      // const useInfo =
       const employee = await this.EmployeeService.findAll({ pageSize: 1000, page: 1 });
       if (employee.data.records && employee.data.records.length > 0) {
         const results = await Promise.allSettled(
@@ -73,8 +75,16 @@ export class AttendanceService {
             try {
               let attendance_date = dayjs().startOf('day').toDate();
               if (date) attendance_date = dayjs(date).startOf('day').toDate();
-              const res = await this.prisma.attendance.create({
-                data: {
+              const res = await this.prisma.attendance.upsert({
+                where: {
+                  // 指定唯一性条件（例如：员工ID + 日期）
+                  employee_id_attendance_date: {
+                    employee_id: item.id,    // 关联的员工ID
+                    attendance_date: attendance_date,
+                  },
+                },
+                update: {}, // 存在时更新空对象（相当于跳过）
+                create: {
                   signStatus: '99',
                   check_in_time: null,
                   attendance_date: attendance_date,
@@ -96,9 +106,8 @@ export class AttendanceService {
         return responseMessage(results, '成功', 200);
       } else {
         return responseMessage(employee.data.records, '暂无人员', 200);
-
       }
-
+      return responseMessage({}, '成功', 200);
     } catch (err) {
       return responseMessage(err, '错误', -1);
     }
@@ -314,6 +323,7 @@ export class AttendanceService {
   async findAll(params: any) {
     // 根据项目id  以及项目的起止日期查询 该项目下的所有员工的考勤信息
     const { signInDate, name, gender, org_id, position_code, project_id, status } = params;
+
     if (!signInDate) {
       return responseMessage(null, '请传入签到日期', -1);
     }
@@ -369,8 +379,7 @@ export class AttendanceService {
         },
       });
       if (recordList.length == 0 && !status) {
-        await this.createAttendance(dayjs(signInDate).toDate());
-        await this.findAll(params);
+          await this.createAttendance(dayjs(signInDate).toDate());
       }
       const records = (recordList || []).map(ele => {
         let Employee = Object.assign({}, ele.Employee);

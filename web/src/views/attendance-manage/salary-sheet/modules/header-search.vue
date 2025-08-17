@@ -14,7 +14,15 @@ const loadingFlag = ref(false);
 defineOptions({
   name: 'HeaderSearch',
 });
-
+// 父组件传递的值
+type Props = {
+  updateSearchParams: (value: any) => void;
+  orgList: any;
+  id?: string;
+  dateStr?: string;
+  status?: string;
+};
+const props = defineProps<Props>();
 interface Emits {
   (e: 'reset'): void;
   (e: 'search'): void;
@@ -37,6 +45,7 @@ const mothStr = ref<Dayjs>(dayjs());
 const model = defineModel<{
   name: string;
   date: Dayjs;
+  org_id: string;
 }>('model', {
   required: true,
 });
@@ -63,6 +72,14 @@ async function search() {
       }"
     >
       <ARow :gutter="[16, 16]" wrap>
+        <ACol :span="24" :md="12" :lg="6">
+          <AFormItem label="公司名称" name="title" class="m-0">
+            <ATreeSelect v-model:value="model.org_id" show-search
+              :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择"
+              tree-default-expand-all :tree-data="orgList || []" tree-node-filter-prop="name"
+              :field-names="{ label: 'name', value: 'id' }"></ATreeSelect>
+          </AFormItem>
+        </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="姓名" name="name" class="m-0">
             <AInput v-model:value="model.name" allow-clear placeholder="请输入姓名" />

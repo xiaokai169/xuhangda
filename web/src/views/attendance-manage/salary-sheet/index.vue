@@ -4,20 +4,34 @@ import dayjs from 'dayjs';
 import { ref } from 'vue';
 
 import { useTable, useTableScroll } from '@/hooks/common/table';
-import { getSalaryExportFile, getSalaryList } from '@/service/api';
+import { getOrganazationList, getSalaryExportFile, getSalaryList } from '@/service/api';
 import { download } from '@/utils/index';
 import ExportFile from './modules/ExportFile.vue'
 import HeaderSearch from './modules/header-search.vue';
+import { useAuthStore } from '@/store/modules/auth';
 defineOptions({
   name: 'Attendance',
 });
+const orgList = ref<any>();
+const authStore = useAuthStore();
+const orgId = ref<any>(authStore.userInfo.orgId);
 
+const getOrgList = async () => {
+  const { error, data } = await getOrganazationList();
+  if (!error) {
+    orgList.value = data.records;
+    searchParams.org_id = orgId;
+    orgId.value = data.records[0]?.id;
+  }
+};
+getOrgList();
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 
 const { columns, data, getDataByPage, loading, searchParams, updateSearchParams, resetSearchParams } = useTable({
   apiFn: getSalaryList,
   apiParams: {
     date: dayjs().format('YYYY-MM'),
+    org_id: orgId,
   },
   columns: () => [
     {
@@ -118,6 +132,7 @@ const exportAttenFn = () => {
       <HeaderSearch
         v-model:model="searchParams"
         :update-search-params="updateSearchParams"
+        :org-list="orgList"
         @reset="resetSearchParams"
         @search="getDataByPage"
       />
