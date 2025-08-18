@@ -37,6 +37,11 @@ export class PurchaseController {
   findAll(@Query() params:ParamsPurchaseDto) {
     return this.purchaseService.findAll(params);
   }
+  // 获取所有采购记录
+  @Get('/findAllTotal')
+  findAllTotal(@Query() params:ParamsPurchaseDto) {
+    return this.purchaseService.findAllTotal(params);
+  }
   @Get('/excel')
   async exportWorkers(@Query() params:ParamsEmployeeDto,@Res() res: Response) {
     // 模拟从数据库查询数据（替换为实际数据库查询）

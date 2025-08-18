@@ -13,47 +13,63 @@ import { ParamsPurchaseDto } from '@/modules/purchase/dto/params-purchase.dto';
 
 @Injectable()
 export class PurchaseService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {
+  }
 
   // 创建采购记录
   async create(createPurchaseDto: CreatePurchaseDto) {
-    const result=await this.prisma.purchase.create({
+    const result = await this.prisma.purchase.create({
       data: createPurchaseDto,
     });
-    return  responseMessage<any>(result)
+    return responseMessage<any>(result);
   }
 
   // 查询所有采购记录
-  async findAll(params?:ParamsPurchaseDto) {
-  const records=await  this.prisma.purchase.findMany({
-    where: {
-      name:{
-        contains:params?params.name||'':'',
+  async findAll(params?: ParamsPurchaseDto) {
+    const { name, org_id } = params?params: { name: undefined, org_id: undefined };
+    const records = await this.prisma.purchase.findMany({
+      where: {
+        'name': {
+          'contains': name || '',
+        },
+        'org_id': org_id || '',
       },
-
-    },
-    include:{
-      project:{
-        select:{
-          project_name:true
+      include: {
+        project: {
+          select: {
+            project_name: true,
+          },
+        },
+      },
+      orderBy: {
+        purchase_date: 'desc',
+      },
+    });
+    records.forEach(record => {
+      if (record.project && record.project.project_name) {
+        if (!record['project_name']) {
+          record['project_name'] = '';
         }
+        record['project_name'] = record.project.project_name;
       }
-    },
-    orderBy:{
-      purchase_date:'desc'
-    }
-  });
-   records.forEach(record => {
-      if(record.project&&record.project.project_name){
-        if(!record['project_name']){
-          record['project_name'] = ''
-        }
-        record['project_name'] = record.project.project_name
-      }
-    })
+    });
     return responseMessage<any>(({
       records,
-    }))
+    }));
+  }
+// 统计
+  async findAllTotal(params: ParamsPurchaseDto) {
+    const { name, org_id,projectId } = params;
+    const records = await this.prisma.purchase.groupBy({
+     by:['org_id'],
+      _sum:{
+        amount:true
+      },
+      where: {
+        projectId:projectId||undefined,
+      }
+    });
+    return responseMessage<any>(records);
   }
   async exportWorkersToExcel(params) {
 //     // 获取数据
@@ -87,9 +103,9 @@ export class PurchaseService {
       });
     }
     // 设置表头
-    const headers=[
-       '货名及规格', '采购日期', '单位', '数量',
-      '单价', '金额（元）'
+    const headers = [
+      '货名及规格', '采购日期', '单位', '数量',
+      '单价', '金额（元）',
     ];
     worksheet.addRow(headers);
     const headerRow = worksheet.getRow(3);
@@ -112,7 +128,7 @@ export class PurchaseService {
     (items.data.records || []).forEach((item, index) => {
       worksheet.addRow([
         item.name,
-        item.purchase_date?dayjs(item.purchase_date).format('YYYY-MM-DD'):'',
+        item.purchase_date ? dayjs(item.purchase_date).format('YYYY-MM-DD') : '',
         item.unit,
         Number(item.quantity),
         Number(item.price),
@@ -120,9 +136,9 @@ export class PurchaseService {
       ]);
     });
     const startRow = 1;
-    const endRow =(items.data.records || []).length+3;
+    const endRow = (items.data.records || []).length + 3;
     const startCol = 1;
-    const endCol =  headers.length;
+    const endCol = headers.length;
 // 遍历指定范围的单元格并设置边框
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
@@ -152,21 +168,22 @@ export class PurchaseService {
     // price         Decimal       @db.Decimal(10, 2) // 单价
     // amount        Decimal       @db.Decimal(10, 2) // 采购金额
     let date = null;
-    if(item['采购日期']) {
+    if (item['采购日期']) {
       let dateObj = XLSX.SSF.parse_date_code(item['采购日期']);
-      date = dateObj.y+'-'+dateObj.m+'-'+dateObj.d;
+      date = dateObj.y + '-' + dateObj.m + '-' + dateObj.d;
     }
     return {
       name: item['货名及规格'],
-      purchase_date: item['采购日期']?dayjs(date).toDate():null,
+      purchase_date: item['采购日期'] ? dayjs(date).toDate() : null,
       org_id: orgId,
       unit: item['单位'],
-      quantity:item['数量']?String(item['数量']):null,
+      quantity: item['数量'] ? String(item['数量']) : null,
       price: item['单价'],
       amount: item['金额（元）'],
 
     };
   }
+
   async importAll(file: Express.Multer.File, orgId: string) {
     const buffer = file.buffer;
     const workbook = XLSX.read(buffer, { type: 'buffer' });
@@ -179,13 +196,13 @@ export class PurchaseService {
     const data = XLSX.utils.sheet_to_json(worksheet, {
       header: [
         '序号', '货名及规格', '采购日期', '单位', '数量',
-        '单价', '金额（元）'
+        '单价', '金额（元）',
       ],
       range: startRow,
     });
     // 过滤空行并格式化数据
     let list = data
-      .filter(item => item['序号']&&item['货名及规格'])
+      .filter(item => item['序号'] && item['货名及规格'])
       .map((item) => this.transformRow(item, orgId));
     const results = await Promise.allSettled(
       list.map(async (item) => {
@@ -193,7 +210,7 @@ export class PurchaseService {
         try {
           const newEmployee = await this.prisma.purchase.create(
             {
-              data:item,
+              data: item,
               // where: { name:item.name },
               // update: item,
               // create:{
@@ -240,27 +257,27 @@ export class PurchaseService {
 
   // 更新采购记录
   async update(id: string, updatePurchaseDto: UpdatePurchaseDto) {
-   const flag = await this.findOne(id); // 确认记录存在
+    const flag = await this.findOne(id); // 确认记录存在
     if (!flag) {
       return responseMessage(null, 'id不存在', -1);
     }
-    const {name,amount,manufacturer,purchase_date,quantity,remarks,projectId} = updatePurchaseDto;
-    const result =await this.prisma.purchase.update({
+    const { name, amount, manufacturer, purchase_date, quantity, remarks, projectId } = updatePurchaseDto;
+    const result = await this.prisma.purchase.update({
       where: { id },
-      data:{name,amount,manufacturer,purchase_date:dayjs(purchase_date).toDate(),quantity,remarks,projectId},
+      data: { name, amount, manufacturer, purchase_date: dayjs(purchase_date).toDate(), quantity, remarks, projectId },
     });
-    return responseMessage<PurchaseResponseDto>(result)
+    return responseMessage<PurchaseResponseDto>(result);
   }
 
   // 删除采购记录
   async remove(id: string) {
-  const flag = await this.findOne(id); // 确认记录存
+    const flag = await this.findOne(id); // 确认记录存
     if (!flag) {
       return responseMessage(null, 'id不存在', -1);
     }
     const result = await this.prisma.purchase.delete({
       where: { id },
     });
-    return responseMessage<PurchaseResponseDto>(result)
+    return responseMessage<PurchaseResponseDto>(result);
   }
 }
