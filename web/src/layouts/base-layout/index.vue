@@ -8,7 +8,6 @@ import { useThemeStore } from '@/store/modules/theme';
 
 import { setupMixMenuContext } from '../context';
 import GlobalContent from '../modules/global-content/index.vue';
-import GlobalFooter from '../modules/global-footer/index.vue';
 import GlobalHeader from '../modules/global-header/index.vue';
 import GlobalSider from '../modules/global-sider/index.vue';
 import GlobalTab from '../modules/global-tab/index.vue';
@@ -120,9 +119,7 @@ function getSiderCollapsedWidth() {
     </template>
     <GlobalContent />
     <ThemeDrawer />
-    <template #footer>
-      <GlobalFooter />
-    </template>
+
   </AdminLayout>
 </template>
 

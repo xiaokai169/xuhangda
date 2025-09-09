@@ -23,6 +23,7 @@ import { MenuManageModule } from '@/modules/system-manage/menu-manage/menu-manag
 import { OperationLogModule } from '@/modules/system-manage/operation-log/operation-log.module'; // 系统管理 - 操作日志
 import { RoleManageModule } from '@/modules/system-manage/role-manage/role-manage.module'; // 系统管理 - 角色管理
 import { UserManageModule } from '@/modules/system-manage/user-manage/user-manage.module'; // 系统管理 - 用户管理
+import { AdvancesModule } from './advances/advances.module'; // 借支管理
 // 字典管理
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
@@ -71,6 +72,7 @@ import { FileToolModule } from './modules/file-tool/file-tool.module';
     FileSystemModule,
     ProjectStatistsModule,
     FileToolModule,
+    AdvancesModule, // 需要放在最后
     ServeStaticModule.forRoot({
       rootPath: join(__dirname,'..', 'upload'), // 关键：指向项目根目录下的 uploads
       serveRoot: '/upload', // 可选：指定访问前缀（如无特殊需求可省略，默认根路径）
