@@ -262,7 +262,6 @@ export class SiteProjectService {
 
   async detailStatus(params: { id: string; startDate?: string; endDate?: string; signStatus?: string }) {
     const { id, startDate, endDate, signStatus = '1' } = params;
-    console.log(startDate,'---------111---------');
     // 1. 直接聚合计算加班总时长（避免内存循环）
     const aggregateResult = await this.prisma.attendance.aggregate({
       _sum: { check_in_time: true },
@@ -279,7 +278,6 @@ export class SiteProjectService {
         },
       },
     });
-    console.log(aggregateResult,'---------------------------');
     // 2. 查询项目及关联员工考勤明细（扁平化查询）
     const projectWithAttendance = await this.prisma.project.findUnique({
       where: { id },

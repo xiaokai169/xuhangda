@@ -22,17 +22,6 @@ export class SalarySheetController {
   @Get('/export_file')
    exportFile( @Query() params?:any) {
     return  this.salarySheetService.exportFile(params);
-    // const filename = `工资表${params.date}.xlsx`;
-    // const encodedFilename = encodeURIComponent(filename);
-    // const contentDisposition = `attachment; filename*=UTF-8''${encodedFilename}`;
-    // let obj = {
-    //   'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    //   'Content-Disposition': contentDisposition,
-    //   'Content-Length': buffer.length
-    // }
-    // res.set(obj);
-    // res.end(buffer);
-    // return 1;
   }
   @Get('/salary')
   @Cron('0 0 0 1 * *', {
