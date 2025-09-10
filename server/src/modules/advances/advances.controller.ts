@@ -16,13 +16,14 @@ import { AdvancesService } from './advances.service';
 import { CreateAdvanceDto } from './dto/create-advance.dto';
 import { UpdateAdvanceDto } from './dto/update-advance.dto';
 import { AdvanceFilterDto } from './dto/advance-filter.dto';
+import {Prisma } from '@prisma/client';
 
 @Controller('advances')
 export class AdvancesController {
   constructor(private readonly advancesService: AdvancesService) {}
 
   @Post()
-  create(@Body() createAdvanceDto: CreateAdvanceDto) {
+  create(@Body() createAdvanceDto: Prisma.AdvanceUncheckedCreateInput) {
     return this.advancesService.create(createAdvanceDto);
   }
 

@@ -98,6 +98,7 @@ model Organization {
   Project           Project[]
   Employee          Employee[]
   Purchase          Purchase[]
+  SalarySheet       SalarySheet[]
 }
 
 // 智能行政 - 岗位管理
@@ -405,17 +406,19 @@ model Employee {
 }
 
 model SalarySheet {
-  id              String   @id @default(uuid())
-  salaryMonth     String   @map("salary_month")
-  withhold        Decimal? @db.Decimal(10, 2)
-  paymentOnBehalf Decimal? @db.Decimal(10, 2)
-  obtain          Decimal? @db.Decimal(10, 2)
-  shouldPay       Decimal  @db.Decimal(10, 2)
-  actualPay       Decimal  @db.Decimal(10, 2)
+  id              String        @id @default(uuid())
+  salaryMonth     String        @map("salary_month")
+  withhold        Decimal?      @db.Decimal(10, 2)
+  paymentOnBehalf Decimal?      @db.Decimal(10, 2)
+  obtain          Decimal?      @db.Decimal(10, 2)
+  shouldPay       Decimal       @db.Decimal(10, 2)
+  actualPay       Decimal       @db.Decimal(10, 2)
   employee_id     String
-  emloyees        Employee @relation(fields: [employee_id], references: [id])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  emloyees        Employee      @relation(fields: [employee_id], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  org_id          String        @db.VarChar(50)
+  org             Organization? @relation(fields: [org_id], references: [id])
 
   @@unique([salaryMonth, employee_id], name: "salary_sheet_unique_employee_month")
   @@map("salary_sheets")
@@ -426,7 +429,7 @@ model Project {
   project_name        String               @unique(map: "project_project_name") @db.VarChar(100)
   start_date          String?              @db.VarChar(30)
   end_date            String?              @db.VarChar(30)
-  org_id              String
+  org_id              String               @db.VarChar(50)
   project_status      String               @db.VarChar(10)
   is_del              String               @db.VarChar(5)
   leader_id           String?              @db.VarChar(30)
