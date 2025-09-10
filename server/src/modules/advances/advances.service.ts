@@ -4,16 +4,18 @@ import { PrismaService } from '@/modules/prisma/prisma.service';
 import { CreateAdvanceDto } from './dto/create-advance.dto';
 import { UpdateAdvanceDto } from './dto/update-advance.dto';
 import { AdvanceFilterDto } from './dto/advance-filter.dto';
-import { AdvanceStatus } from '@prisma/client';
+import { AdvanceStatus,Prisma } from '@prisma/client';
+import { responseMessage } from '@/utils';
 
 @Injectable()
 export class AdvancesService {
-  constructor(private prisma: PrismaService) {} // 依赖注入PrismaService
+  constructor(private prisma: PrismaService) {
+  } // 依赖注入PrismaService
 
-  async create(createAdvanceDto: CreateAdvanceDto) {
+  async create(createAdvanceDto: Prisma.AdvanceUncheckedCreateInput) {
     // 检查员工是否存在
     const employee = await this.prisma.employee.findUnique({
-      where: { employeeId: createAdvanceDto.employeeId },
+      where: { id: createAdvanceDto.employeeId },
     });
     if (!employee) {
       throw new NotFoundException(`Employee with ID ${createAdvanceDto.employeeId} not found.`);
@@ -25,9 +27,6 @@ export class AdvancesService {
         advanceDate: new Date(), // 设置借支日期为当前时间
         status: AdvanceStatus.PENDING, // 默认状态为未还款
         repaidAmount: 0, // 默认已还金额为0
-      },
-      include: {
-        employee: true, // 返回关联的员工信息
       },
     });
   }
@@ -63,7 +62,7 @@ export class AdvancesService {
     if (!advance) {
       throw new NotFoundException(`Advance record with ID ${id} not found.`);
     }
-    return advance;
+    return responseMessage(advance);
   }
 
   async update(id: string, updateAdvanceDto: UpdateAdvanceDto) {
@@ -74,9 +73,9 @@ export class AdvancesService {
     if (updateAdvanceDto.repaidAmount !== undefined) {
       const advance = await this.findOne(id);
       const newRepaidAmount = updateAdvanceDto.repaidAmount;
-      let newStatus = advance.status;
+      let newStatus = advance?.data?.status;
 
-      if (newRepaidAmount >= advance.amount) {
+      if (newRepaidAmount >= advance?.data?.amount) {
         newStatus = AdvanceStatus.COMPLETED;
       } else if (newRepaidAmount > 0) {
         newStatus = AdvanceStatus.PARTIAL;
@@ -85,7 +84,7 @@ export class AdvancesService {
       }
       // 检查是否逾期
       const now = new Date();
-      if (advance.promisedRepayDate && now > advance.promisedRepayDate && newStatus !== AdvanceStatus.COMPLETED) {
+      if (advance?.data?.promisedRepayDate && now > advance?.data?.promisedRepayDate && newStatus !== AdvanceStatus.COMPLETED) {
         newStatus = AdvanceStatus.OVERDUE;
       }
 

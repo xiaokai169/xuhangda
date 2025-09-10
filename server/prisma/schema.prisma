@@ -491,7 +491,7 @@ model projectToEmployee {
 
 model Advance {
   id                String        @id @default(uuid()) // 借支记录唯一标识
-  advanceNumber     String        @unique // 借支单号
+  advanceNumber     String        @unique @default(uuid()) // 借支单号
   advanceDate       DateTime // 借支日期
   employeeId        String // 员工ID
   employee          Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)

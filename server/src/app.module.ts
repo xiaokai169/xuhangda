@@ -23,7 +23,7 @@ import { MenuManageModule } from '@/modules/system-manage/menu-manage/menu-manag
 import { OperationLogModule } from '@/modules/system-manage/operation-log/operation-log.module'; // 系统管理 - 操作日志
 import { RoleManageModule } from '@/modules/system-manage/role-manage/role-manage.module'; // 系统管理 - 角色管理
 import { UserManageModule } from '@/modules/system-manage/user-manage/user-manage.module'; // 系统管理 - 用户管理
-import { AdvancesModule } from './advances/advances.module'; // 借支管理
+import { AdvancesModule } from './modules/advances/advances.module'; // 借支管理
 // 字典管理
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
