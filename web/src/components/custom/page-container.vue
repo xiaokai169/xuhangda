@@ -14,8 +14,8 @@ const route = useRoute();
   <div class="min-h-500px flex-col-stretch gap-16px overflow-hidden lt-sm:overflow-auto">
     <!-- 头部搜索 -->
     <slot name="header"></slot>
+      <!-- :title="$t(`route.${String(route.name)}`)" -->
     <ACard
-      :title="$t(`route.${String(route.name)}`)"
       :bordered="false"
       :loading="loadingFlag"
       :body-style="{ flex: 1, overflow: 'hidden' }"

@@ -10,7 +10,7 @@ import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
 import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table';
 import { $t } from '@/locales';
-import { getAttendancetList, getDict, getOrganazationList } from '@/service/api';
+import { getAdvancesList, getDict, getOrganazationList } from '@/service/api';
 
 import DetailModal from './modules/detail-modal.vue';
 import ExportFile from './modules/ExportFile.vue'
@@ -120,7 +120,7 @@ const showBtn = () => {
 const { tableWrapperRef, scrollConfig } = useTableScroll(1000);
 const { columns, data, getData, getDataByPage, loading, searchParams, updateSearchParams, resetSearchParams } =
   useTable({
-    apiFn: getAttendancetList,
+    apiFn: getAdvancesList,
     apiParams: {
       current: 1,
       size: 1000,
@@ -137,16 +137,22 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         title: '借款人',
       },
       {
-        key: 'purpose',
-        dataIndex: 'purpose',
+        key: 'amount',
+        dataIndex: 'amount',
         align: 'center',
         title: '借支金额',
       },
       {
-        key: 'phone',
-        dataIndex: 'phone',
+        key: 'employeePhone',
+        dataIndex: 'employeePhone',
         align: 'center',
         title: '联系方式',
+      },
+       {
+        key: 'status',
+        dataIndex: 'status',
+        align: 'center',
+        title: '状态',
       },
 
       // {
@@ -158,68 +164,6 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
       //     return obj.record?.position_code_dict?.name;
       //   },
       // },
-      {
-        key: 'signStatus',
-        dataIndex: 'signStatus',
-        align: 'center',
-        title: '签到状态',
-        customRender: obj => {
-          const signStatus = obj.record.signStatus;
-          if (signStatus === '99') {
-            return <Tag bordered={false}>未签到</Tag>;
-          }
-          if (signStatus === '1') {
-            return (
-              <Tag bordered={false} color="processing">
-                签到
-              </Tag>
-            );
-          }
-          if (signStatus === '2') {
-            return (
-              <Tag bordered={false} color="orange">
-                补签
-              </Tag>
-            );
-          }
-          if (signStatus === '3') {
-            return (
-              <Tag bordered={false} color="red">
-                加班
-              </Tag>
-            );
-          }
-          if (signStatus === '4') {
-            return (
-              <Tag bordered={false} color="red">
-                请假
-              </Tag>
-            );
-          }
-          if (signStatus === '5') {
-            return (
-              <Tag bordered={false} color="red">
-                旷工
-              </Tag>
-            );
-          }
-          if (signStatus === '6') {
-            return (
-              <Tag bordered={false} color="red">
-                缺卡
-              </Tag>
-            );
-          }
-          return <Tag bordered={false}>未签到</Tag>;
-        },
-      },
-      {
-        key: 'attendance_date',
-        dataIndex: 'attendance_date',
-        align: 'center',
-        title: '签到日期',
-        customRender: ({ text }) => dayjs(text).format('YYYY-MM-DD'),
-      },
       {
         key: 'operate',
         title: $t(I18N_COMMON.OPERATE),
@@ -308,14 +252,12 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" >考勤预览</Button>
-        <Button type="primary" ghost class="m-r-12px" @click="signClickAll">批量签到</Button>
-        <!-- <Button type="primary" ghost class="m-r-12px" @click="xlsxVisible = true">按月展示</Button> -->
+        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" >添加</Button>
       </div>
     </template>
-    <!-- 表格 -->
+    <!-- 表格 :row-selection="rowSelection" -->
     <ATable ref="tableWrapperRef" :columns="columns" :data-source="data" size="small" :scroll="scrollConfig"
-      :loading="loading" row-key="id" :pagination="false" :row-selection="rowSelection" class="h-full" />
+      :loading="loading" row-key="id" :pagination="false"  class="h-full" />
     <!-- <XlsxModal v-model:visible="xlsxVisible" :search-params="searchParams" /> -->
     <!-- 操作弹窗 -->
     <OperateModal v-model:visible="drawerVisible" :operate-type="operateType" :row-data="editingData"

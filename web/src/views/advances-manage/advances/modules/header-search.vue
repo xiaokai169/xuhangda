@@ -73,7 +73,7 @@ async function search() {
 </script>
 
 <template>
-  <ACard v-if="!loadingFlag" :title="$t(I18N_COMMON.SEARCH)" :bordered="false" class="card-wrapper">
+  <ACard v-if="!loadingFlag"  :bordered="false" class="card-wrapper">
     <AForm ref="formRef" :model="model" :label-col="{
       span: 5,
       md: 7,
@@ -109,13 +109,9 @@ async function search() {
             <DictSelect v-model:value="model.position_code" code="GZ" />
           </AFormItem>
         </ACol>
+
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="签到日期" class="m-0">
-            <ADatePicker v-model:value="signInDate" :allow-clear="false" class="w-100%" @change="search" />
-          </AFormItem>
-        </ACol>
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="签到状态" name="status" class="m-0">
+          <AFormItem label="借支状态" name="status" class="m-0">
             <DictSelect v-model:value="signStatus" code="QD" />
           </AFormItem>
         </ACol>

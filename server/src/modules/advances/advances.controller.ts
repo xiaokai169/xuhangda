@@ -24,6 +24,9 @@ export class AdvancesController {
 
   @Post()
   create(@Body() createAdvanceDto: Prisma.AdvanceUncheckedCreateInput) {
+    if(createAdvanceDto.employeeId) {
+      createAdvanceDto.employeeId = String(createAdvanceDto.employeeId);
+    }
     return this.advancesService.create(createAdvanceDto);
   }
 

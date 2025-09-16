@@ -173,6 +173,8 @@ const routeMap: RouteMap = {
   "administrative_organization": "/administrative/organization",
   "administrative_personnel": "/administrative/personnel",
   "administrative_post-manage": "/administrative/post-manage",
+  "advances-manage": "/advances-manage",
+  "advances-manage_advances": "/advances-manage/advances",
   "attendance-manage": "/attendance-manage",
   "attendance-manage_attendance": "/attendance-manage/attendance",
   "attendance-manage_salary-sheet": "/attendance-manage/salary-sheet",

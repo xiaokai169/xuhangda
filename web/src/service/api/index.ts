@@ -20,3 +20,4 @@ export * from './system-manage/operation-log';
 export * from './system-manage/role-manage';
 export * from './system-manage/user-manage';
 export * from './uploadFile/uploadFile';
+export * from './message/messageApi'

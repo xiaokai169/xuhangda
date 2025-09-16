@@ -129,6 +129,26 @@ export const generatedRoutes: GeneratedRoute[] = [
     ]
   },
   {
+    name: 'advances-manage',
+    path: '/advances-manage',
+    component: 'layout.base',
+    meta: {
+      title: 'advances-manage',
+      i18nKey: 'route.advances-manage'
+    },
+    children: [
+      {
+        name: 'advances-manage_advances',
+        path: '/advances-manage/advances',
+        component: 'view.advances-manage_advances',
+        meta: {
+          title: 'advances-manage_advances',
+          i18nKey: 'route.advances-manage_advances'
+        }
+      }
+    ]
+  },
+  {
     name: 'attendance-manage',
     path: '/attendance-manage',
     component: 'layout.base',

@@ -29,6 +29,8 @@ declare module "@elegant-router/types" {
     "administrative_organization": "/administrative/organization";
     "administrative_personnel": "/administrative/personnel";
     "administrative_post-manage": "/administrative/post-manage";
+    "advances-manage": "/advances-manage";
+    "advances-manage_advances": "/advances-manage/advances";
     "attendance-manage": "/attendance-manage";
     "attendance-manage_attendance": "/attendance-manage/attendance";
     "attendance-manage_salary-sheet": "/attendance-manage/salary-sheet";
@@ -106,6 +108,7 @@ declare module "@elegant-router/types" {
     | "500"
     | "about"
     | "administrative"
+    | "advances-manage"
     | "attendance-manage"
     | "company-page"
     | "features"
@@ -147,6 +150,7 @@ declare module "@elegant-router/types" {
     | "administrative_organization"
     | "administrative_personnel"
     | "administrative_post-manage"
+    | "advances-manage_advances"
     | "attendance-manage_attendance"
     | "attendance-manage_salary-sheet"
     | "company-page"

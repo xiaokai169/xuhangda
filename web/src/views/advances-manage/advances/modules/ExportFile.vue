@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, UnwrapRef } from 'vue';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
-import { ExportAttendanceRecordsMonth } from '@/service/api';
-import { download } from '@/utils/index';
-import ShowXlsx from './show-xlsx.vue'
+import { advacesSaveApi, getEmployeetList } from '@/service/api';
 import dayjs from 'dayjs';
 //导入接口
 
@@ -20,9 +18,13 @@ const props = defineProps<{
 }>()
 function createDefaultModel(): any {
   return {
-    orgName: '',
-    subpackage: '',
-    tableDate: '',
+    employeeId: '',
+    advanceDate: '',
+    amount: '',
+    purpose: '',
+    promisedRepayDate: '',
+    repaidAmount: '',
+    notes: '',
   };
 }
 const model: any = reactive(createDefaultModel());
@@ -35,40 +37,43 @@ const visible = defineModel<boolean>('visible', {
 });
 const { createRequiredRule } = useFormRules();
 const rules: Record<any, App.Global.FormRule> = {
-  orgName: createRequiredRule('施工单位不能为空')
+  advanceDate: createRequiredRule('借支日期不能为空'),
+  employeeId: createRequiredRule('借支人不能为空'),
+  amount: createRequiredRule('借支金额不能为空'),
 };
 
 const labelCol = { style: { width: '150px' } };
 const wrapperCol = { span: 12 };
 const loading = ref<boolean>(false)
-const xlsxVisible = ref<boolean>(false)
-const blobDate = ref<any>()
 const defaultDate = ref<any>(dayjs())
-const previewClick = (str?: string) => {
-  model.tableDate = defaultDate.value ? dayjs(defaultDate.value).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD')
+const promisedRepayDate = ref<any>()
+
+const saveFn = () => {
+
+  model.advanceDate = defaultDate.value;
+  model.promisedRepayDate = promisedRepayDate.value;
   validate().then(() => {
     loading.value = true;
-    ExportAttendanceRecordsMonth({
-      ...model,
-      ...props.searchParams,
-      dateStr: dayjs(props.searchParams.signInDate).format('YYYY-MM-DD')
-    }).then(res => {
-      loading.value = false;
-      blobDate.value = res;
-      if (str == 'down') {
-        download(`${import.meta.env.VITE_SERVICE_PROXY_URL}${res.data.url}`, `${dayjs().format('YYYY-MM')}考勤表`, 'url')
-      } else {
-        xlsxVisible.value = true;
+    advacesSaveApi(model).then(res => {
+      if (!res.error) {
+        window.$message?.success('保存成功');
+        visible.value = false
       }
-
-
     }).finally(() => {
       loading.value = false;
     })
-  });
+  })
+
+  console.log(model);
+
 
 }
-
+const listDate = ref<any>([]);
+getEmployeetList().then(res => {
+  if (!res.error) {
+    listDate.value = res.data.records
+  }
+})
 //公共属性
 //公共方法
 //-----------------私有属性---------------------
@@ -77,30 +82,32 @@ const previewClick = (str?: string) => {
 //生命周期
 </script>
 <template>
-  <div>
-
-    <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" title="导出" width="40%">
-      <AForm ref="formRef" :model="model" :rules="rules" :label-col="labelCol" :wrapper-col="wrapperCol">
-        <AFormItem label="制表时间" name="tableDate">
-          <a-date-picker v-model:value="defaultDate" />
-        </AFormItem>
-        <AFormItem label="施工单位" name="orgName">
-          <AInput v-model:value="model.orgName" placeholder="请输入施工单位"></AInput>
-        </AFormItem>
-        <AFormItem label="分包单位" name="subpackage">
-          <AInput v-model:value="model.subpackage" placeholder="请输入分包单位"></AInput>
-        </AFormItem>
-
-      </AForm>
-
+  <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" title="导出" width="40%">
+    <AForm ref="formRef" :model="model" :rules="rules" :label-col="labelCol" :wrapper-col="wrapperCol">
+      <AFormItem label="借支日期" name="advanceDate">
+        <a-date-picker v-model:value="defaultDate" show-time format="YYYY-MM-DD HH:mm:ss"  class="w-100%"/>
+      </AFormItem>
+      <AFormItem label="约定还款日期" name="promisedRepayDate" >
+        <a-date-picker v-model:value="promisedRepayDate" class="w-100%" />
+      </AFormItem>
+      <AFormItem label="借支人" name="employeeId">
+        <SelectCom v-model="model.employeeId" showSearch :listDate="listDate" labelStr="name" valueStr="id">
+        </SelectCom>
+      </AFormItem>
+      <AFormItem label="借支金额" name="amount" class="w-100%">
+        <a-input-number v-model:value="model.amount" :min="1" :max="100000" class="w-100%" />
+      </AFormItem>
+      <AFormItem label="借支说明" name="purpose">
+        <ATextarea v-model:value="model.purpose" placeholder="请输入借支说明"></ATextarea>
+      </AFormItem>
+    </AForm>
       <template #footer>
         <a-button key="back" @click="visible = false" :loading="loading">取消</a-button>
-        <a-button type="primary" @click="previewClick" :loading="loading">预览</a-button>
-        <a-button key="submit" type="primary" @click="previewClick('down')" :loading="loading">下载</a-button>
+        <a-button key="submit" type="primary" @click="saveFn('down')" :loading="loading">保存</a-button>
       </template>
-    </AModal>
-    <ShowXlsx v-model:visible="xlsxVisible" :blobDate="blobDate" :search-params="props.searchParams" />
-  </div>
+
+
+  </AModal>
 </template>
 
 
