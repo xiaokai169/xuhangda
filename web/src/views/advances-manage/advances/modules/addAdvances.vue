@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, UnwrapRef } from 'vue';
+import { reactive, ref, UnwrapRef, watch } from 'vue';
 import { useAntdForm, useFormRules } from '@/hooks/common/form';
 import { advacesSaveApi, getEmployeetList } from '@/service/api';
 import dayjs from 'dayjs';
@@ -15,9 +15,11 @@ defineOptions({
 //props
 const props = defineProps<{
   searchParams: any;
+  operateType: any
 }>()
 function createDefaultModel(): any {
   return {
+    id: '',
     employeeId: '',
     advanceDate: '',
     amount: '',
@@ -30,6 +32,7 @@ function createDefaultModel(): any {
 const model: any = reactive(createDefaultModel());
 
 //emit
+const emit = defineEmits(['submitted']);
 const { formRef, validate } = useAntdForm();
 
 const visible = defineModel<boolean>('visible', {
@@ -45,18 +48,20 @@ const rules: Record<any, App.Global.FormRule> = {
 const labelCol = { style: { width: '150px' } };
 const wrapperCol = { span: 12 };
 const loading = ref<boolean>(false)
-const defaultDate = ref<any>(dayjs())
+const defaultDate = ref<any>()
 const promisedRepayDate = ref<any>()
 
 const saveFn = () => {
 
   model.advanceDate = defaultDate.value;
   model.promisedRepayDate = promisedRepayDate.value;
+
   validate().then(() => {
     loading.value = true;
     advacesSaveApi(model).then(res => {
       if (!res.error) {
         window.$message?.success('保存成功');
+        emit('submitted');
         visible.value = false
       }
     }).finally(() => {
@@ -74,6 +79,15 @@ getEmployeetList().then(res => {
     listDate.value = res.data.records
   }
 })
+watch(visible, () => {
+  if (visible.value) {
+    if (props.operateType === 'add') {
+      delete rules.repaymentMethod
+      defaultDate.value = dayjs();
+      formRef.value?.resetFields();
+    }
+  }
+})
 //公共属性
 //公共方法
 //-----------------私有属性---------------------
@@ -82,29 +96,32 @@ getEmployeetList().then(res => {
 //生命周期
 </script>
 <template>
-  <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" title="导出" width="40%">
+  <AModal v-model:open="visible" wrap-class-name="custom-modal-wrap" title="添加" width="40%">
     <AForm ref="formRef" :model="model" :rules="rules" :label-col="labelCol" :wrapper-col="wrapperCol">
       <AFormItem label="借支日期" name="advanceDate">
-        <a-date-picker v-model:value="defaultDate" show-time format="YYYY-MM-DD HH:mm:ss"  class="w-100%"/>
+        <a-date-picker v-model:value="defaultDate" show-time format="YYYY-MM-DD HH:mm:ss" class="w-100%"
+          />
       </AFormItem>
-      <AFormItem label="约定还款日期" name="promisedRepayDate" >
-        <a-date-picker v-model:value="promisedRepayDate" class="w-100%" />
-      </AFormItem>
+
       <AFormItem label="借支人" name="employeeId">
-        <SelectCom v-model="model.employeeId" showSearch :listDate="listDate" labelStr="name" valueStr="id">
+        <SelectCom v-model="model.employeeId" showSearch :listDate="listDate" labelStr="name" valueStr="id"
+         >
         </SelectCom>
       </AFormItem>
       <AFormItem label="借支金额" name="amount" class="w-100%">
-        <a-input-number v-model:value="model.amount" :min="1" :max="100000" class="w-100%" />
+        <a-input-number v-model:value="model.amount" :min="1" :max="100000" class="w-100%"
+        />
       </AFormItem>
-      <AFormItem label="借支说明" name="purpose">
+
+      <AFormItem label="借支说明" name="purpose" >
         <ATextarea v-model:value="model.purpose" placeholder="请输入借支说明"></ATextarea>
       </AFormItem>
+
     </AForm>
-      <template #footer>
-        <a-button key="back" @click="visible = false" :loading="loading">取消</a-button>
-        <a-button key="submit" type="primary" @click="saveFn('down')" :loading="loading">保存</a-button>
-      </template>
+    <template #footer>
+      <a-button key="back" @click="visible = false" :loading="loading">取消</a-button>
+      <a-button key="submit" type="primary" @click="saveFn()" :loading="loading">保存</a-button>
+    </template>
 
 
   </AModal>

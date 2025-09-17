@@ -19,7 +19,13 @@ export const advacesSaveApi = (data?: any) =>
     data,
   });
 export const getAdvancesList = (params?: any) =>
-  request<any>({
+  request<Api.Common.PaginatingQueryRecord<Api.Advances.List>>({
     url: baseURL,
     params,
+  });
+export const updateAdvances = (id?: any,params?: any) =>
+  request<Api.Common.PaginatingQueryRecord<Api.Advances.List>>({
+    url: baseURL+`/${id}`,
+    method:'patch',
+    data:params,
   });

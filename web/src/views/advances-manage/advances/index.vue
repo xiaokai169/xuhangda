@@ -1,10 +1,8 @@
 <script setup lang="tsx">
 import { Button, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
-import { eq } from 'lodash-es';
 import { ref } from 'vue';
 
-import SvgIcon from '@/components/custom/svg-icon.vue';
 import { ATTENDANCE } from '@/enum/auth';
 import { I18N_COMMON } from '@/enum/i18n';
 import { useAuth } from '@/hooks/business/auth';
@@ -12,8 +10,8 @@ import { useTable, useTableOperate, useTableScroll } from '@/hooks/common/table'
 import { $t } from '@/locales';
 import { getAdvancesList, getDict, getOrganazationList } from '@/service/api';
 
-import DetailModal from './modules/detail-modal.vue';
-import ExportFile from './modules/ExportFile.vue'
+import AddAdvances from './modules/addAdvances.vue'
+import EeditAdvances from './modules/editAdvances.vue'
 import HeaderSearch from './modules/header-search.vue';
 import OperateModal from './modules/operate-modal.vue';
 import { useAuthStore } from '@/store/modules/auth';
@@ -43,6 +41,12 @@ const props = defineProps({
     default: undefined,
   },
 });
+const StatusObj: { [key: string]: { name: string, color: string } } = {
+  PENDING: { name: '待还款', color: 'orange' },
+  COMPLETED: { name: '已还款', color: 'green' },
+  PARTIAL: { name: '部分还款', color: 'blue' },
+  OVERDUE: { name: '逾期', color: 'red' },
+}
 const { id: project_id, dateStr, status } = props;
 
 const dictObj: any = {
@@ -125,7 +129,7 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
       current: 1,
       size: 1000,
       status: props.status,
-      org_id:orgId.value,
+      org_id: orgId.value,
       project_id: project_id || '',
       signInDate: (dateStr as string) || new Date(),
     },
@@ -143,16 +147,31 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         title: '借支金额',
       },
       {
+        key: 'repaidAmount',
+        dataIndex: 'repaidAmount',
+        align: 'center',
+        title: '已还金额',
+      },
+      {
         key: 'employeePhone',
         dataIndex: 'employeePhone',
         align: 'center',
         title: '联系方式',
       },
-       {
+      {
+        key: 'purpose',
+        dataIndex: 'purpose',
+        align: 'center',
+        title: '借款用途',
+      },
+      {
         key: 'status',
         dataIndex: 'status',
         align: 'center',
         title: '状态',
+        customRender: ({ text }) => {
+          return (<Tag color={StatusObj[text].color}>{StatusObj[text].name}</Tag>)
+        }
       },
 
       // {
@@ -172,72 +191,35 @@ const { columns, data, getData, getDataByPage, loading, searchParams, updateSear
         fixed: 'right',
         customRender: ({ record }) => (
           <div class="flex-center gap-8px">
-            {hasAuth(ATTENDANCE.DETAIL,record.org_id) ? (
-              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => showDeatail(record)}>
-                详情
+            {hasAuth(ATTENDANCE.DETAIL, record.orgId) ? (
+              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => showDeatail(record, record.status === 'COMPLETED' ? 'detail' : 'edit')}>
+                { record.status === 'COMPLETED' ? '详情' : '还款' }
               </Button>
             ) : null}
-            {hasAuth(ATTENDANCE.QD,record.org_id) && showBtn() ? (
-              <Button type="primary" ghost size="small" loading={loading.value} onClick={() => operationFn(record)}>
-                签到
-              </Button>
-            ) : null}
+
           </div>
         ),
       },
     ],
   });
 const { drawerVisible, operateType } = useTableOperate(data, getData);
-const detailFlag = ref<boolean | undefined>(false);
-const exportFlag = ref<boolean | undefined>(false);
-const selectList = ref<any>([]);
-const operationFn = (item: any) => {
-  detailFlag.value = true;
-  selectList.value = [item];
-};
-// const signClick = (lists: any, signStatus: string, date?: string | undefined) => {
-//   loading.value = true;
-//   const arr: any = lists.map((item: any) => {
-//     return {
-//       employee_id: item.id,
-//       signStatus: signStatus === '4' ? '1' : signStatus,
-//       org_id: item.org.id,
-//       project_id: item.projectToEmployee[0].project_id,
-//       overtime_hours: signStatus === '4' ? item.overtime_hours : 0,
-//       signInDate: date,
-//     };
-//   });
-//   createAttendance(arr)
-//     .then(res => {
-//       if (!res.error) {
-//         window.$message?.success($t(`${dictObj[signStatus].text}`));
-//         getDataByPage();
-//       }
-//     })
-//     .finally(() => {
-//       loading.value = false;
-//     });
-// };
-const signClickAll = () => {
-  if (!employeesList.length) {
-    window.$message?.warning('请先勾选需要操作的人员');
-    return true;
-  }
-  selectList.value = employeesList;
-  detailFlag.value = true;
-};
-const exportAttenFn = () => {
-  exportFlag.value = true;
+const addFlag = ref<boolean>(false);
+const editFlag = ref<boolean>(false);
+
+const addFn = () => {
+  addFlag.value = true;
   // ExportAttendanceRecordsMonth({ dateStr: dayjs(searchParams.signInDate).format('YYYY-MM-DD') }).then(res => {
   //   download(res, `${dayjs(searchParams.signInDate).format('YYYY年MM月')}考勤记录`);
   // });
 };
 const editingData = ref();
 const price = ref<any>();
-const showDeatail = (item: any) => {
-  editingData.value = item;
-  drawerVisible.value = true;
+const advancesDetail = ref<any>();
+const showDeatail = (item: any, type?: string) => {
+  editFlag.value = true;
   price.value = item.price;
+  advancesDetail.value = item;
+  operateType.value = type ? type : 'edit';
 };
 </script>
 
@@ -252,19 +234,20 @@ const showDeatail = (item: any) => {
     <!-- 右侧操作区 -->
     <template #extra>
       <div v-if="showBtn()">
-        <Button type="primary" ghost class="m-r-12px" @click="exportAttenFn" >添加</Button>
+        <Button type="primary" ghost class="m-r-12px" @click="addFn">添加</Button>
       </div>
     </template>
     <!-- 表格 :row-selection="rowSelection" -->
     <ATable ref="tableWrapperRef" :columns="columns" :data-source="data" size="small" :scroll="scrollConfig"
-      :loading="loading" row-key="id" :pagination="false"  class="h-full" />
+      :loading="loading" row-key="id" :pagination="false" class="h-full" />
     <!-- <XlsxModal v-model:visible="xlsxVisible" :search-params="searchParams" /> -->
     <!-- 操作弹窗 -->
     <OperateModal v-model:visible="drawerVisible" :operate-type="operateType" :row-data="editingData"
       :org-list="orgList" :dict-list="dictList" :data-source="data" :price="price" @submitted="getDataByPage" />
     <!-- 操作弹窗 -->
-    <DetailModal v-model:visible="detailFlag" :row-data="selectList" :date="searchParams.signInDate"
-      @submitted="getDataByPage" />
-    <ExportFile v-model:visible="exportFlag" :search-params="searchParams"></ExportFile>
+    <AddAdvances v-model:visible="addFlag" :search-params="advancesDetail" :operateType="operateType"
+      @submitted="getDataByPage"></AddAdvances>
+    <EeditAdvances v-model:visible="editFlag" :search-params="advancesDetail" :operateType="operateType"
+      @submitted="getDataByPage"></EeditAdvances>
   </PageContainer>
 </template>

@@ -1,46 +1,73 @@
 // src/advances/advances.service.ts
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { PrismaService } from '@/modules/prisma/prisma.service';
-import { CreateAdvanceDto } from './dto/create-advance.dto';
 import { UpdateAdvanceDto } from './dto/update-advance.dto';
 import { AdvanceFilterDto } from './dto/advance-filter.dto';
 import { AdvanceStatus, Prisma } from '@prisma/client';
 import { responseMessage } from '@/utils';
 import dayjs from 'dayjs';
 import { ResponseEmployeetDto } from '@/modules/employee/dto/resource-employee.dto';
+import { REQUEST } from '@nestjs/core';
 
-@Injectable()
+@Injectable({ scope: Scope.REQUEST })
 export class AdvancesService {
-  constructor(private prisma: PrismaService) {
+  constructor(@Inject(REQUEST) private readonly request: Request & {
+    user: { orgId: string; sub: string }
+  }, private prisma: PrismaService) {
   } // 依赖注入PrismaService
 
   async create(createAdvanceDto: Prisma.AdvanceUncheckedCreateInput) {
-    // 检查员工是否存在
-    const employee = await this.prisma.employee.findUnique({
-      where: { id: createAdvanceDto.employeeId },
-    });
-    if (!employee) {
-      throw new NotFoundException(`Employee with ID ${createAdvanceDto.employeeId} not found.`);
-    }
-  if(createAdvanceDto.promisedRepayDate ) {
-    createAdvanceDto.promisedRepayDate = dayjs(createAdvanceDto.promisedRepayDate).toDate()
-  }
-  if(createAdvanceDto.advanceDate) {
-    createAdvanceDto.advanceDate = dayjs(createAdvanceDto.advanceDate).toDate()
+    try {
+      // 检查员工是否存在
+      const employee = await this.prisma.employee.findUnique({
+        where: { id: createAdvanceDto.employeeId },
+      });
+      const user = this.request.user as { orgId: string, sub: string }; // 根据你的 JWT 实际结构断言类型
+      if (!employee) {
+        throw new NotFoundException(`Employee with ID ${createAdvanceDto.employeeId} not found.`);
+      }
+      if (createAdvanceDto.promisedRepayDate) {
+        createAdvanceDto.promisedRepayDate = dayjs(createAdvanceDto.promisedRepayDate).toDate();
+      }
+      if (createAdvanceDto.advanceDate) {
+        createAdvanceDto.advanceDate = dayjs(createAdvanceDto.advanceDate).toDate();
+      }
+      const existingPendingAdvance = await this.prisma.advance.findFirst({
+        where: {
+          employeeId: createAdvanceDto.employeeId, // 你要检查的员工ID
+          status: 'PENDING', // 或你的 AdvanceStatus 枚举中代表“未还完”的值
+        },
+      });
 
-  }
-  const result =   this.prisma.advance.create({
-      data: {
-        ...createAdvanceDto,
-        status: AdvanceStatus.PENDING, // 默认状态为未还款
-        repaidAmount: 0, // 默认已还金额为0
-      },
-    });
-   return  responseMessage(result);
+      if (existingPendingAdvance) {
+        return responseMessage(null, '该员工已存在未还清的借支记录，无法创建新的借支或更改状态至“待还款”。', -1);
+      }
+      const result = await this.prisma.advance.create({
+        data: {
+          ...createAdvanceDto,
+          orgId: user.orgId,
+          status: AdvanceStatus.PENDING, // 默认状态为未还款
+          repaidAmount: 0, // 默认已还金额为0
+        },
+      });
+
+      console.log(result);
+      return responseMessage(result);
+    } catch (error: any) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        // 判断是否为唯一性约束失败错误
+        if (error.code === 'P2002') {
+          // 检查违反唯一性约束的字段
+          if (error.meta?.target && (error.meta?.target as string[] || []).includes('employeeId')) {
+            return responseMessage(null, '该员工已存在预支记录，无法重复创建。', -1);
+          }
+        }
+      }
+    }
   }
 
   async findAll(filters: AdvanceFilterDto) {
-    const { status, employeeId, startDate, endDate } = filters;
+    const { status, employeeId, startDate, endDate, } = filters;
     const where: any = {};
     let take;
     let skip;
@@ -58,7 +85,7 @@ export class AdvancesService {
       if (startDate) where.advanceDate.gte = new Date(startDate);
       if (endDate) where.advanceDate.lte = new Date(endDate);
     }
-   const reults =await this.prisma.advance.findMany({
+    const reults = await this.prisma.advance.findMany({
       where,
       include: {
         employee: true, // 包含关联的员工信息
@@ -77,6 +104,7 @@ export class AdvancesService {
         employee: undefined,
       };
     });
+    console.log(records);
     const total = await this.prisma.advance.count({ where });
     return responseMessage<CommonType.PageResponse<ResponseEmployeetDto>>({
       records,
@@ -100,34 +128,38 @@ export class AdvancesService {
   async update(id: string, updateAdvanceDto: UpdateAdvanceDto) {
     // 检查记录是否存在
     await this.findOne(id);
-
+    // if(!updateAdvanceDto.repaidAmount) {
+    //   updateAdvanceDto.repaidAmount = updateAdvanceDto.amount;
+    // }
     // 业务逻辑：如果更新已还金额，可能需要自动更新状态
-    if (updateAdvanceDto.repaidAmount !== undefined) {
-      const advance = await this.findOne(id);
-      const newRepaidAmount = updateAdvanceDto.repaidAmount;
-      let newStatus = advance?.data?.status;
+    // if (updateAdvanceDto.repaidAmount !== undefined) {
+    const advance = await this.findOne(id);
+    console.log(advance);
+    const newRepaidAmount = advance.data.amount;
+    updateAdvanceDto.repaidAmount = newRepaidAmount;
+    let newStatus = advance?.data?.status;
 
-      if (newRepaidAmount >= advance?.data?.amount) {
-        newStatus = AdvanceStatus.COMPLETED;
-      } else if (newRepaidAmount > 0) {
-        newStatus = AdvanceStatus.PARTIAL;
-      } else {
-        newStatus = AdvanceStatus.PENDING;
-      }
-      // 检查是否逾期
-      const now = new Date();
-      if (advance?.data?.promisedRepayDate && now > advance?.data?.promisedRepayDate && newStatus !== AdvanceStatus.COMPLETED) {
-        newStatus = AdvanceStatus.OVERDUE;
-      }
-
-      updateAdvanceDto.status = newStatus;
+    if (newRepaidAmount >= advance?.data?.amount) {
+      newStatus = AdvanceStatus.COMPLETED;
+    } else if (newRepaidAmount > 0) {
+      newStatus = AdvanceStatus.PARTIAL;
+    } else {
+      newStatus = AdvanceStatus.PENDING;
+    }
+    // 检查是否逾期
+    const now = new Date();
+    if (advance?.data?.promisedRepayDate && now > advance?.data?.promisedRepayDate && newStatus !== AdvanceStatus.COMPLETED) {
+      newStatus = AdvanceStatus.OVERDUE;
     }
 
-    return this.prisma.advance.update({
+    updateAdvanceDto.status = newStatus;
+    // }
+    const reult = await this.prisma.advance.update({
       where: { id },
       data: updateAdvanceDto,
       include: { employee: true },
     });
+    return responseMessage(reult);
   }
 
   async remove(id: string) {

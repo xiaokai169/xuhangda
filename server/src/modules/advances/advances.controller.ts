@@ -10,15 +10,24 @@ import {
   Query,
   ParseUUIDPipe,
   HttpCode,
-  HttpStatus,
+  HttpStatus, UseGuards,
 } from '@nestjs/common';
 import { AdvancesService } from './advances.service';
 import { CreateAdvanceDto } from './dto/create-advance.dto';
 import { UpdateAdvanceDto } from './dto/update-advance.dto';
 import { AdvanceFilterDto } from './dto/advance-filter.dto';
 import {Prisma } from '@prisma/client';
+import { ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('advances')
+@ApiHeader({
+  name: 'Authorization',
+  required: true,
+  description: 'token令牌',
+})
+@ApiBearerAuth()
+@UseGuards(AuthGuard('jwt'))
 export class AdvancesController {
   constructor(private readonly advancesService: AdvancesService) {}
 

@@ -79,7 +79,7 @@ async function search() {
       md: 7,
     }">
       <ARow :gutter="[16, 16]" wrap>
-        <ACol :span="24" :md="12" :lg="6">
+        <!-- <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="公司名称" name="title" class="m-0">
             <ATreeSelect v-model:value="model.org_id" show-search
               :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }" placeholder="请选择"
@@ -92,27 +92,16 @@ async function search() {
             <DictSelect v-model:value="model.project_id" :list-data="projectList" label-str="project_name"
               value-str="id" />
           </AFormItem>
-        </ACol>
+        </ACol> -->
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="姓名" name="name" class="m-0">
             <AInput v-model:value="model.name" allow-clear placeholder="请输入姓名" />
           </AFormItem>
         </ACol>
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="性别" name="gender" class="m-0">
-            <DictSelect v-model:value="model.gender" :list-data="listData" />
-          </AFormItem>
-        </ACol>
-
-        <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="工种" name="position_code" class="m-0">
-            <DictSelect v-model:value="model.position_code" code="GZ" />
-          </AFormItem>
-        </ACol>
 
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="借支状态" name="status" class="m-0">
-            <DictSelect v-model:value="signStatus" code="QD" />
+            <DictSelect v-model:value="signStatus" code="HK" />
           </AFormItem>
         </ACol>
         <div class="flex-1">

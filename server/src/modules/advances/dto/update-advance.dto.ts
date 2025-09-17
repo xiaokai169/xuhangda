@@ -5,8 +5,8 @@ import { IsNumber, IsOptional, IsEnum } from 'class-validator';
 import { AdvanceStatus } from '@prisma/client';
 
 export class UpdateAdvanceDto extends PartialType(CreateAdvanceDto) {
-  @IsOptional()
-  @IsNumber()
+  // @IsOptional()
+  // @IsNumber()
   repaidAmount?: number;
 
   @IsOptional()

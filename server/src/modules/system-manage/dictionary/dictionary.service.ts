@@ -47,6 +47,8 @@ export class DictionaryService {
       }
       if (params.is_enabled) {
         where['is_enabled'] = { equals: params.is_enabled };
+      }else {
+        where['is_enabled']='1'
       }
       if (params.type) {
         where['type'] = { equals: params.type };

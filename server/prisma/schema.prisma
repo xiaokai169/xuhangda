@@ -99,6 +99,7 @@ model Organization {
   Employee          Employee[]
   Purchase          Purchase[]
   SalarySheet       SalarySheet[]
+  Advance           Advance[]
 }
 
 // 智能行政 - 岗位管理
@@ -493,21 +494,32 @@ model projectToEmployee {
 }
 
 model Advance {
-  id                String        @id @default(uuid()) // 借支记录唯一标识
-  advanceNumber     String        @unique @default(uuid()) // 借支单号
+  id                String           @id @default(uuid()) // 借支记录唯一标识
+  orgId             String
+  org               Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
   advanceDate       DateTime // 借支日期
-  employeeId        String // 员工ID
-  employee          Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId        String
+  employee          Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   amount            Float // 借支金额
   purpose           String // 借支用途
   promisedRepayDate DateTime? // 约定还款日期
-  repaidAmount      Float         @default(0) // 已还金额
-  status            AdvanceStatus @default(PENDING) // 还款状态
+  repaidAmount      Float            @default(0) // 已还金额
+  repaymentMethod   RepaymentMethod?
+  status            AdvanceStatus    @default(PENDING) // 还款状态
   notes             String? // 备注
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   @@map("advances")
+}
+
+enum RepaymentMethod {
+  CASH // 现金
+  BANK_TRANSFER // 银行转账
+  ALIPAY // 支付宝
+  WECHAT_PAY // 微信支付
+  SALARY_DEDUCTION
+  OTHER // 其他
 }
 
 enum AdvanceStatus {

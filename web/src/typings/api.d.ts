@@ -577,4 +577,19 @@ declare namespace Api {
     type SavePostManage = Omit<PostManage, keyof Api.Common.ColumnFields | 'organization'> &
       Partial<Api.Common.ColumnId>;
   }
+  namespace Advances {
+    interface List {
+      id: string;
+      name: string;
+      type: string;
+      employeeName: string;
+      employeePhone: string;
+      purpose: string;
+      amount: number;
+      repaidAmount: number;
+      status: string;
+      createdAt: string;
+      updatedAt: string;
+    }
+  }
 }
