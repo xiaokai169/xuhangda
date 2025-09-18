@@ -5,49 +5,43 @@ export class CreateSiteProjectDto {
     description: '公司id',
     required: true,
   })
-  org_id :string;
+  orgId :string;
 
   @ApiProperty({
     description: '项目名称',
     required: true,
   })
-  project_name :string;
+  projectName :string;
 
   @ApiProperty({
     description: '项目开始日期',
     required: false,
   })
-  start_date :string;
+  startDate :string;
 
   @ApiProperty({
     description: '项目结束日期',
     required: false,
   })
-  end_date :string;
-
-  @ApiProperty({
-    description: '公司id',
-    required: true,
-  })
-  company_id :string;
+  endDate :string;
 
   @ApiProperty({
     description: '项目状态',
     required: false,
   })
-  project_status :string;
+  projectStatus :string;
 
   @ApiProperty({
     description: '项目负责人id',
     required: false,
   })
-  leader_id :string;
+  leaderId :string;
 
   @ApiProperty({
     description: '项目描述',
     required: false,
   })
-  project_description :string;
+  projectDescription :string;
 
   @ApiProperty({
     description: '项目优先级',
@@ -65,7 +59,7 @@ export class CreateSiteProjectDto {
     description: '实际成本',
     required: false,
   })
-  actual_cost:number;
+  actualCost:number;
 
   @ApiProperty({
     description: '项目进度',
@@ -83,7 +77,7 @@ export class CreateSiteProjectDto {
     description: '合同id',
     required: false,
   })
-  contract_id :string;
+  contractId :string;
 
   @ApiProperty({
     description: '备注',

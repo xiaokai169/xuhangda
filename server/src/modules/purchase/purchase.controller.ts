@@ -16,13 +16,19 @@ import { ParamsEmployeeDto } from '@/modules/employee/dto/params-employee.dto';
 import { Response } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiHeader, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 import { FileUploadDto, SingleFileResponseDto } from '@/modules/file-upload/dto';
 import { ResponseEmployeetDto } from '@/modules/employee/dto/resource-employee.dto';
 import { User } from '@/common/decorators/user.decorator';
 import { ParamsPurchaseDto } from '@/modules/purchase/dto/params-purchase.dto';
 
 @Controller('purchases')
+@ApiHeader({
+  name: 'Authorization',
+  required: true,
+  description: 'token令牌',
+})
+@UseGuards(AuthGuard('jwt'))
 export class PurchaseController {
   constructor(private readonly purchaseService: PurchaseService) {}
 

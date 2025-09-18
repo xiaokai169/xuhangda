@@ -5,7 +5,7 @@
  * @LastEditTime: 2024-09-09 09:57:27
  * @Description: AppModule
  */
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { WinstonModule } from 'nest-winston';
 import { ServeStaticModule } from '@nestjs/serve-static';
@@ -24,6 +24,9 @@ import { OperationLogModule } from '@/modules/system-manage/operation-log/operat
 import { RoleManageModule } from '@/modules/system-manage/role-manage/role-manage.module'; // 系统管理 - 角色管理
 import { UserManageModule } from '@/modules/system-manage/user-manage/user-manage.module'; // 系统管理 - 用户管理
 import { AdvancesModule } from './modules/advances/advances.module'; // 借支管理
+import { JwtModule } from '@nestjs/jwt';
+import { PrismaModule } from '@/modules/prisma/prisma.module';
+import { TenantMiddleware } from './middleware/tenant.middleware';
 // 字典管理
 import { DictionaryModule } from '@/modules/system-manage/dictionary/dictionary.module'
 import { DictionaryTypeModule } from './modules/system-manage/dictionary-type/dictionary-type.module';
@@ -77,11 +80,22 @@ import { FileToolModule } from './modules/file-tool/file-tool.module';
       rootPath: join(__dirname,'..', 'upload'), // 关键：指向项目根目录下的 uploads
       serveRoot: '/upload', // 可选：指定访问前缀（如无特殊需求可省略，默认根路径）
     }),
+    JwtModule.register({
+      secret: process.env.JWT_SECRET,
+      signOptions: { expiresIn: '24h' },
+    }),
+    PrismaModule,
   ],
   controllers: [],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(TenantMiddleware).exclude(
+      {path:'auth/captcha', method: RequestMethod.GET},
+      {path:'auth/getLocales', method: RequestMethod.GET},
+      {path:'auth/getConstantRoutes', method: RequestMethod.GET},
+      {path:'auth/login', method: RequestMethod.POST},
+    ).forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }

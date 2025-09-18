@@ -7,37 +7,37 @@ export class ParamsSiteProjectDto {
     description: '项目名称',
     required: false,
   })
-  project_name :string;
+  projectName :string;
 
   @ApiProperty({
     description: '项目开始日期',
     required: false,
   })
-  start_date :string;
+  startDate :string;
 
   @ApiProperty({
     description: '项目结束日期',
     required: false,
   })
-  end_date :string;
+  endDate :string;
 
   @ApiProperty({
     description: '公司id',
     required: true,
   })
-  org_id :string;
+  orgId :string;
 
   @ApiProperty({
     description: '项目状态',
     required: false,
   })
-  project_status :string;
+  projectStatus :string;
 
   @ApiProperty({
     description: '项目负责人id',
     required: false,
   })
-  leader_id :string;
+  leaderId :string;
 
 
   @ApiProperty({

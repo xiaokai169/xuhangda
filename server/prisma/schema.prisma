@@ -37,15 +37,25 @@ enum Method {
 
 // 系统管理 - 角色管理
 model Role {
-  id          String       @id @default(uuid()) // 主键
-  name        String       @unique // 角色名称
-  code        String       @unique // 角色编码
-  description String? // 角色描述
-  sort        Int // 排序
-  permissions Permission[] // 与Permission的一对多关系
-  createdAt   DateTime     @default(now()) // 创建时间
-  updatedAt   DateTime     @updatedAt // 更新时间
-  users       User[] // 关联用户
+  id          String       @id @default(uuid())
+  name        String       @unique
+  code        String       @unique
+  description String?
+  // --- 添加角色类型标识 ---
+  roleType    RoleType     @default(TENANT_ADMIN) // 角色类型：系统管理员、租户管理员、普通用户
+  sort        Int
+  permissions Permission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt()
+  users       User[]
+}
+
+// --- 新增角色类型枚举 ---
+enum RoleType {
+  SYSTEM_ADMIN // 系统管理员（超级账号，全权限）
+  TENANT_ADMIN // 租户管理员（分公司管理员，管理本租户数据）
+  TENANT_USER // 普通用户（分公司普通员工，按权限访问）
+  READONLY_ALL // 总公司只读账号（可读所有租户数据，不可写）
 }
 
 // 系统管理 - 菜单管理
@@ -80,26 +90,36 @@ model Permission {
 
 // 智能行政 - 组织管理
 model Organization {
-  id                String         @id @default(uuid()) // 主键
-  name              String         @unique // 组织名称
-  code              String         @unique // 组织编码
-  parentId          String?
-  parent            Organization?  @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
-  working_hours     Int? //每天的正常工作时长
-  overtime_multiple Decimal        @db.Decimal(2, 1) // 加班工资倍数
-  users             User[] // 关联用户
-  sort              Int // 排序
-  description       String? // 组织描述
-  icon              String? // 组织图标
-  posts             Post[] // 岗位
-  createdAt         DateTime       @default(now()) // 创建时间
-  updatedAt         DateTime       @updatedAt // 更新时间
-  children          Organization[] @relation(name: "OrgHierarchy")
-  Project           Project[]
-  Employee          Employee[]
-  Purchase          Purchase[]
-  SalarySheet       SalarySheet[]
-  Advance           Advance[]
+  id                 String               @id @default(uuid())
+  name               String               @unique // 组织名称
+  code               String               @unique // 组织编码
+  parentId           String?
+  parent             Organization?        @relation(name: "OrgHierarchy", fields: [parentId], references: [id])
+  working_hours      Int? //每天的正常工作时长
+  overtime_multiple  Decimal              @db.Decimal(2, 1) // 加班工资倍数
+  sort               Int // 排序
+  description        String? // 组织描述
+  icon               String? // 组织图标
+  posts              Post[] // 岗位
+  users              User[] // 关联用户
+  children           Organization[]       @relation(name: "OrgHierarchy")
+  projects           Project[] // 关联项目
+  employees          Employee[] // 关联员工
+  purchases          Purchase[] // 关联采购
+  salarySheets       SalarySheet[] // 关联工资单
+  advances           Advance[] // 关联借支
+  createdAt          DateTime             @default(now()) // 创建时间
+  updatedAt          DateTime             @updatedAt // 更新时间
+  Dictionary         Dictionary[]
+  Attendance         Attendance[]
+  FixedAsset         FixedAsset[]
+  attachment         attachment[]
+  SalaryRecord       SalaryRecord[]
+  ConstructionLog    ConstructionLog[]
+  Contract           Contract[]
+  Project_log        Project_log[]
+  projectToEmployee  projectToEmployee[]
+  project_statistics project_statistics[]
 }
 
 // 智能行政 - 岗位管理
@@ -207,45 +227,51 @@ model Internalization {
 }
 
 model Attendance {
-  id              String    @id @default(uuid())
-  employee_id     String    @db.VarChar(50) //人员id
-  attendance_date DateTime? @default(now()) // 考勤日期
-  signStatus      String    @db.VarChar(20) // 签到状态
+  id              String       @id @default(uuid())
+  employee_id     String       @db.VarChar(50) //人员id
+  attendance_date DateTime?    @default(now()) // 考勤日期
+  signStatus      String       @db.VarChar(20) // 签到状态
+  orgId           String // 新增：租户ID（组织ID）
   check_in_time   Float? // 加班时长
-  remarks         String?   @db.VarChar(200) // 备注
-  createdAt       DateTime  @default(now()) // 创建时间
-  updatedAt       DateTime  @default(now()) // 更新时间
-  Employee        Employee  @relation(fields: [employee_id], references: [id])
+  remarks         String?      @db.VarChar(200) // 备注
+  createdAt       DateTime     @default(now()) // 创建时间
+  updatedAt       DateTime     @default(now()) // 更新时间
+  Employee        Employee     @relation(fields: [employee_id], references: [id])
+  organization    Organization @relation(fields: [orgId], references: [id]) // 新增：与Organization的关联关系
 
   @@unique([employee_id, attendance_date], name: "employee_id_attendance_date")
 }
 
 model ConstructionLog {
-  id                        Int      @id @default(autoincrement())
-  project_id                String   @db.VarChar(20)
-  date                      String   @db.VarChar(20)
-  weather                   String   @db.VarChar(20)
-  work_shift                String   @db.VarChar(10)
-  construction_team         String   @db.VarChar(50)
-  construction_content      String   @db.VarChar(200)
-  equipment_used            String   @db.VarChar(200)
-  material_consumption      String   @db.VarChar(200)
-  quality_inspection_result String   @db.VarChar(20)
-  safety_issues             String?  @db.VarChar(200)
-  remarks                   String?  @db.VarChar(200)
-  createdAt                 DateTime @default(now())
-  updatedAt                 DateTime @default(now())
+  id                        Int          @id @default(autoincrement())
+  project_id                String       @db.VarChar(20)
+  date                      String       @db.VarChar(20)
+  weather                   String       @db.VarChar(20)
+  work_shift                String       @db.VarChar(10)
+  construction_team         String       @db.VarChar(50)
+  construction_content      String       @db.VarChar(200)
+  equipment_used            String       @db.VarChar(200)
+  material_consumption      String       @db.VarChar(200)
+  quality_inspection_result String       @db.VarChar(20)
+  safety_issues             String?      @db.VarChar(200)
+  remarks                   String?      @db.VarChar(200)
+  orgId                     String // 关联的组织(租户)ID
+  organization              Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @default(now())
 }
 
 model Contract {
-  id            String   @id @default(uuid())
-  contract_name String   @unique @db.VarChar(100)
-  project_id    String?  @db.VarChar(20)
-  company_id    String?  @db.VarChar(20)
-  file_path     String   @db.VarChar(200)
-  remarks       String?  @db.VarChar(200)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
+  id            String       @id @default(uuid())
+  contract_name String       @unique @db.VarChar(100)
+  project_id    String?      @db.VarChar(20)
+  company_id    String?      @db.VarChar(20)
+  file_path     String       @db.VarChar(200)
+  remarks       String?      @db.VarChar(200)
+  orgId         String // 关联的组织(租户)ID
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now())
 }
 
 model Dictionary {
@@ -257,12 +283,14 @@ model Dictionary {
   code                                 String         @unique @db.VarChar(30)
   sort                                 String?        @db.VarChar(30)
   type                                 String         @db.VarChar(30)
-  DictionaryType                       DictionaryType @relation(fields: [type], references: [code], onDelete: Cascade, onUpdate: NoAction, map: "dictType")
+  dictionaryType                       DictionaryType @relation(fields: [type], references: [code], onDelete: Cascade, onUpdate: NoAction, map: "dictType")
   project_status_dict                  Project[]      @relation("Project_project_statusToDictionary")
   Project_Project_priorityToDictionary Project[]      @relation("Project_priorityToDictionary")
   employee_status_dict                 Employee[]     @relation("employee_status_dict")
   position_code_dict                   Employee[]     @relation("position_code_dict")
   employee_category_dict               Employee[]     @relation("employee_category_dict")
+  organization                         Organization?  @relation(fields: [orgId], references: [id])
+  orgId                                String?
 }
 
 model DictionaryType {
@@ -278,28 +306,30 @@ model DictionaryType {
 }
 
 model FixedAsset {
-  id                       String   @id @default(uuid())
-  project_id               String?  @db.VarChar(20)
-  company_id               String?  @db.VarChar(20)
-  asset_name               String   @db.VarChar(100)
-  asset_code               String   @unique @db.VarChar(20)
-  asset_category           String   @db.VarChar(20)
-  purchase_date            String?  @db.VarChar(20)
-  purchase_price           Decimal? @db.Decimal(10, 2)
-  useful_life              String?  @db.VarChar(20)
-  salvage_value            Decimal? @db.Decimal(10, 2)
-  in_service_status        String   @db.VarChar(20)
-  location                 String   @db.VarChar(20)
-  responsible_person       String   @db.VarChar(20)
-  warranty_expiration_date String?  @db.VarChar(20)
-  remarks                  String?  @db.VarChar(200)
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @default(now())
+  id                       String       @id @default(uuid())
+  project_id               String?      @db.VarChar(20)
+  company_id               String?      @db.VarChar(20)
+  asset_name               String       @db.VarChar(100)
+  asset_code               String       @unique @db.VarChar(20)
+  asset_category           String       @db.VarChar(20)
+  purchase_date            String?      @db.VarChar(20)
+  purchase_price           Decimal?     @db.Decimal(10, 2)
+  useful_life              String?      @db.VarChar(20)
+  salvage_value            Decimal?     @db.Decimal(10, 2)
+  in_service_status        String       @db.VarChar(20)
+  location                 String       @db.VarChar(20)
+  responsible_person       String       @db.VarChar(20)
+  warranty_expiration_date String?      @db.VarChar(20)
+  remarks                  String?      @db.VarChar(200)
+  orgId                    String // 新增：租户ID（组织ID）
+  organization             Organization @relation(fields: [orgId], references: [id]) // 新增：与Organization的关联关系
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @default(now())
 }
 
 model Purchase {
   id            String        @id @default(uuid())
-  org_id        String?
+  orgId         String
   projectId     String?
   name          String        @db.VarChar(50) // 采购名称
   unit          String?       @db.VarChar(50) // 采购名称
@@ -311,31 +341,34 @@ model Purchase {
   remarks       String?       @db.VarChar(200) // 备注
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @default(now())
-  org           Organization? @relation(fields: [org_id], references: [id])
+  org           Organization? @relation(fields: [orgId], references: [id])
   project       Project?      @relation(fields: [projectId], references: [id])
   // @@unique(["purchase_date","name","price","amount"])
 }
 
 model attachment {
-  id         String   @id @default(uuid())
-  name       String   @db.VarChar(100)
-  path       String   @db.VarChar(100)
-  createdAt  DateTime @default(now()) @db.Timestamp(6)
-  updatedAt  DateTime @default(now()) @db.Timestamp(6)
-  company_id String?
+  id           String       @id @default(uuid())
+  name         String       @db.VarChar(100)
+  path         String       @db.VarChar(100)
+  orgId        String // 新增：租户ID（组织ID）
+  organization Organization @relation(fields: [orgId], references: [id]) // 新增：与Organization的关联关系
+  createdAt    DateTime     @default(now()) @db.Timestamp(6)
+  updatedAt    DateTime     @default(now()) @db.Timestamp(6)
+  company_id   String?
 }
 
 model SalaryRecord {
-  id           String @id @default(uuid())
-  sheetId      String @map("sheet_id")
+  id           String       @id @default(uuid())
+  sheetId      String       @map("sheet_id")
   // 员工基本信息
-  employeeName String @map("employee_name") // 姓名
-  idNumber     String @map("id_number") // 身份证编码
+  employeeName String       @map("employee_name") // 姓名
+  idNumber     String       @map("id_number") // 身份证编码
   phone        String // 联系方式
-
+  orgId        String // 关联的组织(租户)ID
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   // 工作周期
-  entryDate DateTime  @map("entry_date") // 进场日期
-  exitDate  DateTime? @map("exit_date") // 退场日期
+  entryDate    DateTime     @map("entry_date") // 进场日期
+  exitDate     DateTime?    @map("exit_date") // 退场日期
 
   // 薪资计算
   unitPrice    Decimal @map("unit_price") // 单价
@@ -368,42 +401,42 @@ model Deduction {
 }
 
 model Employee {
-  id                      String              @id @default(uuid())
-  name                    String
-  idNumber                String              @unique
-  age                     Int
-  gender                  String
-  address                 String
-  archive_number          String              @unique @map("archive_number")
-  service_contract_number String?             @unique @map("service_contract_number")
-  phone                   String
-  price                   Decimal?            @db.Decimal(10, 2)
-  assessmentScore         Int?                @default(dbgenerated())
-  entryDate               String?             @db.VarChar(50)
-  exitDate                String?             @db.VarChar(50)
-  remarks                 String?
-  is_del                  String              @default("1")
-  bank_card               String?             @db.VarChar(50)
-  contract_code           String?             @db.VarChar(50)
-  opening_bank            String?             @db.VarChar(100)
+  id                    String              @id @default(uuid())
+  name                  String
+  idNumber              String              @unique
+  age                   Int
+  gender                String
+  address               String
+  archiveNumber         String              @unique @map("archive_number")
+  serviceContractNumber String?             @unique @map("service_contract_number")
+  phone                 String
+  price                 Decimal?            @db.Decimal(10, 2)
+  assessmentScore       Int?                @default(dbgenerated())
+  entryDate             String?             @db.VarChar(50)
+  exitDate              String?             @db.VarChar(50)
+  remarks               String?
+  isDel                 String              @default("1")
+  bankCard              String?             @db.VarChar(50)
+  contractCode          String?             @db.VarChar(50)
+  opening_bank          String?             @db.VarChar(100)
   // orgId
-  org_id                  String              @db.VarChar(50)
+  orgId                 String              @db.VarChar(50)
   // 工种
-  position_code           String              @db.VarChar(30)
+  positionCode          String              @db.VarChar(30)
   // 员工状态字典
-  employee_status         String              @db.VarChar(30)
+  employeeStatus        String              @db.VarChar(30)
   // 员工类别字典
-  employee_category       String?             @db.VarChar(30)
-  org                     Organization?       @relation(fields: [org_id], references: [id])
-  employee_status_dict    Dictionary?         @relation("employee_status_dict", fields: [employee_status], references: [code])
-  employee_category_dict  Dictionary?         @relation("employee_category_dict", fields: [employee_category], references: [code])
-  position_code_dict      Dictionary?         @relation("position_code_dict", fields: [position_code], references: [code])
-  attendance              Attendance[]
-  projectToEmployee       projectToEmployee[]
-  createdAt               DateTime            @default(now())
-  updatedAt               DateTime            @updatedAt
-  SalarySheet             SalarySheet[]
-  Advance                 Advance[]
+  employeeCategory      String?             @db.VarChar(30)
+  org                   Organization?       @relation(fields: [orgId], references: [id])
+  employeeStatusDict    Dictionary?         @relation("employee_status_dict", fields: [employeeStatus], references: [code])
+  employeeCategoryDict  Dictionary?         @relation("employee_category_dict", fields: [employeeCategory], references: [code])
+  positionCodeDict      Dictionary?         @relation("position_code_dict", fields: [positionCode], references: [code])
+  attendance            Attendance[]
+  projectToEmployee     projectToEmployee[]
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  SalarySheet           SalarySheet[]
+  Advance               Advance[]
 }
 
 model SalarySheet {
@@ -414,81 +447,86 @@ model SalarySheet {
   obtain          Decimal?      @db.Decimal(10, 2)
   shouldPay       Decimal       @db.Decimal(10, 2)
   actualPay       Decimal       @db.Decimal(10, 2)
-  employee_id     String
-  emloyees        Employee      @relation(fields: [employee_id], references: [id])
+  employeeId      String
+  emloyees        Employee      @relation(fields: [employeeId], references: [id])
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
-  org_id          String        @db.VarChar(50)
-  org             Organization? @relation(fields: [org_id], references: [id])
+  orgId           String        @db.VarChar(50)
+  org             Organization? @relation(fields: [orgId], references: [id])
 
-  @@unique([salaryMonth, employee_id], name: "salary_sheet_unique_employee_month")
+  @@unique([salaryMonth, employeeId], name: "salary_sheet_unique_employee_month")
   @@map("salary_sheets")
 }
 
 model Project {
-  id                  String               @id @default(uuid())
-  project_name        String               @unique(map: "project_project_name") @db.VarChar(100)
-  start_date          String?              @db.VarChar(30)
-  end_date            String?              @db.VarChar(30)
-  org_id              String               @db.VarChar(50)
-  project_status      String               @db.VarChar(10)
-  is_del              String               @db.VarChar(5)
-  leader_id           String?              @db.VarChar(30)
-  project_description String?              @db.VarChar(200)
-  priority            String               @db.VarChar(10)
-  budget              Decimal?             @db.Decimal(10, 2)
-  actual_cost         Decimal?             @db.Decimal(10, 2)
-  progress            String?              @db.VarChar
-  customer            String?              @db.VarChar(30)
-  contract_id         String?
-  remarks             String?              @db.VarChar(200)
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @default(now())
-  Employee_id         String?
-  status_dict         Dictionary           @relation("Project_project_statusToDictionary", fields: [project_status], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
-  priority_dict       Dictionary           @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
-  organization        Organization         @relation(fields: [org_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projectToEmployee   projectToEmployee[]
-  Project_log         Project_log[]
-  Purchase            Purchase[]
-  project_statistics  project_statistics[]
+  id                 String               @id @default(uuid())
+  projectName        String               @unique(map: "project_project_name") @db.VarChar(100)
+  startDate          String?              @db.VarChar(30)
+  endDate            String?              @db.VarChar(30)
+  orgId              String               @db.VarChar(50)
+  projectStatus      String               @db.VarChar(10)
+  isDel              String               @db.VarChar(5)
+  leaderId           String?              @db.VarChar(30)
+  projectDescription String?              @db.VarChar(200)
+  priority           String               @db.VarChar(10)
+  budget             Decimal?             @db.Decimal(10, 2)
+  actualCost         Decimal?             @db.Decimal(10, 2)
+  progress           String?              @db.VarChar
+  customer           String?              @db.VarChar(30)
+  contractId         String?
+  remarks            String?              @db.VarChar(200)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now())
+  EmployeeId         String?
+  statusDict         Dictionary           @relation("Project_project_statusToDictionary", fields: [projectStatus], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary")
+  priorityDict       Dictionary           @relation("Project_priorityToDictionary", fields: [priority], references: [code], onDelete: NoAction, onUpdate: NoAction, map: "FK_Project_Dictionary_2")
+  organization       Organization         @relation(fields: [orgId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projectToEmployee  projectToEmployee[]
+  projectLog         Project_log[]
+  purchase           Purchase[]
+  project_statistics project_statistics[]
 }
 
 model project_statistics {
-  id                        String   @id @default(uuid())
-  projectId                 String   @unique
+  id                        String       @id @default(uuid())
+  projectId                 String       @unique
   employeeNum               Int
-  totalTime                 Decimal? @db.Decimal(10, 2)
-  overtimeWage              Decimal? @db.Decimal(10, 2)
-  naturalWages              Decimal? @db.Decimal(10, 2)
-  expenditureForProcurement Decimal? @db.Decimal(10, 2)
-  createdAt                 DateTime @default(now())
-  updatedAt                 DateTime @updatedAt
-  project                   Project  @relation(fields: [projectId], references: [id])
+  totalTime                 Decimal?     @db.Decimal(10, 2)
+  overtimeWage              Decimal?     @db.Decimal(10, 2)
+  naturalWages              Decimal?     @db.Decimal(10, 2)
+  expenditureForProcurement Decimal?     @db.Decimal(10, 2)
+  orgId                     String // 关联的组织(租户)ID
+  organization              Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+  project                   Project      @relation(fields: [projectId], references: [id])
 }
 
 model Project_log {
-  id          Int      @id @default(autoincrement())
-  projectId   String
-  date        String
-  content     String
-  recorder    String
-  attachments String[]
-  weather     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  project     Project  @relation(fields: [projectId], references: [id])
+  id           Int          @id @default(autoincrement())
+  projectId    String
+  date         String
+  content      String
+  recorder     String
+  attachments  String[]
+  weather      String
+  orgId        String // 关联的组织(租户)ID
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  project      Project      @relation(fields: [projectId], references: [id])
 
   @@unique([projectId, date], map: "projectId_date")
 }
 
 model projectToEmployee {
-  id          String  @id @default(uuid())
-  project_id  String
-  projects    Project @relation(fields: [project_id], references: [id])
-  employee_id String
-
-  emloyees Employee @relation(fields: [employee_id], references: [id])
+  id           String       @id @default(uuid())
+  project_id   String
+  projects     Project      @relation(fields: [project_id], references: [id])
+  employee_id  String
+  orgId        String // 关联的组织(租户)ID
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  emloyees     Employee     @relation(fields: [employee_id], references: [id])
 
   @@unique([project_id, employee_id], map: "projectId_employee_id")
 }

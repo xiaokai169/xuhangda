@@ -1,144 +1,125 @@
-// src/employee/dto/create-employee.dto.ts
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+// create-employee.dto.ts
 import {
   IsString,
   IsNotEmpty,
   IsInt,
+  IsPositive,
+  IsOptional,
+  IsDecimal,
+  MaxLength,
   Min,
   Max,
-  IsISO8601,
-  IsOptional,
-  Matches,
-  IsIn, MinLength, MaxLength,
+  IsNumberString,
+  IsIn
 } from 'class-validator';
-import { IdNumberValidator } from '@/common/decorators/id-number.decorator';
-
-// 预定义常量
+import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateEmployeeDto {
-  @ApiProperty({ description: '员工姓名（2-50个字符）', example: '张三' })
+  @ApiProperty({ description: '员工姓名' })
   @IsString()
   @IsNotEmpty()
-  @Matches(/^[\u4e00-\u9fa5a-zA-Z]{2,50}$/, { message: '姓名格式不正确' })
   name: string;
 
-  @ApiProperty({ description: '身份证号（18位）', example: '110101199001011234' })
+  @ApiProperty({ description: '身份证号', example: '110101199001011234' })
   @IsString()
   @IsNotEmpty()
-  // @IdNumberValidator()
+  @MaxLength(18)
   idNumber: string;
 
-  @ApiProperty({ description: '年龄（18-65岁）', example: 30 })
+  @ApiProperty({ description: '年龄', example: 30 })
   @IsInt()
-  @Min(18)
-  @Max(65)
+  @Min(16, { message: '年龄必须大于16' })
+  @Max(70, { message: '年龄必须小于70' })
   age: number;
 
-  @ApiProperty({
-    description: '性别'
-  })
+  @ApiProperty({ description: '性别', example: '男' })
   @IsString()
+  @IsNotEmpty()
   gender: string;
 
-  @ApiProperty({ description: '详细地址（5-100字符）', example: '北京市朝阳区建国路100号' })
+  @ApiProperty({ description: '地址' })
   @IsString()
   @IsNotEmpty()
-  @MinLength(5)
-  @MaxLength(100)
   address: string;
 
-  /*--单价--*/
-  @ApiProperty({
-    type:String,
-    required:true,
-    description:'单价'
-  })
-  price?
-  @ApiProperty({
-    description: '档案编号（系统唯一）',
-  })
+  @ApiProperty({ description: '档案编号' })
   @IsString()
   @IsNotEmpty()
-  archive_number: string;
-  @ApiProperty({
-    description: '劳务合同编码（系统唯一）',
-  })
-  service_contract_number?: string;
+  archiveNumber: string;
 
-  @ApiProperty({
-    description: '手机号（11位中国大陆）',
-    example: '13800138000'
-  })
+  @ApiPropertyOptional({ description: '劳务合同编号', nullable: true })
   @IsString()
-  @Matches(/^1[2-9]\d{9}$/, { message: '手机号格式不正确' })
+  @IsOptional()
+  serviceContractNumber?: string;
+
+  @ApiProperty({ description: '手机号', example: '13800138000' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(11)
   phone: string;
 
-  @ApiProperty({
-    description: '考核评分（0-100分）',
-    example: 85
-  })
-  assessmentScore?: number;
+  @ApiPropertyOptional({ description: '薪资价格', nullable: true })
+  @IsDecimal({ decimal_digits: '2' })
+  @IsOptional()
+  price?: number;
 
-  @ApiProperty({
-    description: '入职日期（ISO8601格式）',
-    example: '2023-03-15T00:00:00.000Z',
-    name: 'entry_date'
-  })
-  entryDate: string;
+  @ApiPropertyOptional({ description: '入职日期', example: '2023-01-01', nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  entryDate?: string;
 
-  @ApiPropertyOptional({
-    description: '离职日期（ISO8601格式）',
-    example: null,
-    name: 'exit_date'
-  })
+  @ApiPropertyOptional({ description: '离职日期', example: '2023-12-31', nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
   exitDate?: string;
 
-  @ApiPropertyOptional({
-    description: '备注信息（最多500字符）',
-    example: '优秀员工',
-    required: false
-  })
-  @IsOptional()
+  @ApiPropertyOptional({ description: '备注', nullable: true })
   @IsString()
-  @MaxLength(500)
+  @IsOptional()
   remarks?: string;
-  employee_category?:string;
-  @ApiProperty({
-    description: '所属组织ID（50字符）',
-    example: 'org_tech_001'
-  })
+
+  @ApiPropertyOptional({ description: '银行卡号', nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  bankCard?: string;
+
+  @ApiPropertyOptional({ description: '合同编号', nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  contractCode?: string;
+
+  @ApiPropertyOptional({ description: '开户行', nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  opening_bank?: string;
+
+  @ApiProperty({ description: '所属组织ID', example: 'org_001' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  org_id: string;
+  orgId: string;
 
-  @ApiProperty({
-    description: '岗位编码（30字符）',
-    example: 'POS_DEV_001'
-  })
+  @ApiProperty({ description: '工种代码', example: 'position_001' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
-  position_code: string;
+  positionCode: string;
 
-  @ApiProperty({
-    description: '员工状态编码（30字符）',
-    example: 'STATUS_ACTIVE'
-  })
+  @ApiProperty({ description: '员工状态字典代码', example: 'status_active' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
-  employee_status: string;
+  employeeStatus: string;
 
-  @ApiPropertyOptional({
-    description: '员工类别编码（30字符）',
-    example: 'CAT_FULLTIME',
-    required: false
-  })
+  @ApiPropertyOptional({ description: '员工类别字典代码', example: 'category_full_time', nullable: true })
+  @IsString()
   @IsOptional()
-  @IsString()
   @MaxLength(30)
   employeeCategory?: string;
-  bank_card?:string;
-  opening_bank?:string;
 }

@@ -64,14 +64,14 @@ export class DictionaryService {
         take: take ? take : undefined,
         where,
         include: {
-          DictionaryType: true
+          dictionaryType: true
         },
         orderBy: [
           { createdAt: 'desc' }, // 如果sort相同，再按照createdAt字段降序
         ],
       });
       records.forEach(item => {
-        item['typeName'] = item.DictionaryType.name
+        item['typeName'] = item.dictionaryType.name
       })
       if(params.size) {
         // 总条数

@@ -19,6 +19,7 @@ type Props = {
   updateSearchParams: (value: any) => void;
 };
 const props = defineProps<Props>();
+const model = defineModel<Api.Purchase.ParamsPurchase>('model');
 
 interface Emits {
   (e: 'reset'): void;
@@ -28,7 +29,9 @@ const projectList = ref<any>();
 const getProjectListFn = async () => {
   const { error, data } = await getProjectList();
   if (!error) {
-    projectList.value = data || [];
+    projectList.value = data.records || [];
+    console.log(projectList.value,'projectList');
+
   }
 };
 getProjectListFn();
@@ -36,13 +39,14 @@ const emit = defineEmits<Emits>();
 
 const { formRef, validate, resetFields } = useAntdForm();
 
-const model = defineModel<Api.Purchase.ParamsPurchase>('model', {});
 
 async function reset() {
   await resetFields();
   createdAt.value = undefined;
   if (model.value) {
     model.value.name = '';
+    model.value.manufacturer = '';
+    model.value.project_id = '';
   }
   emit('reset');
 }
@@ -66,7 +70,7 @@ async function search() {
 </script>
 
 <template>
-  <ACard :title="$t(I18N_COMMON.SEARCH)" :bordered="false" class="card-wrapper">
+  <ACard :bordered="false" class="card-wrapper">
     <AForm
       ref="formRef"
       :model="model"
@@ -76,14 +80,21 @@ async function search() {
       }"
     >
       <ARow :gutter="[16, 16]" wrap>
+         <ACol :span="24" :md="12" :lg="6">
+          <AFormItem label="项目名称" name="project_id" class="m-0">
+            <DictSelect v-model:value="model.project_id" :list-data="projectList" label-str="project_name" value-str="id"/>
+            <!-- <AInput v-model:value="model.projectName" placeholder="请输入" /> -->
+          </AFormItem>
+        </ACol>
         <ACol :span="24" :md="12" :lg="6">
           <AFormItem label="采购名称" name="title" class="m-0">
             <AInput v-model:value="model.name" placeholder="请输入" />
           </AFormItem>
         </ACol>
         <ACol :span="24" :md="12" :lg="6">
-          <AFormItem label="厂家" name="project_id" class="m-0">
-            <DictSelect v-model:value="model.project_id" :list-data="projectList" />
+          <AFormItem label="厂家" name="manufacturer" class="m-0">
+            <AInput v-model:value="model.manufacturer" placeholder="请输入" />
+            <!-- <DictSelect v-model:value="model.project_id" :list-data="projectList" /> -->
           </AFormItem>
         </ACol>
         <div class="flex-1">

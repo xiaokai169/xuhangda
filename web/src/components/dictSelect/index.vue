@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core';
-import { reactive, toRefs } from 'vue';
+import { reactive, toRefs, watch } from 'vue';
 
 import { dictStore } from '@/store/modules/dict';
 
@@ -38,9 +38,9 @@ class ListObj {
     this.dictTypeList = this.list.filter((ele: any) => ele.name.includes(this.searchDictType));
   }
   // eslint-disable-next-line class-methods-use-this
-  handleBlur() {}
+  handleBlur() { }
   // eslint-disable-next-line class-methods-use-this
-  handleFocus() {}
+  handleFocus() { }
   // eslint-disable-next-line class-methods-use-this
   filterOption(input: string, option: any) {
     return option[labelStr.value || 'name'].includes(input);
@@ -57,29 +57,23 @@ const getDictList = async () => {
     list.getList(dictStoreObj.dict[props.code] || []);
   }
 };
-if (listData.value && listData.value.length) {
-  list.getList(listData.value);
-} else {
-  getDictList();
-}
+watch(
+  () => props.listData,
+  () => {
+    if (listData.value && listData.value.length) {
+      list.getList(listData.value);
+    } else {
+      getDictList();
+    }
+  })
 
 // emit
 </script>
 
 <template>
-  <ASelect
-    v-model:value="selectVal"
-    show-search
-    allow-clear
-    placeholder="搜索"
-    :options="list.dictTypeList"
-    :field-names="{ label: labelStr || 'name', value: valueStr || 'code' }"
-    :filter-option="list.filterOption"
-    :disabled="props.disable"
-    @focus="list.handleFocus"
-    @blur="list.handleBlur"
-    @change="list.typeChange"
-  ></ASelect>
+  <ASelect v-model:value="selectVal" show-search allow-clear placeholder="搜索" :options="list.dictTypeList"
+    :field-names="{ label: labelStr || 'name', value: valueStr || 'code' }" :filter-option="list.filterOption"
+    :disabled="props.disable" @focus="list.handleFocus" @blur="list.handleBlur" @change="list.typeChange"></ASelect>
 </template>
 
 <style lang="scss" scoped></style>

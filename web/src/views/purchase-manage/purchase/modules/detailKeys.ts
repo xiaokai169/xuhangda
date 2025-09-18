@@ -18,7 +18,7 @@ const obj: any = {
     title: '采购数量',
   },
   amount: {
-    type: 'text',
+    type: 'number',
     title: '采购金额',
   },
   manufacturer: {

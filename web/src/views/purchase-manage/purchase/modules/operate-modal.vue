@@ -149,6 +149,9 @@ watch(visible, () => {
             <AFormItem v-if="val.type == 'text'" :label="val.title" :name="key">
               <AInput v-model:value="model[key]" placeholder="请输入" :disabled="val.disabled" />
             </AFormItem>
+            <AFormItem v-if="val.type == 'number'" :label="val.title" :name="key">
+              <AInputNumber id="inputNumber" v-model:value="model[key]" :min="val.min||0" :max="val.max||100000000000" placeholder="请输入" :step="val.step||1"  class="w-100%"/>
+            </AFormItem>
             <AFormItem v-if="val.type == 'textarea'" :label="val.title" :name="key">
               <ATextarea
                 v-model:value="model[key]"
@@ -156,9 +159,9 @@ watch(visible, () => {
                 :auto-size="{ minRows: val.minRows || 2, maxRows: val.minRows || 5 }"
               />
             </AFormItem>
-            <AFormItem v-if="val.type == 'number'" :label="val.title" :name="key">
+            <!-- <AFormItem v-if="val.type == 'number'" :label="val.title" :name="key">
               <AInput v-model:value="model[key]" placeholder="请输入" />
-            </AFormItem>
+            </AFormItem> -->
           </ACol>
         </ARow>
       </AForm>

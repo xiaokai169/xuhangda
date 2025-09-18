@@ -10,7 +10,7 @@ export class CreateSalarySheetDto {
   // actualPay: Decimal | DecimalJsLike | number | string
   @IsString()
   @IsNotEmpty()
-  employee_id: string;
+  employeeId: string;
   shouldPay:number;
 
   actualPay:number;

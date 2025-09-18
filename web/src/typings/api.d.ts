@@ -455,7 +455,9 @@ declare namespace Api {
   }
   namespace Purchase {
     type ParamsPurchase = {
+      projectName?: string;
       name?: string;
+      project_id?: string;
       purchase_date?: string;
       manufacturer?: string;
     };

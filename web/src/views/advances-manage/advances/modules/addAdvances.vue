@@ -19,7 +19,6 @@ const props = defineProps<{
 }>()
 function createDefaultModel(): any {
   return {
-    id: '',
     employeeId: '',
     advanceDate: '',
     amount: '',

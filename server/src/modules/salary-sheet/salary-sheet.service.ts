@@ -8,19 +8,19 @@ import { responseMessage } from '@/utils';
 import xlsxObj from '@/utils/xlsxFile';
 import { CreateProjectLogDto } from '@/modules/project-log/dto/create-project-log.dto';
 import { FileToolService } from '@/modules/file-tool/file-tool.service';
+import { TenantAwarePrismaService } from '../prisma/tenant-aware-prisma.service';
 
 @Injectable()
 export class SalarySheetService {
-  constructor(private readonly prisma: PrismaService, private EmployeeService: EmployeeService, private fileToolService: FileToolService) {
+  constructor(private readonly prisma: TenantAwarePrismaService, private EmployeeService: EmployeeService, private fileToolService: FileToolService) {
 
   }
 
   async create(sheet: CreateSalarySheetDto) {
-    console.log(sheet);
     try {
       const result = await this.prisma.salarySheet.create({
         data: {
-          employee_id: sheet.employee_id,
+          employeeId: sheet.employeeId,
           shouldPay: sheet.shouldPay,
           actualPay: sheet.actualPay,
           salaryMonth: sheet.salaryMonth,
@@ -43,7 +43,7 @@ export class SalarySheetService {
       include: {
         emloyees: {
           include: {
-            position_code_dict: {
+            positionCodeDict: {
               select: {
                 name: true,
               },
@@ -56,7 +56,7 @@ export class SalarySheetService {
       let emloyees = Object.assign({}, ele.emloyees);
       delete ele.emloyees;
       return {
-        positionName: emloyees.position_code_dict.name,
+        positionName: emloyees.positionCodeDict.name,
         ...emloyees,
         ...ele,
 
@@ -73,7 +73,7 @@ export class SalarySheetService {
       include: {
         emloyees: {
           include: {
-            position_code_dict: {
+            positionCodeDict: {
               select: {
                 name: true,
               },
@@ -86,7 +86,7 @@ export class SalarySheetService {
       let emloyees = Object.assign({}, ele.emloyees);
       delete ele.emloyees;
       return {
-        positionName: emloyees.position_code_dict.name,
+        positionName: emloyees.positionCodeDict.name,
         ...emloyees,
         ...ele,
 
@@ -117,9 +117,9 @@ export class SalarySheetService {
          // salaryMonth DateTime @map("salary_month")
          // shouldPay   Decimal
          // actualPay   Decimal
-         // employee_id String
+         // employeeId String
          this.create({
-           employee_id: ele.id,
+           employeeId: ele.id,
            shouldPay: ele.total,
            actualPay: ele.total,
            salaryMonth: dayjs(dateStr).format('YYYY-MM'),

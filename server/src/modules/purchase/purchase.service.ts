@@ -1,5 +1,5 @@
 // src/purchase/purchase.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePurchaseDto } from './dto/create-purchase.dto';
 import { UpdatePurchaseDto } from './dto/update-purchase.dto';
@@ -8,36 +8,48 @@ import { PurchaseResponseDto } from './dto/purchase-response.dto';
 import * as ExcelJS from 'exceljs';
 import dayjs from 'dayjs';
 import * as XLSX from 'xlsx';
-import { CreateEmployeeDto } from '@/modules/employee/dto/create-employee.dto';
 import { ParamsPurchaseDto } from '@/modules/purchase/dto/params-purchase.dto';
+import { REQUEST } from '@nestjs/core';
 
+@Injectable({ scope: Scope.REQUEST })
 @Injectable()
 export class PurchaseService {
-  constructor(private prisma: PrismaService) {
+  constructor(@Inject(REQUEST) private readonly request: Request & {
+    user: { orgId: string; sub: string }
+  },private prisma: PrismaService) {
+
   }
 
   // 创建采购记录
   async create(createPurchaseDto: CreatePurchaseDto) {
     const result = await this.prisma.purchase.create({
-      data: createPurchaseDto,
+      data: {
+        ...createPurchaseDto,
+        orgId: this.request.user.orgId,
+        purchase_date:dayjs(createPurchaseDto.purchase_date).toDate()
+
+  },
     });
     return responseMessage<any>(result);
   }
 
   // 查询所有采购记录
   async findAll(params?: ParamsPurchaseDto) {
-    const { name, org_id } = params?params: { name: undefined, org_id: undefined };
+    const { name, manufacturer } = params?params: { name: undefined, manufacturer:undefined };
     const records = await this.prisma.purchase.findMany({
       where: {
         'name': {
           'contains': name || '',
         },
-        'org_id': org_id || '',
+        'orgId': this.request.user.orgId,
+        manufacturer:{
+          contains: manufacturer || '',
+        }
       },
       include: {
         project: {
           select: {
-            project_name: true,
+            projectName: true,
           },
         },
       },
@@ -46,11 +58,11 @@ export class PurchaseService {
       },
     });
     records.forEach(record => {
-      if (record.project && record.project.project_name) {
-        if (!record['project_name']) {
-          record['project_name'] = '';
+      if (record.projectId && record.project.projectName) {
+        if (!record['projectName']) {
+          record['projectName'] = '';
         }
-        record['project_name'] = record.project.project_name;
+        record['projectName'] = record.project.projectName;
       }
     });
     return responseMessage<any>(({
@@ -59,17 +71,30 @@ export class PurchaseService {
   }
 // 统计
   async findAllTotal(params: ParamsPurchaseDto) {
-    const { name, org_id,projectId } = params;
+    const { name,projectId,manufacturer } = params;
+    const allCount = await this.prisma.purchase.aggregate({
+      _sum:{
+        amount:true
+      }
+    })
     const records = await this.prisma.purchase.groupBy({
-     by:['org_id'],
+     by:['orgId'],
       _sum:{
         amount:true
       },
       where: {
-        projectId:projectId||undefined,
+       orgId: this.request.user.orgId,
+        projectId:projectId,
+        manufacturer:{
+          contains:manufacturer
+        }
       }
     });
-    return responseMessage<any>(records);
+    const result = {
+      allCount:allCount._sum.amount||0,
+      records,
+    }
+    return responseMessage<any>(result);
   }
   async exportWorkersToExcel(params) {
 //     // 获取数据

@@ -18,12 +18,12 @@ export class SiteProjectService {
     this.dictList = dictionaryService.findAll({ type: 'XMZT', code: '', current: 0, is_enabled: 0, name: '', size: 0 });
   }
 
-  setStatus(start_date: string, end_date: string) {
+  setStatus(startDate: string, endDate: string) {
     let status = 'XMZT_001';
     const currentDate = new Date();
-    let start = new Date(start_date);
-    let end = new Date(end_date);
-    if (!start_date || !end_date) {
+    let start = new Date(startDate);
+    let end = new Date(endDate);
+    if (!startDate || !endDate) {
       return status;
     }
     if (start <= currentDate && end >= currentDate) {
@@ -36,9 +36,9 @@ export class SiteProjectService {
     return status;
   }
 
-  getprogressFn(start_date: string, end_date: string): number {
-    const start = dayjs(start_date);
-    const end = dayjs(end_date);
+  getprogressFn(startDate: string, endDate: string): number {
+    const start = dayjs(startDate);
+    const end = dayjs(endDate);
     // 获取总天数
     const totalDays = end.diff(start, 'day');
     // 获取过去了多少天
@@ -59,47 +59,47 @@ export class SiteProjectService {
     }
     try {
       const {
-        org_id,
-        project_name,
-        start_date,
-        end_date,
-        leader_id,
-        project_description,
+        orgId,
+        projectName,
+        startDate,
+        endDate,
+        leaderId,
+        projectDescription,
         priority,
         budget,
-        actual_cost,
+        actualCost,
         customer,
-        contract_id,
+        contractId,
         remarks,
       } = body;
-      let project_status = this.setStatus(start_date, end_date);
+      let projectStatus = this.setStatus(startDate, endDate);
       let progress: string;
-      if (start_date && end_date) {
-        project_status = this.setStatus(start_date, end_date);
+      if (startDate && endDate) {
+        projectStatus = this.setStatus(startDate, endDate);
         // 项目状态
-        progress = String(this.getprogressFn(start_date, end_date));
+        progress = String(this.getprogressFn(startDate, endDate));
         // 项目进度
       }
 
       const records = await this.prisma.project.create({
         data: {
-          project_name,
-          start_date,
-          end_date,
-          org_id,
-          project_status,
-          leader_id,
-          project_description,
+          projectName,
+          startDate,
+          endDate,
+          orgId,
+          projectStatus,
+          leaderId,
+          projectDescription,
           priority,
-          is_del: '1',
+          isDel: '1',
           budget,
           projectToEmployee: {
             create: employeeList,
           },
-          actual_cost,
+          actualCost,
           progress,
           customer,
-          contract_id,
+          contractId,
           remarks,
         },
       });
@@ -114,15 +114,15 @@ export class SiteProjectService {
 
   async findAll(params: ParamsSiteProjectDto, user) {
     try {
-      const where = { is_del: '1' };
-      if (params.project_name) {
-        where['project_name'] = {
-          contains: params.project_name,
+      const where = { isDel: '1' };
+      if (params.projectName) {
+        where['projectName'] = {
+          contains: params.projectName,
         };
       }
 
-      if (params.project_status) {
-        where['project_status'] = params.project_status;
+      if (params.projectStatus) {
+        where['projectStatus'] = params.projectStatus;
       }
       if (params.priority) {
         where['priority'] = params.priority;
@@ -133,18 +133,18 @@ export class SiteProjectService {
       if (params.customer) {
         where['customer'] = params.customer;
       }
-      if (params.leader_id) {
-        where['leader_id'] = params.leader_id;
+      if (params.leaderId) {
+        where['leaderId'] = params.leaderId;
       }
-      if (params.start_date && params.end_date) {
-        where['start_date'] = {
-          gte: params.start_date,
-          lte: params.end_date,
+      if (params.startDate && params.endDate) {
+        where['startDate'] = {
+          gte: params.startDate,
+          lte: params.endDate,
         };
       }
       const orgin = await this.UserManageService.findOne(user.sub);
-      if (params.org_id) {
-        where['org_id'] = orgin.data.orgId;
+      if (params.orgId) {
+        where['orgId'] = orgin.data.orgId;
       }
       const take = Number(params.size) || 1000;
       const skip = ((Number(params.current) - 1) * take) || 0;
@@ -154,22 +154,22 @@ export class SiteProjectService {
         where,
         select: {
           id: true,
-          project_name: true,
-          start_date: true,
-          end_date: true,
+          projectName: true,
+          startDate: true,
+          endDate: true,
           priority: true,
           budget: true,
-          actual_cost: true,
+          actualCost: true,
           progress: true,
           customer: true,
           remarks: true,
           createdAt: true,
-          status_dict: {
+          statusDict: {
             select: {
               name: true,
             },
           },
-          priority_dict: {
+          priorityDict: {
             select: {
               name: true,
             },
@@ -207,22 +207,22 @@ export class SiteProjectService {
         },
         select: {
           id: true,
-          project_name: true,
-          start_date: true,
-          end_date: true,
+          projectName: true,
+          startDate: true,
+          endDate: true,
           priority: true,
           budget: true,
-          actual_cost: true,
+          actualCost: true,
           progress: true,
           customer: true,
           remarks: true,
           createdAt: true,
-          status_dict: {
+          statusDict: {
             select: {
               name: true,
             },
           },
-          priority_dict: {
+          priorityDict: {
             select: {
               name: true,
             },
@@ -241,7 +241,7 @@ export class SiteProjectService {
                   name: true,
                   phone: true,
                   price: true,
-                  position_code_dict: {
+                  positionCodeDict: {
                     select: {
                       name: true,
                     },
@@ -282,7 +282,7 @@ export class SiteProjectService {
     const projectWithAttendance = await this.prisma.project.findUnique({
       where: { id },
       select: {
-        project_name: true,
+        projectName: true,
         projectToEmployee: {
           select: {
             emloyees: {
@@ -324,18 +324,18 @@ export class SiteProjectService {
   async update(id: string, body: UpdateSiteProjectDto) {
 
     const {
-      project_name,
-      start_date,
-      end_date,
-      org_id,
-      leader_id,
-      project_description,
+      projectName,
+      startDate,
+      endDate,
+      orgId,
+      leaderId,
+      projectDescription,
       priority,
       budget,
-      actual_cost,
+      actualCost,
       progress,
       customer,
-      contract_id,
+      contractId,
       remarks,
     } = body;
     let employeeList = body.employeeList || [];
@@ -346,18 +346,18 @@ export class SiteProjectService {
       const result = await this.prisma.project.update({
         where: { id },
         data: {
-          project_name,
-          start_date,
-          end_date,
-          org_id,
-          leader_id,
-          project_description,
+          projectName,
+          startDate,
+          endDate,
+          orgId,
+          leaderId,
+          projectDescription,
           priority,
           budget,
-          actual_cost,
+          actualCost,
           progress,
           customer,
-          contract_id,
+          contractId,
           projectToEmployee: {
             deleteMany: {}, // 删除所有现有关联
             create: employeeList,
@@ -376,7 +376,7 @@ export class SiteProjectService {
     try {
       const result = await this.prisma.project.update({
         where: { id },
-        data: { is_del: '2' },
+        data: { isDel: '2' },
       });
       return responseMessage<UpdateSiteProjectDto>(result);
     } catch (error) {

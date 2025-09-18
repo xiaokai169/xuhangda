@@ -12,6 +12,7 @@ import { ResponseSiteProjectDto } from '@/modules/site-project/dto/resource-site
 import { Prisma } from '@prisma/client';
 import * as ExcelJS from 'exceljs';
 import dayjs from 'dayjs';
+import { TenantAwarePrismaService } from '../prisma/tenant-aware-prisma.service';
 
 function getTodayDateString() {
   const today = new Date();
@@ -34,7 +35,7 @@ export class EmployeeService {
     return fieldMap[field] || '唯一字段';
   }
 
-  constructor(private readonly prisma: PrismaService, private dictionaryService: DictionaryService) {
+  constructor(private readonly prisma: TenantAwarePrismaService, private dictionaryService: DictionaryService) {
     dictionaryService.findAll({ type: '', code: '', current: 0, is_enabled: 0, name: '', size: 0 }).then(res => {
       this.dictList = res.data;
     });
@@ -70,14 +71,35 @@ export class EmployeeService {
     return '未知错误';
   }
 
-  private transformRow(item: Record<string, any>, orgId: string): CreateEmployeeDto {
+  private transformRow(item: Record<string, any>, orgId: string): {
+    employeeStatus: string;
+    orgId: string;
+    positionCode: string;
+    name: any;
+    idNumber: any;
+    age: any;
+    gender: string;
+    address: any;
+    archiveNumber: any;
+    phone: string;
+    price: any;
+    assessmentScore: number;
+    entryDate: string;
+    exitDate: string;
+    org_id: string;
+    position_code: any;
+    employee_status: string;
+    employee_category: string;
+    remarks: any
+  } {
     return {
+      employeeStatus: '', orgId: '', positionCode: '',
       name: item['姓名'],
       idNumber: item['身份证号'],
       age: item['年龄'],
       gender: item['性别'] == '男' ? '1' : '2',
       address: item['家庭住址'],
-      archive_number: item['档案编号'],
+      archiveNumber: item['档案编号'],
       phone: String(item['联系电话']),
       price: item['单价'],
       assessmentScore: Number(item['考核成绩']),
@@ -87,7 +109,7 @@ export class EmployeeService {
       position_code: this.getDictionaryBy(item['岗位']),
       employee_status: 'YGZT_001',
       employee_category: 'YGLB_001',
-      remarks: item['备注'],
+      remarks: item['备注']
     };
   }
 
@@ -241,9 +263,9 @@ export class EmployeeService {
   async create(body: CreateEmployeeDto) {
     try {
       let updateList = [
-        'name', 'gender', 'age', 'idNumber', 'org_id', 'address', 'phone', 'archive_number', 'assessmentScore',
-        'position_code', 'employee_status', 'employee_category', 'entryDate', 'exitDate', 'remarks','opening_bank','bank_card','service_contract_number',
-        'price', 'is_del',
+        'name', 'gender', 'age', 'idNumber', 'orgId', 'address', 'phone', 'archiveNumber', 'assessmentScore',
+        'positionCode', 'employeeStatus', 'employeeCategory', 'entryDate', 'exitDate', 'remarks', 'openingBank', 'bankCard', 'serviceContractNumber',
+        'price', 'isDel'
       ];
       let obj: any = {};
       updateList.forEach((item) => {
@@ -288,7 +310,7 @@ export class EmployeeService {
 
         });
       }
-      where['is_del'] = '1';
+      where['isDel'] = '1';
       // 获取今天的日期
       const records = await this.prisma.employee.findMany({
         take,
@@ -356,7 +378,7 @@ export class EmployeeService {
       const thatMonth = dayjs(dateStr).subtract(1, 'month').format('YYYY-MM');
       let startDate = dayjs(thatMonth).startOf('month').toDate();
       let endDate = dayjs(thatMonth).endOf('month').toDate();
-      where['is_del'] = '1';
+      where['isDel'] = '1';
       // 获取今天的日期
       const records = await this.prisma.employee.findMany({
         where: where,
@@ -387,7 +409,7 @@ export class EmployeeService {
       const detail = await this.prisma.employee.findUnique({
         where: {
           id,
-          is_del: '1',
+          isDel: '1',
         },
       });
       return responseMessage<ResponseEmployeetDto>(detail);
@@ -400,7 +422,7 @@ export class EmployeeService {
     let updateList = [
       'name', 'gender', 'age', 'idNumber', 'org_id', 'address', 'phone', 'archive_number', 'assessmentScore',
       'position_code', 'employee_status', 'employee_category', 'entryDate', 'exitDate', 'remarks',
-      'price', 'is_del',
+      'price', 'isDel',
     ];
 
 
@@ -436,7 +458,7 @@ export class EmployeeService {
           id,
         },
         data: {
-          is_del: '2',
+          isDel: '2',
         },
       });
       return responseMessage<CreateEmployeeDto>(records);

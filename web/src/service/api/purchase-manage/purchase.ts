@@ -67,3 +67,9 @@ export const deletePurchases = (id: any) =>
     url: `${baseURL}/${id}`,
     method: 'delete',
   });
+export const getFindAllTotal = (params: any) =>
+  request<any>({
+    url: `${baseURL}/findAllTotal`,
+    method: 'get',
+    params
+  });

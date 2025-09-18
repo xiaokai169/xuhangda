@@ -8,9 +8,9 @@
 import { Module } from '@nestjs/common';
 
 import { PrismaService } from './prisma.service';
-
+import { TenantAwarePrismaService } from './tenant-aware-prisma.service';
 @Module({
-  providers: [PrismaService],
-  exports: [PrismaService],
+  providers: [PrismaService,TenantAwarePrismaService],
+  exports: [PrismaService,TenantAwarePrismaService],
 })
 export class PrismaModule {}
